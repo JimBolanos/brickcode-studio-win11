@@ -1,5 +1,5 @@
 // ---------------------------------------------------------------------------
-// The HOME screen (one card per brick), the bottom navigation and the ABOUT
+// The HOME screen (one card per brick, two rows of four), the bottom navigation and the ABOUT
 // screen -- the same three things the Apple / Linux edition opens with.
 // ---------------------------------------------------------------------------
 
@@ -115,6 +115,7 @@ namespace BrickCode
             public double[] Pos;
             public float Angle;        // GDI+ angle: CSS degrees minus 90
             public bool Glow;          // the EV3's dark corner
+            public Color Shine;        // the hubs' light in the top right corner
             public Rectangle Box;
         }
 
@@ -132,16 +133,8 @@ namespace BrickCode
                                   Convert.ToInt32(hex.Substring(5, 2), 16));
         }
 
-        /// picker = the three cards of the BLOCKS window: which block editor to open.
-        public HomePage() : this(false) { }
-
-        public HomePage(bool picker)
+        public HomePage()
         {
-            if (picker)
-            {
-                Title = "Block editor";
-                Sub = "Pick the brick you are building for";
-            }
             SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint |
                      ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
             Cursor = Cursors.Hand;
@@ -169,21 +162,37 @@ namespace BrickCode
             });
             cards.Add(new Card
             {
-                Id = "ev3", Lang = "PYBRICKS", Name = "EV3", Foot = "Blocks only  ·  paste the Python into Pybricks",
+                Id = "ev3", Lang = "PYBRICKS", Name = "EV3", Foot = "Blocks  ·  runs over USB or Bluetooth",
                 Art = delegate(Cr cr, int w, int h) { Bk.DrawEv3(cr, w, h); },
                 Cols = new Color[] { C("#1A8C90"), C("#2C4F78"), C("#46397A"), C("#5A34A0"), C("#7243BE") },
                 Pos = new double[] { 0, 0.20, 0.42, 0.68, 1 }, Angle = 135 - 90, Glow = true
             });
 
-            if (picker)
+            // Second row: the Powered Up hubs.
+            AddHub("boost", "BOOST", "Move Hub  ·  runs over Bluetooth",
+                   delegate(Cr cr, int w, int h) { Bk.DrawBoost(cr, w, h); }, C("#FF8C32"),
+                   "#D9682A", "#A04E3A", "#5A3E5E", "#2F2C5C", "#1E1D40");
+            AddHub("technic", "TECHNIC", "Hub  ·  runs over Bluetooth",
+                   delegate(Cr cr, int w, int h) { Bk.DrawTechnic(cr, w, h); }, C("#5AD28C"),
+                   "#3C8F5A", "#2F6B57", "#34475E", "#2E2C55", "#1F1D3E");
+            AddHub("spike", "SPIKE", "Prime  ·  runs over Bluetooth",
+                   delegate(Cr cr, int w, int h) { Bk.DrawSpike(cr, w, h); }, C("#FFC814"),
+                   "#D9A400", "#A86E10", "#5E3F4E", "#3A2A5C", "#221D40");
+            AddHub("inventor", "INVENTOR", "Blocks  ·  runs over Bluetooth",
+                   delegate(Cr cr, int w, int h) { Bk.DrawInventor(cr, w, h); }, C("#14C8B4"),
+                   "#0E9C8E", "#176F80", "#243F6E", "#2B2A5C", "#1E1D40");
+        }
+
+        void AddHub(string id, string name, string foot, Action<Cr, int, int> art, Color shine,
+                    params string[] cols)
+        {
+            Color[] c = new Color[cols.Length];
+            for (int i = 0; i < cols.Length; i++) c[i] = C(cols[i]);
+            cards.Add(new Card
             {
-                // RCX and Scout share one editor (NQC), so they share one card.
-                cards.RemoveAt(1);
-                cards[0].Name = "RCX · SCOUT";
-                cards[0].Foot = "Writes NQC  ·  works offline";
-                cards[1].Foot = "Writes NXC  ·  works offline";
-                cards[2].Foot = "Writes Python  ·  paste it into Pybricks";
-            }
+                Id = id, Lang = "PYBRICKS", Name = name, Foot = foot, Art = art, Shine = shine,
+                Cols = c, Pos = new double[] { 0, 0.24, 0.52, 0.78, 1 }, Angle = 160 - 90
+            });
         }
 
         string T(string s) { return I18n.T(s); }
@@ -235,14 +244,16 @@ namespace BrickCode
                 DrawSpaced(g, title, spaced, Ui.P.Fg, x0 + 52, 20, 3f);
             Dr.TextCenter(g, T(Sub), Ui.F(9.5f), Ui.P.Muted, new Rectangle(0, 58, Width, 22));
 
-            // the cards: four bricks, or three block editors
-            int margin = 20, gap = 18, top = 96, bottom = Height - 18;
-            int cw = (Width - margin * 2 - gap * (cards.Count - 1)) / cards.Count;
-            int ch = Math.Max(200, bottom - top);
+            // the cards: two rows of four
+            const int cols = 4;
+            int rows = (cards.Count + cols - 1) / cols;
+            int margin = 20, gap = 14, top = 90, bottom = Height - 8;
+            int cw = (Width - margin * 2 - gap * (cols - 1)) / cols;
+            int ch = Math.Max(150, (bottom - top - gap * (rows - 1)) / rows);
             for (int i = 0; i < cards.Count; i++)
             {
                 Card c = cards[i];
-                c.Box = new Rectangle(margin + i * (cw + gap), top, cw, ch);
+                c.Box = new Rectangle(margin + (i % cols) * (cw + gap), top + (i / cols) * (ch + gap), cw, ch);
                 DrawCard(g, c, i == hover);
             }
         }
@@ -301,28 +312,55 @@ namespace BrickCode
                     }
                 }
 
+                if (c.Shine.A > 0)
+                {
+                    // a soft light in the top right corner, gone at 55 %
+                    float rad = (float)(Math.Sqrt(r.Width * r.Width + r.Height * r.Height) * 0.55);
+                    using (GraphicsPath ring = new GraphicsPath())
+                    {
+                        ring.AddEllipse(r.Right - rad, r.Top - rad, rad * 2, rad * 2);
+                        using (PathGradientBrush pb = new PathGradientBrush(ring))
+                        {
+                            pb.CenterPoint = new PointF(r.Right, r.Top);
+                            pb.CenterColor = Color.FromArgb(84, c.Shine);
+                            pb.SurroundColors = new Color[] { Color.FromArgb(0, c.Shine) };
+                            GraphicsState st = g.Save();
+                            g.SetClip(path, CombineMode.Intersect);
+                            g.FillPath(pb, ring);
+                            g.Restore(st);
+                        }
+                    }
+                }
+
                 // text
-                int pad = 22;
-                Dr.TextLeft(g, T(c.Lang), Ui.B(8.5f), Color.FromArgb(204, 255, 255, 255),
-                            new Rectangle(r.X + pad, r.Y + 18, r.Width - pad * 2, 18));
-                using (Font nf = new Font("Segoe UI", 21f, FontStyle.Bold))
-                    DrawSpaced(g, T(c.Name), nf, Color.White, r.X + pad, r.Y + 44, 2f);
-                Rectangle foot = new Rectangle(r.X + pad, r.Bottom - 58, r.Width - pad * 2, 44);
+                int pad = 20;
+                // Short cards (two rows on a laptop screen) tighten their text
+                // and give the drawing what is left.
+                bool small = r.Height < 250;
+                int langY = small ? 9 : 16, nameY = small ? 26 : 38;
+                Dr.TextLeft(g, T(c.Lang), Ui.B(small ? 7.5f : 8.5f), Color.FromArgb(204, 255, 255, 255),
+                            new Rectangle(r.X + pad, r.Y + langY, r.Width - pad * 2, 18));
+                using (Font nf = new Font("Segoe UI", small ? 14f : 18f, FontStyle.Bold))
+                    DrawSpaced(g, T(c.Name), nf, Color.White, r.X + pad, r.Y + nameY, 2f);
+                int footH = 34;
+                Rectangle foot = new Rectangle(r.X + pad, r.Bottom - footH - (small ? 6 : 12), r.Width - pad * 2, footH);
                 using (StringFormat sf = new StringFormat())
                 using (SolidBrush fb = new SolidBrush(Color.FromArgb(224, 255, 255, 255)))
                 {
                     sf.LineAlignment = StringAlignment.Far;
-                    g.DrawString(T(c.Foot), Ui.B(8.75f), fb, foot, sf);
+                    g.DrawString(T(c.Foot), Ui.B(small ? 7.5f : 8.5f), fb, foot, sf);
                 }
 
                 // the brick
-                Rectangle art = new Rectangle(r.X + 8, r.Y + 96, r.Width - 16, r.Height - 96 - 62);
+                int artTop = small ? 50 : 72, artBottom = small ? 26 : 40;
+                Rectangle art = new Rectangle(r.X + 8, r.Y + artTop, r.Width - 16, r.Height - artTop - artBottom);
                 if (art.Width > 20 && art.Height > 20)
                 {
                     GraphicsState st = g.Save();
                     g.SetClip(art);
                     Cr cr = new Cr(g, art.X, art.Y);
                     cr.Save();
+                    Bk.BkScale = 0.88;
                     c.Art(cr, art.Width, art.Height);
                     cr.Restore();
                     g.Restore(st);
@@ -394,10 +432,16 @@ namespace BrickCode
             docs.Add(new Row { Dot = C("#FF4D4D"), Title = "Block editor",
                 Desc = "Drag blocks instead of typing. Programs keep their blocks.", Action = "blocks" });
 
+            docs.Add(new Row { Dot = C("#1CC8F0"), Title = "EV3, BOOST, Technic, SPIKE, Robot Inventor",
+                Desc = "Pybricks blocks, sent to the brick over USB or Bluetooth.", Url = WinRepo + "#pybricks-block-editors" });
+
             links.Add(new Row { Title = "Repository", Desc = "brickcode-studio-win11", Url = WinRepo });
             links.Add(new Row { Title = "Issues & ideas", Desc = "brickcode-studio-win11/issues", Url = WinRepo + "/issues" });
             links.Add(new Row { Title = "NQC reference", Desc = "bricxcc.sourceforge.net/nqc", Url = "https://bricxcc.sourceforge.net/nqc" });
             links.Add(new Row { Title = "NXC guide", Desc = "bricxcc.sourceforge.net/nbc", Url = "https://bricxcc.sourceforge.net/nbc" });
+
+            links.Add(new Row { Title = "Pybricks", Desc = "pybricks.com", Url = "https://pybricks.com" });
+            links.Add(new Row { Title = "Pybricks firmware and code", Desc = "code.pybricks.com", Url = "https://code.pybricks.com" });
 
             chips.Add(new Row { Title = App.GithubShort, Url = App.Github });
             chips.Add(new Row { Title = App.RebrickableShort, Url = App.Rebrickable });
@@ -474,7 +518,7 @@ namespace BrickCode
 
             // Row height gives way first when the window is short; then it scrolls.
             int margin = 22, gap = 16, top = 64;
-            int rowH = 56;
+            int rowH = 54;
             int avail = Height - top - 20;
             int need = 44 + docs.Count * (rowH + 8) + gap + 132;
             if (need > avail)
@@ -495,12 +539,13 @@ namespace BrickCode
             Color accent = Color.FromArgb(193, 0, 133);
 
             // --- left: version, what it uses ---
-            string intro = T("Write NQC for the RCX and Scout, or NXC for the NXT, press F5, and the program compiles, downloads and runs on the brick.");
+            string intro = T("Write NQC for the RCX and Scout, or NXC for the NXT, press F5, and the program compiles, downloads and runs on the brick.")
+                + "\n\n" + T("For the EV3, BOOST, Technic Hub, SPIKE Prime and Robot Inventor, build Pybricks programs with blocks and send them over USB or Bluetooth.");
             int introH = TextH(g, intro, Ui.F(8.75f), wl - 40);
             Rectangle c1 = new Rectangle(xl, top, wl, 80 + introH + 16);
             Card(g, c1);
             Dr.TextLeft(g, T("VERSION") + " " + App.Version, Ui.B(8.5f), accent, new Rectangle(c1.X + 20, c1.Y + 18, c1.Width - 40, 18));
-            Dr.TextLeft(g, T("NQC + NXC editor"), Ui.B(13f), Ui.P.Fg, new Rectangle(c1.X + 20, c1.Y + 40, c1.Width - 40, 28));
+            Dr.TextLeft(g, "NQC · NXC · Pybricks", Ui.B(13f), Ui.P.Fg, new Rectangle(c1.X + 20, c1.Y + 40, c1.Width - 40, 28));
             DrawWrapped(g, intro, Ui.F(8.75f), Ui.P.Muted, new Rectangle(c1.X + 20, c1.Y + 72, c1.Width - 40, introH + 4));
 
             string[,] uses =
@@ -510,18 +555,29 @@ namespace BrickCode
                 { T("NQC link"), T("IR tower (USB / serial)") },
                 { T("NXC link"), T("USB (libusb)") },
                 { T("Highlighting"), T("Custom (regex)") },
+                { "Pybricks", "EV3 · BOOST · Technic · SPIKE · Inventor" },
+                { T("Pybricks link"), "USB · Bluetooth (Chrome / Edge)" },
                 { T("Platforms"), "Windows 10 / 11 · WinForms" }
             };
-            Rectangle c2 = new Rectangle(xl, c1.Bottom + gap, wl, 44 + uses.GetLength(0) * 26);
+            Rectangle c2 = new Rectangle(xl, c1.Bottom + gap, wl, 44 + uses.GetLength(0) * 23);
             Card(g, c2);
             Dr.TextLeft(g, T("What it uses"), Ui.B(8.25f), Ui.P.Muted, new Rectangle(c2.X + 20, c2.Y + 14, c2.Width - 40, 18));
             for (int i = 0; i < uses.GetLength(0); i++)
             {
-                int ry = c2.Y + 40 + i * 26;
+                int ry = c2.Y + 38 + i * 23;
                 int lw = Dr.MeasureWidth(g, uses[i, 0], Ui.F(8.75f)) + 10;
                 Dr.TextLeft(g, uses[i, 0], Ui.F(8.75f), Ui.P.Muted, new Rectangle(c2.X + 20, ry, lw, 22));
                 Dr.TextRight(g, uses[i, 1], Ui.B(8.5f), Ui.P.Fg, new Rectangle(c2.X + 20 + lw, ry, c2.Width - 40 - lw, 22));
             }
+
+            // Thanks, in plain sight: the Pybricks editors stand on the work of
+            // the Pybricks authors and their community.
+            string thanks = T("Pybricks, by Laurens Valk, David Lechner and the Pybricks community: the firmware, the protocol and mpy-cross that the Pybricks editors use. BrickCode never installs or changes the firmware.");
+            int thanksH = TextH(g, thanks, Ui.F(8.25f), wl - 40);
+            Rectangle ct = new Rectangle(xl, c2.Bottom + gap, wl, 40 + thanksH + 16);
+            Card(g, ct);
+            Dr.TextLeft(g, T("Thank you"), Ui.B(8.25f), Ui.P.Muted, new Rectangle(ct.X + 20, ct.Y + 14, ct.Width - 40, 18));
+            DrawWrapped(g, thanks, Ui.F(8.25f), Ui.P.Muted, new Rectangle(ct.X + 20, ct.Y + 38, ct.Width - 40, thanksH + 6));
 
             // --- middle: documentation, author ---
             Rectangle c3 = new Rectangle(xm, top, wm, 44 + docs.Count * (rowH + 8));
@@ -561,7 +617,7 @@ namespace BrickCode
             }
 
             // --- right: links, legal ---
-            int lrow = 48;
+            int lrow = 46;
             Rectangle c5 = new Rectangle(xr, top, wr, 44 + links.Count * lrow);
             Card(g, c5);
             Dr.TextLeft(g, T("Links"), Ui.B(8.25f), Ui.P.Muted, new Rectangle(c5.X + 20, c5.Y + 14, c5.Width - 40, 18));
@@ -576,8 +632,8 @@ namespace BrickCode
                 Dr.TextRight(g, "↗", Ui.F(10f), Ui.P.Muted, new Rectangle(r.Box.Right - 30, r.Box.Y, 22, r.Box.Height));
             }
 
-            string credits = "Blockly 13.4.0, Apache 2.0.\nnqc by Dave Baum · nbc by John Hansen.";
-            string notice = T("Not affiliated with or endorsed by the LEGO Group. LEGO, MINDSTORMS, RCX, Scout and NXT are trademarks of the LEGO Group.");
+            string credits = "Blockly 13.4.0, Apache 2.0.\nnqc by Dave Baum · nbc by John Hansen.\nPybricks protocol and mpy-cross by The Pybricks Authors, MIT.";
+            string notice = T("Not affiliated with or endorsed by the LEGO Group or by Pybricks. LEGO, MINDSTORMS, RCX, Scout, NXT and EV3 are trademarks of the LEGO Group.");
             int credH = TextH(g, credits, Ui.F(8.25f), wr - 40), noteH = TextH(g, notice, Ui.F(7.5f), wr - 40);
             Rectangle c6 = new Rectangle(xr, c5.Bottom + gap, wr, 80 + credH + 10 + noteH + 16);
             Card(g, c6);
@@ -587,7 +643,7 @@ namespace BrickCode
             DrawWrapped(g, credits, Ui.F(8.25f), Ui.P.Muted, new Rectangle(c6.X + 20, c6.Y + 80, c6.Width - 40, credH + 4));
             DrawWrapped(g, notice, Ui.F(7.5f), Ui.P.Muted, new Rectangle(c6.X + 20, c6.Y + 80 + credH + 10, c6.Width - 40, noteH + 4));
 
-            contentH = Math.Max(Math.Max(c4.Bottom, c6.Bottom), c2.Bottom) + 20;
+            contentH = Math.Max(Math.Max(c4.Bottom, c6.Bottom), ct.Bottom) + 20;
         }
 
         static int TextH(Graphics g, string s, Font f, int width)

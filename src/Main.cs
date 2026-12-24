@@ -573,6 +573,11 @@ namespace BrickCode
             AddItem(m, IsNxt ? I18n.T("Block editor (NXT)…") : I18n.T("Block editor…"),
                     delegate { OpenBlockEditor(); });
             AddItem(m, I18n.T("Pybricks block editor (EV3)…"), delegate { OpenPybricksEditor(); });
+            foreach (string[] hub in Hubs)
+            {
+                string file = hub[1];
+                AddItem(m, I18n.T("Pybricks block editor (" + hub[2] + ")…"), delegate { OpenPybricks(file); });
+            }
             m.Items.Add(new ToolStripSeparator());
             AddItem(m, I18n.T("Home"), delegate { ShowScreen("home"); });
             AddItem(m, I18n.T("About"), delegate { ShowScreen("about"); });
@@ -631,6 +636,11 @@ namespace BrickCode
             AddItem(menu, I18n.T("RCX / Scout  —  NQC blocks"), delegate { OpenBlockEditorFor(false); });
             AddItem(menu, I18n.T("NXT  —  NXC blocks"), delegate { OpenBlockEditorFor(true); });
             AddItem(menu, I18n.T("EV3  —  Pybricks (Python) blocks"), delegate { OpenPybricksEditor(); });
+            foreach (string[] hub in Hubs)
+            {
+                string file = hub[1];
+                AddItem(menu, I18n.T(hub[2] + "  —  Pybricks blocks"), delegate { OpenPybricks(file); });
+            }
             Rectangle box = nav.BoxOf("blocks");
             Size sz = menu.GetPreferredSize(Size.Empty);
             menu.Show(nav, new Point(box.X + box.Width / 2 - sz.Width / 2, box.Y - sz.Height - 6));
@@ -639,17 +649,77 @@ namespace BrickCode
         void BrickPicked(string id)
         {
             if (id == "ev3") { OpenPybricksEditor(); return; }
+            foreach (string[] hub in Hubs)
+                if (hub[0] == id) { OpenPybricks(hub[1]); return; }
             string target = id == "nxt" ? "NXT" : (id == "scout" ? "Scout" : "RCX2");
             SelectTarget(target);
             ShowScreen("code");
         }
 
-        /// The EV3 editor only writes Python: the .py goes to the brick with
-        /// Pybricks, which is outside this program.
+        /// The Powered Up hubs, in the order of the dashboard: card id, page, name.
+        static readonly string[][] Hubs =
+        {
+            new[] { "boost",    "boost-blocks.html",    "BOOST Move Hub" },
+            new[] { "technic",  "technic-blocks.html",  "Technic Hub" },
+            new[] { "spike",    "spike-blocks.html",    "SPIKE Prime" },
+            new[] { "inventor", "inventor-blocks.html", "Robot Inventor" }
+        };
+
         void OpenPybricksEditor()
         {
-            OpenPage("pybricks-blocks.html",
-                     "The EV3 editor writes Python. Save it there, then copy the .py to the EV3 (Pybricks).");
+            OpenPybricks("pybricks-blocks.html");
+        }
+
+        /// The Pybricks pages send the program to the brick themselves, with Web
+        /// Bluetooth and Web Serial, which only Chromium browsers have. So they
+        /// are opened in Chrome or Edge by name, not in whatever is the default.
+        void OpenPybricks(string file)
+        {
+            string page = Path.Combine(Path.Combine(AppDir, "blocks"), file);
+            if (!File.Exists(page))
+            {
+                Log(I18n.T("Block editor not found. It lives beside the exe, in blocks\\{0}.", file),
+                    Ui.P.LogErr, true);
+                return;
+            }
+            string browser = FindChromium();
+            if (browser != null)
+            {
+                try
+                {
+                    Process.Start(browser, "\"" + new Uri(page).AbsoluteUri + "\"");
+                    Log(I18n.T("Block editor opened. Turn the brick on, connect it on the page and press Run. Opened in {0}.",
+                               Path.GetFileNameWithoutExtension(browser) == "msedge" ? "Edge" : "Chrome"),
+                        Ui.P.LogInfo, false);
+                    return;
+                }
+                catch (Exception ex) { Log(ex.Message, Ui.P.LogErr, true); }
+            }
+            OpenPage(file, "Chrome or Edge was not found, so the page opened in your default browser. You can build there, but sending to the brick needs Chrome or Edge.");
+        }
+
+        /// Chrome if it is installed, else Edge (which Windows 10 and 11 carry).
+        static string FindChromium()
+        {
+            string[] exes = { "chrome.exe", "msedge.exe" };
+            foreach (string exe in exes)
+                foreach (Microsoft.Win32.RegistryKey root in new[] { Microsoft.Win32.Registry.CurrentUser,
+                                                                     Microsoft.Win32.Registry.LocalMachine })
+                {
+                    try
+                    {
+                        using (Microsoft.Win32.RegistryKey k = root.OpenSubKey(
+                            @"SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\" + exe))
+                        {
+                            if (k == null) continue;
+                            string path = k.GetValue(null) as string;
+                            if (path != null) path = path.Trim('"');
+                            if (path != null && File.Exists(path)) return path;
+                        }
+                    }
+                    catch (Exception) { }
+                }
+            return null;
         }
 
         void OpenPage(string file, string okMessage)

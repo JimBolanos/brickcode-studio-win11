@@ -1,11 +1,13 @@
 # Notes for Claude
 
 BrickCode Studio, Windows edition: a C# WinForms editor for the LEGO RCX, the
-Scout and the NXT, plus an entry point to the EV3 (Pybricks) block editor.
+Scout and the NXT, plus entry points to the Pybricks block editors (EV3, BOOST
+Move Hub, Technic Hub, SPIKE Prime, Robot Inventor).
 RCX and Scout use NQC (`nqc.exe`) through the USB tower. The NXT uses NXC:
 `nbc.exe` compiles, `nxt_tool.py` talks LCP over USB (pyusb + libusb-1.0,
-WinUSB or libusbK driver). The EV3 is Python only: the app opens
-`blocks\pybricks-blocks.html` and sends nothing to the brick.
+WinUSB or libusbK driver). The Pybricks bricks are handled by the pages
+themselves: the app opens them in Chrome or Edge (`OpenPybricks` in `Main.cs`)
+and sends nothing.
 
 The other edition, GTK4 and C, for Linux and macOS, lives in
 [brickcode-studio-apple-linux](https://github.com/JimBolanos/brickcode-studio-apple-linux)
@@ -31,13 +33,14 @@ refreshes it, and `package.bat` refuses to zip an exe older than any file under
 
 ## The block editors
 
-The three pages in `package\BrickCodeStudio\blocks\` are **generated**. Do not
+The seven pages in `package\BrickCodeStudio\blocks\` are **generated**. Do not
 edit them here. They are built in the other repo and copied over:
 
 ```
 blocks/brickcode-blocks-rcx.html  ->  blocks\brickcode-blocks.html      (data-pin="nqc-only")
 blocks/brickcode-blocks-nxt.html  ->  blocks\brickcode-blocks-nxt.html  (data-pin="nxc-only")
 pybricks/pybricks-blocks.html     ->  blocks\pybricks-blocks.html
+pybricks/{boost,technic,spike,inventor}-blocks.html  ->  blocks\
 ```
 
 The pin is an attribute on `<html>` inside each file, which pins the editor to

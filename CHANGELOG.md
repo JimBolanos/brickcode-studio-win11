@@ -4,7 +4,24 @@ Versions before 2.1.1 were released as
 [rcx-tower-gui](https://github.com/JimBolanos/rcx-tower-gui), under the name
 RCX Tower GUI. They are kept here for the record.
 
-## Unreleased — NXT and EV3
+## 2.5.0 — 2026-12-23
+
+- **Eight bricks on HOME, in two rows of four.** RCX, Scout, NXT and EV3 on top;
+  BOOST Move Hub, Technic Hub, SPIKE Prime and Robot Inventor below, each drawn
+  from the real hardware, as on Mac and Linux. The cards tighten up on small
+  windows.
+- **Four new Pybricks block editors**, one per hub, plus the updated EV3 one.
+  They send the program to the brick themselves: USB or Bluetooth for the EV3
+  (Pybricks 4), Bluetooth for the hubs. The firmware is installed with Pybricks'
+  own tools, never by BrickCode.
+- **They open in Chrome or Edge**, found by name, because only those can reach
+  the brick. BLOCKS and the File menu list all of them.
+- **About** lists the Pybricks editors, links and licences, and thanks the
+  Pybricks authors and community.
+- Built and looked at on Linux with Mono; not yet tried on a real Windows PC.
+  The hub editors have only run against simulated hubs.
+
+## 2.2.0 — NXT and EV3
 
 - **README brought up to date.** New screenshots of the current interface (home, code,
   NXT mode, the BLOCKS menu, About), a section on which driver each device needs (libusbK

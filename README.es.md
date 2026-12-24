@@ -1,9 +1,11 @@
 # BrickCode Studio Win11
 
 Un editor para el LEGO RCX, el Scout y el **NXT**, para **Windows 10 y 11**, con
-acceso al editor de bloques del **EV3** (Pybricks). Escribe un programa, pulsa **F5**,
-y se compila, se descarga y se ejecuta en el ladrillo: `nqc.exe` para RCX y Scout,
-`nbc.exe` y una herramienta USB para el NXT.
+editores de bloques de **Pybricks** para el **EV3**, el **BOOST Move Hub**, el
+**Technic Hub**, el hub **SPIKE Prime** y el hub **Robot Inventor**. Escribe un
+programa, pulsa **F5**, y se compila, se descarga y se ejecuta en el ladrillo:
+`nqc.exe` para RCX y Scout, `nbc.exe` y una herramienta USB para el NXT. Los
+editores de Pybricks envían sus programas desde Chrome o Edge, por USB o Bluetooth.
 
 Esta es la versión para Windows de [BrickCode Studio](https://github.com/JimBolanos/brickcode-studio-apple-linux),
 con la misma interfaz y los mismos editores visuales de bloques. Trae todo lo que necesita: los compiladores, los firmwares del RCX, las librerías
@@ -17,15 +19,58 @@ USB y el driver de la torre.
 ![La pantalla de código, escribiendo NQC para el RCX](docs/screenshot-nqc-en.png)
 
 ¿Prefieres arrastrar bloques a escribir? **Archivo → Editor de bloques…** lo abre en
-tu navegador. Escribe el NQC por ti, y en esta edición viene fijado a NQC: el paquete
-trae `nqc` y no `nbc`, así que ofrecer NXC aquí solo serviría para armar programas que
-esta app no puede compilar.
+tu navegador. Escribe NQC para el RCX y el Scout, o NXC cuando el ladrillo es el NXT.
 
 ![El editor visual de bloques, escribiendo NQC](docs/screenshot-blocks-en.png)
 
 El botón **BLOQUES** de la barra inferior primero pregunta qué editor quieres:
 
 ![El menú BLOQUES](docs/screenshot-blocks-menu-en.png)
+
+## Editores de bloques Pybricks
+
+La tarjeta **EV3** y las cuatro de los hubs abren un editor de bloques que escribe
+Python de Pybricks y lo envía solo al ladrillo:
+
+| Tarjeta | Se conecta por |
+| --- | --- |
+| EV3 (Pybricks 4) | Cable USB o Bluetooth |
+| BOOST Move Hub, Technic Hub, SPIKE Prime, Robot Inventor | Bluetooth |
+
+1. Instala el **firmware de Pybricks** en el ladrillo, una sola vez, con el
+   instalador de Pybricks en [code.pybricks.com](https://code.pybricks.com).
+   **BrickCode Studio no lo instala, no lo modifica ni lo distribuye.**
+2. Haz clic en la tarjeta. La página abre en **Chrome**, o en **Edge** si no está
+   Chrome; otros navegadores no llegan al ladrillo.
+3. Enciende el ladrillo, pulsa **Connect hub** (EV3: **USB** o **Bluetooth**) y
+   luego **Run on hub** / **Run on EV3**, o F5.
+
+No hace falta driver ni Python para esto: Zadig es solo para la torre y, a veces,
+el NXT. La guía completa, con una sección por ladrillo, está en la
+[guía de usuario](https://github.com/JimBolanos/brickcode-studio-apple-linux/blob/main/docs/USER_GUIDE.es.md#12-pybricks-el-ev3-y-los-hubs-powered-up).
+
+> **Nuevo en la 2.5.0, aún sin probar en un PC con Windows real:** el panel de ocho
+> tarjetas y el envío a los ladrillos desde Windows. El editor del EV3 se ha usado
+> con un EV3 real desde un Mac; los de los cuatro hubs solo con hubs simulados.
+
+![Editor de bloques Pybricks para el EV3](docs/screenshot-blocks-pybricks-en.png)
+
+<p>
+<img src="docs/screenshot-blocks-inventor-en.png" width="49%" alt="Editor del Robot Inventor">
+<img src="docs/screenshot-blocks-spike-en.png" width="49%" alt="Editor del SPIKE Prime">
+</p>
+<p>
+<img src="docs/screenshot-blocks-technic-en.png" width="49%" alt="Editor del Technic Hub">
+<img src="docs/screenshot-blocks-boost-en.png" width="49%" alt="Editor del BOOST Move Hub">
+</p>
+
+### Hecho sobre Pybricks
+
+Estos editores no existirían sin **[Pybricks](https://pybricks.com)**, de
+**Laurens Valk**, **David Lechner** y toda la comunidad de Pybricks. El firmware
+es de ellos y también su instalación; los editores usan su protocolo, su API de
+Python y su **mpy-cross** (todo MIT, © The Pybricks Authors). BrickCode Studio no
+tiene afiliación ni respaldo de Pybricks.
 
 ---
 
@@ -131,7 +176,7 @@ Confundirlos es la forma habitual de que algo salga mal.
 |---|---|---|---|
 | **Torre USB del RCX / Scout** | `0694:0001` | **libusbK** | Corre Zadig una vez, solo sobre la torre (pasos en [`driver/LEEME-driver.txt`](package/BrickCodeStudio/driver/LEEME-driver.txt)). |
 | **NXT** | `0694:0002` | **WinUSB** (o cualquiera compatible con libusb) | Normalmente **nada**: si NXT-G, NXT-Scratch, BricxCC o el software de LEGO ya funcionan en el PC, el NXT ya tiene lo que necesita. Déjalo tal cual. |
-| **EV3** | — | ninguno | Se programa desde el navegador (Pybricks); esta app nunca le habla por USB. |
+| **EV3** y los **hubs con Pybricks** | — | ninguno | Se programan desde el navegador (Pybricks). La app en sí nunca les habla. |
 | **Torre serial** | — | ninguno | Escribe su puerto `COM` en **Puerto de la torre** dentro de Ajustes. |
 
 Reglas para que Zadig no haga daño:
@@ -168,9 +213,9 @@ espera cinco segundos → conecta (mismo puerto) → pulsa **Probar herramientas
 ## La ventana
 
 **Barra inferior** — **INICIO**, **CÓDIGO**, **BLOQUES** y **ACERCA DE**. INICIO es
-donde eliges el ladrillo (RCX, Scout, NXT o EV3). BLOQUES abre un menú pequeño para
-elegir el editor de bloques: RCX / Scout (NQC), NXT (NXC) o EV3 (Pybricks). Las demás
-partes de abajo pertenecen a CÓDIGO.
+donde eliges el ladrillo: RCX, Scout, NXT y EV3 arriba; BOOST, Technic, SPIKE e
+Inventor abajo. BLOQUES abre un menú pequeño para elegir el editor de bloques. Las
+demás partes de abajo pertenecen a CÓDIGO.
 
 **Barra superior** — la ficha del archivo (haz clic para Nuevo / Abrir / Guardar /
 Guardar como / los editores de bloques / Inicio / Acerca de), `+` para un programa nuevo, el modo `NQC · RCX / Scout`,
@@ -245,7 +290,7 @@ build.bat
 ```
 
 Usa el compilador de C# que viene con el .NET Framework, así que no hay nada que
-instalar. El código son cinco archivos en `src/`:
+instalar. El código está en `src/`; los archivos principales:
 
 | Archivo | Qué contiene |
 |---|---|
@@ -281,3 +326,4 @@ Licencia MIT · © 2026 Jim Bolaños · [github.com/JimBolanos](https://github.c
 
 Proyecto independiente — sin afiliación ni respaldo del Grupo LEGO.
 LEGO y MINDSTORMS son marcas registradas del Grupo LEGO.
+Pybricks, su firmware, su protocolo y mpy-cross son © The Pybricks Authors, licencia MIT.

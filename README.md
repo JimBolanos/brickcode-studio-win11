@@ -1,9 +1,11 @@
 # BrickCode Studio Win11
 
-An editor for the LEGO RCX, Scout and **NXT**, for **Windows 10 and 11**, with an
-entry point to the **EV3** block editor (Pybricks). Write a program, press **F5**,
-and it is compiled, downloaded and run on the brick: `nqc.exe` for the RCX and
-Scout, `nbc.exe` and a USB tool for the NXT.
+An editor for the LEGO RCX, Scout and **NXT**, for **Windows 10 and 11**, with
+block editors for **Pybricks** on the **EV3**, the **BOOST Move Hub**, the
+**Technic Hub**, the **SPIKE Prime** hub and the **Robot Inventor** hub. Write a
+program, press **F5**, and it is compiled, downloaded and run on the brick:
+`nqc.exe` for the RCX and Scout, `nbc.exe` and a USB tool for the NXT. The
+Pybricks editors send their programs from Chrome or Edge, over USB or Bluetooth.
 
 This is the Windows build of [BrickCode Studio](https://github.com/JimBolanos/brickcode-studio-apple-linux),
 with the same interface and the same visual block editors. It carries everything it
@@ -18,13 +20,57 @@ needs: both compilers, the RCX firmware files, the USB libraries and the tower d
 
 Prefer dragging blocks to typing? **File → Block editor…** opens it in your
 browser. It writes NQC for the RCX and Scout, or NXC when the brick is set to NXT.
-**File → Pybricks block editor (EV3)…** writes Python for the EV3.
 
 ![The visual block editor, writing NQC](docs/screenshot-blocks-en.png)
 
 The **BLOCKS** button in the bottom bar asks which editor you want first:
 
 ![The BLOCKS menu](docs/screenshot-blocks-menu-en.png)
+
+## Pybricks block editors
+
+The **EV3** card and the four hub cards open a block editor that writes Pybricks
+Python and sends it to the brick by itself:
+
+| Card | Connects over |
+| --- | --- |
+| EV3 (Pybricks 4) | USB cable or Bluetooth |
+| BOOST Move Hub, Technic Hub, SPIKE Prime, Robot Inventor | Bluetooth |
+
+1. Install the **Pybricks firmware** on the brick, once, with Pybricks' own
+   installer at [code.pybricks.com](https://code.pybricks.com). **BrickCode
+   Studio does not install, change or distribute it.**
+2. Click the card. The page opens in **Chrome**, or in **Edge** if Chrome is not
+   installed; other browsers cannot reach the brick.
+3. Turn the brick on, press **Connect hub** (EV3: **USB** or **Bluetooth**) and
+   then **Run on hub** / **Run on EV3**, or F5.
+
+No driver and no Python are needed for these: Zadig is only for the tower and,
+sometimes, the NXT. The full guide, one section per brick, is in the
+[user guide](https://github.com/JimBolanos/brickcode-studio-apple-linux/blob/main/docs/USER_GUIDE.en.md#12-pybricks-the-ev3-and-the-powered-up-hubs).
+
+> **New in 2.5.0, not yet tried on a real Windows PC:** the eight-card dashboard
+> and sending to bricks from Windows. The EV3 editor has been used with a real
+> EV3 from a Mac; the four hub editors have only run against simulated hubs.
+
+![Pybricks block editor for the EV3](docs/screenshot-blocks-pybricks-en.png)
+
+<p>
+<img src="docs/screenshot-blocks-inventor-en.png" width="49%" alt="Robot Inventor editor">
+<img src="docs/screenshot-blocks-spike-en.png" width="49%" alt="SPIKE Prime editor">
+</p>
+<p>
+<img src="docs/screenshot-blocks-technic-en.png" width="49%" alt="Technic Hub editor">
+<img src="docs/screenshot-blocks-boost-en.png" width="49%" alt="BOOST Move Hub editor">
+</p>
+
+### Built on Pybricks
+
+These editors would not exist without **[Pybricks](https://pybricks.com)**, by
+**Laurens Valk**, **David Lechner** and the whole Pybricks community. The
+firmware is theirs and so is installing it; the editors use their protocol,
+their Python API and their **mpy-cross** (all MIT, © The Pybricks Authors).
+BrickCode Studio is not affiliated with or endorsed by Pybricks.
 
 ---
 
@@ -130,7 +176,7 @@ them up is the usual way this goes wrong.
 |---|---|---|---|
 | **RCX / Scout USB tower** | `0694:0001` | **libusbK** | Run Zadig once, on the tower only (steps in [`driver/README-driver.txt`](package/BrickCodeStudio/driver/README-driver.txt)). |
 | **NXT** | `0694:0002` | **WinUSB** (or any libusb-compatible one) | Usually **nothing**: if NXT-G, NXT-Scratch, BricxCC or the LEGO software already works on the PC, the NXT already has what it needs. Leave it alone. |
-| **EV3** | — | none | It is programmed through the browser (Pybricks); this app never talks to it over USB. |
+| **EV3** and the **Pybricks hubs** | — | none | They are programmed from the browser (Pybricks). The app itself never talks to them. |
 | **Serial tower** | — | none | Type its `COM` port into **Tower port** under Settings. |
 
 Rules that keep Zadig from hurting:
@@ -167,9 +213,9 @@ seconds → plug in (same port) → press **Test tools**, then **Test brick**.
 ## The window
 
 **Bottom bar** — **HOME**, **CODE**, **BLOCKS** and **ABOUT**. HOME is where you pick
-the brick (RCX, Scout, NXT or EV3). BLOCKS opens a small menu asking which block
-editor you want: RCX / Scout (NQC), NXT (NXC) or EV3 (Pybricks). The other three
-parts below belong to CODE.
+the brick: RCX, Scout, NXT and EV3 on top; BOOST, Technic, SPIKE and Inventor below.
+BLOCKS opens a small menu asking which block editor you want. The other three parts
+below belong to CODE.
 
 **Top bar** — the file chip (click it for New / Open / Save / Save as / the block
 editors / Home / About), `+` for a new program, the `NQC · RCX / Scout` mode, the language, the brick status,
@@ -243,7 +289,7 @@ build.bat
 ```
 
 It uses the C# compiler that ships with the .NET Framework, so there is nothing to
-install. The sources are five files under `src/`:
+install. The sources are under `src/`; the main ones:
 
 | File | What is in it |
 |---|---|
@@ -279,3 +325,4 @@ MIT License · © 2026 Jim Bolaños · [github.com/JimBolanos](https://github.co
 
 Independent project — not affiliated with or endorsed by the LEGO Group.
 LEGO and MINDSTORMS are trademarks of the LEGO Group.
+Pybricks, its firmware, protocol and mpy-cross are © The Pybricks Authors, MIT licence.

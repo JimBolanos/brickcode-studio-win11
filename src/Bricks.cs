@@ -1,12 +1,13 @@
 // ---------------------------------------------------------------------------
-// The four bricks and the app logo, drawn with the Cairo-like layer.
+// The bricks and the app logo, drawn with the Cairo-like layer.
 //
 // This is the drawing code of the Apple / Linux edition (bricks.inc) carried
 // over line by line, so a brick looks the same on both. They were drawn from
 // photographs of the real hardware: RCX yellow with three inputs and three
 // outputs, Scout blue with the light-sensor barrel, NXT white with the orange
 // enter button, EV3 white and grey with its button cluster lit red. The EV3
-// carries no logo on purpose.
+// carries no logo on purpose. The Powered Up hubs (BOOST, Technic, SPIKE
+// Prime, Robot Inventor) follow them, with the logo plates left blank.
 // ---------------------------------------------------------------------------
 
 using System;
@@ -66,7 +67,7 @@ namespace BrickCode
         }
 
         /// How much of the card a brick takes up.
-        const double BkScale = 0.50;
+        public static double BkScale = 0.50;
         /// Every drawing is scaled to the same height, whatever its shape.
         const double BkH = 266.0;
 
@@ -507,5 +508,246 @@ namespace BrickCode
 
         cr.Restore();
     }
+
+        // ---- the Powered Up hubs ------------------------------------------
+
+        public static void Ring(Cr cr, string hex, double cx, double cy, double r, double width) {
+            Hex(cr, hex);
+            cr.SetLineWidth(width);
+            cr.NewPath();
+            cr.Arc(cx, cy, r, 0, 2 * Math.PI);
+            cr.Stroke();
+        }
+
+        /* One lit LED of the matrix: white, with a soft cold halo so it reads as
+         * light on a white hub. */
+        public static void LedGlow(Cr cr, double cx, double cy, double r) {
+            CrPattern p = cr.RadialPattern(cx, cy, 0, cx, cy, r);
+            p.StopA(0.00, 1.00, 1.00, 1.00, 1.0);
+            p.StopA(0.45, 0.74, 0.86, 1.00, 0.70);
+            p.StopA(1.00, 0.62, 0.78, 0.98, 0.0);
+            cr.SetSource(p);
+            cr.NewPath();
+            cr.Arc(cx, cy, r, 0, 2 * Math.PI);
+            cr.Fill();
+
+        }
+
+        /* The Robot Inventor and the SPIKE Prime hub are the same hub in two
+         * colours: teal port housings on the one, yellow on the other. */
+        static void DrawPupHub(Cr cr, int w, int h, string side, string sideDark) {
+            string[] smile = { "11011", "11011", "00000", "10001", "01110" };
+            cr.Save();
+            BeginN(cr, w, h, 5, 179, 0, 257);
+
+            /* the port housings, showing either side of the body */
+            Fill(cr, side, 5,   26, 10, 78, 3);
+            Fill(cr, side, 169, 26, 10, 78, 3);
+            Fill(cr, side, 5,   150, 10, 78, 3);
+            Fill(cr, side, 169, 150, 10, 78, 3);
+            Fill(cr, sideDark, 5,   60, 10, 10, 1);
+            Fill(cr, sideDark, 169, 60, 10, 10, 1);
+            Fill(cr, sideDark, 5,   184, 10, 10, 1);
+            Fill(cr, sideDark, 169, 184, 10, 10, 1);
+
+            Fill(cr, "#BDBFC3", 10, 3, 164, 254, 11);      /* the edge below */
+            cr.Save();
+            Rrect(cr, 10, 0, 164, 254, 11);
+            cr.Clip();
+            Vgrad(cr, "#FBFBFC", "#EEEFF1", 10, 0, 164, 254, 0);
+            cr.Restore();
+
+            /* the screw holes in the corners */
+            double[,] hole = { {23, 13}, {161, 13}, {23, 241}, {161, 241} };
+            for (int i = 0; i < 4; i++) {
+                Dot(cr, "#D3D5D9", hole[i, 0], hole[i, 1], 6.6);
+                Dot(cr, "#B4B7BC", hole[i, 0], hole[i, 1], 4.6);
+                Dot(cr, "#E7E8EA", hole[i, 0] + 0.6, hole[i, 1] + 0.8, 3.4);
+            }
+
+            /* where the logo sits: a plain square, left blank */
+            Fill(cr, "#E1E3E6", 39, 24, 21, 21, 2.5);
+            Fill(cr, "#F4F5F6", 40.2, 25.2, 18.6, 18.6, 1.8);
+
+            /* the Bluetooth button: a grey ring with the rune faintly on it */
+            Dot(cr, "#F7F8F9", 144, 35, 12.5);
+            Ring(cr, "#C3C6CB", 144, 35, 12.5, 2.2);
+            Hex(cr, "#C9CCD1");
+            cr.SetLineWidth(1.1);
+            cr.SetCapRound();
+            cr.SetJoinRound();
+            cr.NewPath();
+            cr.MoveTo(140.5, 31.5); cr.LineTo(147, 38);
+            cr.LineTo(143.5, 41);   cr.LineTo(143.5, 29);
+            cr.LineTo(147, 32);     cr.LineTo(140.5, 38.5);
+            cr.Stroke();
+
+            /* the port letters down both edges */
+            string[] left = { "A", "C", "E" }, right = { "B", "D", "F" };
+            for (int i = 0; i < 3; i++) {
+                Text(cr, "#D2D4D8", 23,  84 + i * 46, 9, true, true, left[i]);
+                cr.NewPath();
+                Text(cr, "#D2D4D8", 161, 84 + i * 46, 9, true, true, right[i]);
+                cr.NewPath();
+            }
+
+            /* the 5 x 5 light matrix, smiling */
+            for (int r = 0; r < 5; r++)
+                for (int c = 0; c < 5; c++) {
+                    double x = 52 + c * 16.4, y = 74 + r * 16.4;
+                    if (smile[r][c] == '1') {
+                        LedGlow(cr, x + 6.5, y + 6.5, 12);
+                        Fill(cr, "#FFFFFF", x, y, 13, 13, 2.6);
+                    } else {
+                        Fill(cr, "#DFE2E6", x, y, 13, 13, 2.6);
+                    }
+                }
+
+            /* the foot: left and right arrows in one pill, the centre button
+             * standing out of it */
+            Fill(cr, "#D6D9DD", 34, 205, 116, 24, 12);
+            Fill(cr, "#F6F7F8", 35.2, 206.2, 113.6, 21.6, 10.8);
+            Hex(cr, "#C2C5CA");
+            cr.SetLineWidth(1.3);
+            cr.NewPath();
+            cr.MoveTo(52, 213.5); cr.LineTo(47.5, 217); cr.LineTo(52, 220.5);
+            cr.MoveTo(132, 213.5); cr.LineTo(136.5, 217); cr.LineTo(132, 220.5);
+            cr.Stroke();
+            Dot(cr, "#E9EBEE", 92, 217, 19.5);
+            Ring(cr, "#BFC2C7", 92, 217, 17.2, 3.2);
+            Dot(cr, "#FDFDFD", 92, 217, 14.6);
+            Dot(cr, "#F1F2F4", 92, 219, 10);
+            Dot(cr, "#FFFFFF", 91, 215.5, 8.5);
+
+            cr.Restore();
+        }
+
+        public static void DrawInventor(Cr cr, int w, int h) {
+            DrawPupHub(cr, w, h, "#1A9C95", "#127A74");
+        }
+
+        public static void DrawSpike(Cr cr, int w, int h) {
+            DrawPupHub(cr, w, h, "#F4C20D", "#C89A00");
+        }
+
+        /* ------------------------------------------------------------ Technic Hub */
+
+        static void Tab(Cr cr, double x, double y0, double y1) {
+            Fill(cr, "#8E9298", x, y0, 22, y1 - y0, 4);
+            Fill(cr, "#A3A7AC", x + 1.2, y0 + 1.2, 19.6, y1 - y0 - 2.4, 3.2);
+            Fill(cr, "#7C8086", x + 5, y0 + 20, 12, y1 - y0 - 40, 2);   /* the recess */
+            double[] hy = { y0 + 11, y1 - 11 };
+            for (int i = 0; i < 2; i++) {
+                Dot(cr, "#6F737A", x + 11, hy[i], 7.4);
+                Dot(cr, "#F2F3F5", x + 11, hy[i], 4.8);
+            }
+        }
+
+        public static void DrawTechnic(Cr cr, int w, int h) {
+            cr.Save();
+            BeginN(cr, w, h, -22, 230, -24, 236);
+
+            /* the mounting tabs, behind the body */
+            Tab(cr, 0,   1,   62);
+            Tab(cr, 186, 1,   62);
+            Tab(cr, 0,   140, 201);
+            Tab(cr, 186, 140, 201);
+
+            /* the upper body: side panels a shade darker than the raised middle */
+            Fill(cr, "#BFC3C8", 21, 3, 166, 138, 3);
+            Fill(cr, "#D6D9DD", 21, 1, 166, 137, 3);
+            Fill(cr, "#C7CACF", 42.4, 0, 124.4, 138, 2.5);
+            Vgrad(cr, "#E8EAED", "#DEE1E4", 43.6, 0, 122, 137, 2);
+
+            /* the light strip at the top */
+            Fill(cr, "#C9CCD0", 97, 0, 13, 30, 1.5);
+            Vgrad(cr, "#F7F8F9", "#E9EBED", 98.2, 0, 10.6, 28.6, 1);
+
+            /* the port marks, embossed: D B on the left, C A on the right */
+            string[] pl = { "D", "B" }, pr = { "C", "A" };
+            for (int i = 0; i < 2; i++) {
+                double y = 18 + i * 52;
+                cr.SetLineWidth(0.9);
+                Hex(cr, "#CDD0D4");
+                cr.NewPath();
+                Rrect(cr, 43, y, 11, 22, 2);
+                cr.Stroke();
+                cr.NewPath();
+                Rrect(cr, 155, y, 11, 22, 2);
+                cr.Stroke();
+                cr.NewPath();
+                Text(cr, "#C3C7CC", 48.5, y + 15, 8, true, true, pl[i]);
+                cr.NewPath();
+                Text(cr, "#C3C7CC", 160.5, y + 15, 8, true, true, pr[i]);
+                cr.NewPath();
+            }
+
+            /* the green button in its white frame */
+            Fill(cr, "#D2D5D9", 87.4, 42.4, 33, 33, 5);
+            Fill(cr, "#F6F7F8", 88.4, 43.4, 31, 31, 4.5);
+            Fill(cr, "#36A86B", 91.6, 46.6, 24.6, 24.6, 3.2);
+            Vgrad(cr, "#5FD192", "#43BE7D", 92.4, 47.4, 23, 23, 2.8);
+
+            /* the foot: wider, with a blank square where the logo sits */
+            Fill(cr, "#BDC1C6", 21, 138, 166, 76, 4);
+            Vgrad(cr, "#ECEEF0", "#E1E4E7", 21, 136, 166, 76, 4);
+            Fill(cr, "#D0D3D7", 92, 155, 24, 24, 1.5);
+            Fill(cr, "#E9EBEE", 93, 156, 22, 22, 1);
+
+            cr.Restore();
+        }
+
+        /* ------------------------------------------------------------ BOOST Move Hub */
+
+        static void Stud(Cr cr, double cx, double cy, string baseColor) {
+            Dot(cr, "#C9CCD0", cx + 0.6, cy + 1.2, 8.4);
+            Dot(cr, baseColor, cx, cy, 8.0);
+            Ring(cr, "#D9DCDF", cx, cy, 6.2, 1.0);
+            Dot(cr, "#FFFFFF", cx - 2.4, cy - 2.6, 2.0);
+        }
+
+        public static void DrawBoost(Cr cr, int w, int h) {
+            cr.Save();
+            BeginN(cr, w, h, 0, 144, 0, 392);
+            const double u = 24;
+
+            /* the hub under the plates: full width at the top and the foot,
+             * narrower round the middle */
+            Fill(cr, "#BFC3C8", 0, 3, 144, 128, 4);
+            Vgrad(cr, "#EEF0F2", "#E2E5E8", 0, 0, 144, 128, 4);
+            Fill(cr, "#C6C9CE", 12, 128, 120, 120, 2);
+            Fill(cr, "#BFC3C8", 0, 250, 144, 142, 4);
+            Vgrad(cr, "#EEF0F2", "#E2E5E8", 0, 248, 144, 142, 4);
+
+            /* studs on the outer columns, top block and foot */
+            for (int r = 0; r < 5; r++) {
+                Stud(cr, 12, 14 + r * u, "#F0F2F4");
+                Stud(cr, 132, 14 + r * u, "#F0F2F4");
+            }
+            for (int r = 0; r < 5; r++) {
+                Stud(cr, 12, 272 + r * u, "#F0F2F4");
+                Stud(cr, 132, 272 + r * u, "#F0F2F4");
+            }
+
+            /* the raised plate down the middle, four studs wide */
+            Fill(cr, "#C3C6CB", 24, 2, 96, 390, 3);
+            Vgrad(cr, "#FAFBFC", "#F0F2F4", 24, 0, 96, 388, 3);
+            for (int r = 0; r < 4; r++)
+                for (int c = 0; c < 4; c++)
+                    Stud(cr, 36 + c * u, 14 + r * u, "#F8F9FA");
+            for (int r = 0; r < 8; r++)
+                for (int c = 0; c < 4; c++)
+                    Stud(cr, 36 + c * u, 198 + r * u, "#F8F9FA");
+
+            /* the panel with the green button and the light slit */
+            Fill(cr, "#DADDE0", 30, 100, 84, 88, 3);
+            Fill(cr, "#F4F5F7", 31, 101, 82, 86, 2.5);
+            Fill(cr, "#2E9C62", 58, 112, 28, 28, 3);
+            Vgrad(cr, "#5FCB8E", "#3FB676", 59, 113, 26, 26, 2.6);
+            Fill(cr, "#C9CCD0", 67.5, 152, 9, 28, 1.5);
+            Vgrad(cr, "#FFFFFF", "#ECEEF0", 68.5, 153, 7, 26, 1);
+
+            cr.Restore();
+        }
     }
 }

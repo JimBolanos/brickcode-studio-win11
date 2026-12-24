@@ -1,5 +1,6 @@
-BrickCode Studio - edicion para Windows (RCX, Scout, NXT y EV3)
-=============================================================
+BrickCode Studio 2.5.0 - edicion para Windows
+RCX, Scout, NXT, EV3, BOOST, Technic Hub, SPIKE Prime, Robot Inventor
+=====================================================================
 
 Todo lo necesario esta en esta carpeta. No hay instalador: descomprimes y usas.
 
@@ -27,6 +28,10 @@ QUE NECESITAS ANTES
                   hace falta driver ni Python: escribe su puerto (COM1,
                   por ejemplo) en "Puerto de la torre" dentro de Ajustes
                   y nqc se encarga de todo.
+
+  1b) NXT, EV3 o un hub Powered Up en vez de un RCX? No necesitas la
+     torre. El NXT se conecta con su propio cable USB (ver "USAR UN
+     NXT"). El EV3 y los hubs usan Pybricks (ver "USAR PYBRICKS").
 
   2) Python 3, desde la Microsoft Store (busca "Python 3.13" o mas
      nuevo). Es lo unico que no se puede meter aqui dentro. Todo lo
@@ -123,22 +128,32 @@ USAR UN NXT
   El NXT necesita firmware 1.28 o mas nuevo; el probado es el 1.31.
 
 
-USAR UN EV3
------------
+USAR PYBRICKS (EV3, BOOST, TECHNIC, SPIKE PRIME, ROBOT INVENTOR)
+----------------------------------------------------------------
 
-  El EV3 ejecuta Python con Pybricks, no NXC. Elige
-  Archivo -> Editor de bloques Pybricks (EV3)... : abre
-  blocks\pybricks-blocks.html. Arma el programa, pulsa Guardar para
-  obtener el .py y ejecutalo desde el editor de Pybricks
-  (https://code.pybricks.com) con el EV3 en el firmware de Pybricks.
-  Este programa no envia nada al EV3 por si mismo.
+  Estos ladrillos ejecutan Python con el firmware de Pybricks.
+
+  1. Instala Pybricks en el ladrillo, una sola vez, desde
+     https://code.pybricks.com
+     (BrickCode Studio no instala ni modifica ningun firmware).
+  2. En BrickCode Studio haz clic en la tarjeta de tu ladrillo. El editor
+     de bloques abre en Chrome, o en Edge si no esta Chrome.
+  3. Enciende el ladrillo. Pulsa "Connect hub" (EV3: "USB" o "Bluetooth")
+     y luego "Run on hub" / "Run on EV3" (o F5).
+
+  No hace falta driver ni Python para esto.
+  El EV3 necesita Pybricks 4 para correr asi. Con el Pybricks viejo de la
+  microSD, pulsa "Copy Python" y guardalo como main.py.
+
+  Pybricks es de Laurens Valk, David Lechner y la comunidad de Pybricks.
+  Gracias. https://pybricks.com
 
 
 QUE HAY EN CADA CARPETA
 -----------------------
 
   BrickCodeStudio.exe   el editor
-  blocks\               los editores de bloques (RCX, NXT, EV3), HTML sin internet
+  blocks\               los editores de bloques (NQC, NXC, Pybricks), sin internet
   nqc.exe               el compilador de NQC (RCX, Scout)
   nbc.exe               el compilador de NXC (NXT)
   nxt_tool.py           lo que habla con el NXT por USB

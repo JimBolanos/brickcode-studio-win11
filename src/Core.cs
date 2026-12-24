@@ -35,7 +35,7 @@ namespace BrickCode
     static class App
     {
         public const string Name = "BrickCode Studio";
-        public const string Version = "2.2.0";
+        public const string Version = "2.5.0";
         public const string Author = "Jim Bolanos";
         public const string Github = "https://github.com/JimBolanos";
         public const string GithubShort = "github.com/JimBolanos";
@@ -336,6 +336,34 @@ namespace BrickCode
               "El editor de bloques se abrió en tu navegador. Arma el programa allí, pulsa Guardar y abre el archivo aquí.");
             A("The EV3 editor writes Python. Save it there, then copy the .py to the EV3 (Pybricks).",
               "El editor del EV3 escribe Python. Guárdalo allí y copia el .py al EV3 (Pybricks).");
+            A("BOOST Move Hub  —  Pybricks blocks", "BOOST Move Hub  —  bloques Pybricks");
+            A("Technic Hub  —  Pybricks blocks", "Technic Hub  —  bloques Pybricks");
+            A("SPIKE Prime  —  Pybricks blocks", "SPIKE Prime  —  bloques Pybricks");
+            A("Robot Inventor  —  Pybricks blocks", "Robot Inventor  —  bloques Pybricks");
+            A("Pybricks block editor (BOOST Move Hub)…", "Editor de bloques Pybricks (BOOST Move Hub)…");
+            A("Pybricks block editor (Technic Hub)…", "Editor de bloques Pybricks (Technic Hub)…");
+            A("Pybricks block editor (SPIKE Prime)…", "Editor de bloques Pybricks (SPIKE Prime)…");
+            A("Pybricks block editor (Robot Inventor)…", "Editor de bloques Pybricks (Robot Inventor)…");
+            A("Move Hub  ·  runs over Bluetooth", "Move Hub  ·  corre por Bluetooth");
+            A("Hub  ·  runs over Bluetooth", "Hub  ·  corre por Bluetooth");
+            A("Prime  ·  runs over Bluetooth", "Prime  ·  corre por Bluetooth");
+            A("Blocks  ·  runs over Bluetooth", "Bloques  ·  corre por Bluetooth");
+            A("Blocks  ·  runs over USB or Bluetooth", "Bloques  ·  corre por USB o Bluetooth");
+            A("Block editor opened. Turn the brick on, connect it on the page and press Run. Opened in {0}.",
+              "Editor de bloques abierto. Enciende el ladrillo, conéctalo en la página y pulsa Run. Abierto en {0}.");
+            A("Chrome or Edge was not found, so the page opened in your default browser. You can build there, but sending to the brick needs Chrome or Edge.",
+              "No se encontró Chrome ni Edge, así que la página se abrió en tu navegador predeterminado. Puedes armar el programa, pero para enviarlo al ladrillo hace falta Chrome o Edge.");
+            A("For the EV3, BOOST, Technic Hub, SPIKE Prime and Robot Inventor, build Pybricks programs with blocks and send them over USB or Bluetooth.",
+              "Para el EV3, BOOST, Technic Hub, SPIKE Prime y Robot Inventor, arma programas Pybricks con bloques y envíalos por USB o Bluetooth.");
+            A("Pybricks link", "Enlace Pybricks");
+            A("Thank you", "Gracias");
+            A("Pybricks, by Laurens Valk, David Lechner and the Pybricks community: the firmware, the protocol and mpy-cross that the Pybricks editors use. BrickCode never installs or changes the firmware.",
+              "Pybricks, de Laurens Valk, David Lechner y la comunidad de Pybricks: el firmware, el protocolo y el mpy-cross que usan los editores. BrickCode nunca instala ni modifica el firmware.");
+            A("EV3, BOOST, Technic, SPIKE, Robot Inventor", "EV3, BOOST, Technic, SPIKE, Robot Inventor");
+            A("Pybricks blocks, sent to the brick over USB or Bluetooth.", "Bloques Pybricks, enviados al ladrillo por USB o Bluetooth.");
+            A("Pybricks firmware and code", "Firmware y código de Pybricks");
+            A("Not affiliated with or endorsed by the LEGO Group or by Pybricks. LEGO, MINDSTORMS, RCX, Scout, NXT and EV3 are trademarks of the LEGO Group.",
+              "Sin afiliación ni respaldo del Grupo LEGO ni de Pybricks. LEGO, MINDSTORMS, RCX, Scout, NXT y EV3 son marcas del Grupo LEGO.");
             A("Serial tower on {0}: nqc talks to the brick by itself.",
               "Torre serial en {0}: nqc habla con el ladrillo por su cuenta.");
         }

@@ -23,9 +23,9 @@ if not exist "%EXE%" (
 
 powershell -NoProfile -Command ^
   "$exe = (Get-Item '%EXE%').LastWriteTime;" ^
-  "$new = Get-ChildItem src\*.cs ^| Where-Object { $_.LastWriteTime -gt $exe };" ^
+  "$new = Get-ChildItem src\*.cs | Where-Object { $_.LastWriteTime -gt $exe };" ^
   "if ($new) { Write-Host ''; Write-Host '  Newer than the packaged exe:';" ^
-  "  $new ^| ForEach-Object { Write-Host ('    src\' + $_.Name) };" ^
+  "  $new | ForEach-Object { Write-Host ('    src\' + $_.Name) };" ^
   "  Write-Host ''; Write-Host '  Run build.bat first.'; Write-Host ''; exit 1 }"
 if errorlevel 1 (
   pause

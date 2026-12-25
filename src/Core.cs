@@ -35,7 +35,7 @@ namespace BrickCode
     static class App
     {
         public const string Name = "BrickCode Studio";
-        public const string Version = "2.5.0";
+        public const string Version = "2.6.0";
         public const string Author = "Jim Bolanos";
         public const string Github = "https://github.com/JimBolanos";
         public const string GithubShort = "github.com/JimBolanos";
@@ -73,6 +73,24 @@ namespace BrickCode
             "    Wait(1000);             // 1000 ms = 1 second\r\n" +
             "    Off(OUT_BC);\r\n" +
             "    Wait(1500);\r\n" +
+            "}\r\n";
+
+        /* The Spybot has its two motors on A (right) and B (left), and no C. */
+        public const string SampleSpy =
+            "// A first Spybot program. Press F5, or the Compile & Run button.\r\n" +
+            "\r\n" +
+            "task main()\r\n" +
+            "{\r\n" +
+            "    SetPower(OUT_A + OUT_B, 7);\r\n" +
+            "\r\n" +
+            "    OnFwd(OUT_A + OUT_B);   // forward: B is the left motor, A the right\r\n" +
+            "    Wait(200);              // 200 ticks = 2 seconds\r\n" +
+            "\r\n" +
+            "    OnRev(OUT_A + OUT_B);   // and back\r\n" +
+            "    Wait(200);\r\n" +
+            "\r\n" +
+            "    Off(OUT_A + OUT_B);\r\n" +
+            "    PlaySound(SOUND_UP);\r\n" +
             "}\r\n";
 
         public const string Sample =
@@ -158,8 +176,8 @@ namespace BrickCode
             A("Apply", "Aplicar");
             A("min", "min");
             A("Ready.", "Listo.");
-            A("NQC for the RCX and Scout  ·  compiled and sent by nqc",
-              "NQC para RCX y Scout  ·  compilado y enviado por nqc");
+            A("NQC for the RCX, Scout and Spybot  ·  compiled and sent by nqc",
+              "NQC para RCX, Scout y Spybot  ·  compilado y enviado por nqc");
             A("RCX 2.0 — firmware 0328 or newer (nqc default)",
               "RCX 2.0 — firmware 0328 o más nuevo (por defecto de nqc)");
             A("RCX 1.0 — older firmware", "RCX 1.0 — firmware antiguo");
@@ -211,6 +229,9 @@ namespace BrickCode
             A("NXT  —  NXC blocks", "NXT  —  bloques NXC");
             A("EV3  —  Pybricks (Python) blocks", "EV3  —  bloques Pybricks (Python)");
             A("HOME", "INICIO");
+            A("MIT License", "Licencia MIT");
+            A("Blockly 13.4.0, Apache 2.0.\nnqc by Dave Baum · nbc by John Hansen.\nPybricks protocol and mpy-cross by The Pybricks Authors, MIT.",
+              "Blockly 13.4.0, Apache 2.0.\nnqc de Dave Baum · nbc de John Hansen.\nProtocolo Pybricks y mpy-cross de The Pybricks Authors, MIT.");
             A("CODE", "CÓDIGO");
             A("BLOCKS", "BLOQUES");
             A("ABOUT", "ACERCA DE");
@@ -219,7 +240,7 @@ namespace BrickCode
             A("Pick the brick you are building for", "Elige el ladrillo para el que construyes");
             A("Block editor", "Editor de bloques");
             A("USB tower  ·  3 sensors, 3 motors", "Torre USB  ·  3 sensores, 3 motores");
-            A("Built-in light sensor  ·  stand-alone", "Sensor de luz integrado  ·  autónomo");
+            A("Built-in light sensor  ·  stand-alone", "Sensor de luz  ·  autónomo");
             A("USB or Bluetooth  ·  encoders", "USB o Bluetooth  ·  encoders");
             A("Blocks only  ·  paste the Python into Pybricks", "Solo bloques  ·  pega el Python en Pybricks");
             A("Writes NQC  ·  works offline", "Escribe NQC  ·  funciona sin internet");
@@ -227,7 +248,7 @@ namespace BrickCode
             A("Writes Python  ·  paste it into Pybricks", "Escribe Python  ·  pégalo en Pybricks");
             A("VERSION", "VERSIÓN");
             A("NQC + NXC editor", "Editor NQC + NXC");
-            A("Write NQC for the RCX and Scout, or NXC for the NXT, press F5, and the program compiles, downloads and runs on the brick.", "Escribe NQC para el RCX y el Scout, o NXC para el NXT, pulsa F5, y el programa se compila, se descarga y se ejecuta en el ladrillo.");
+            A("Write NQC for the RCX, Scout and Spybot, or NXC for the NXT, press F5, and the program compiles, downloads and runs on the brick.", "Escribe NQC para el RCX, el Scout y el Spybot, o NXC para el NXT, pulsa F5, y el programa se compila, se descarga y se ejecuta en el ladrillo.");
             A("Compilers", "Compiladores");
             A("NXC link", "Enlace NXC");
             A("USB (libusb)", "USB (libusb)");
@@ -282,8 +303,8 @@ namespace BrickCode
             A("Python or the USB tool is missing. Press Test tools.", "Falta python o la herramienta USB. Pulsa Probar herramientas.");
             A("Version {0}", "Versión {0}");
             A("NQC editor  ·  Windows", "Editor NQC  ·  Windows");
-            A("Write NQC for the RCX and Scout, press F5, and the program\ncompiles, downloads and runs on the brick.",
-              "Escribe NQC para el RCX y Scout, pulsa F5, y el programa\nse compila, se descarga y se ejecuta en el ladrillo.");
+            A("Write NQC for the RCX, Scout and Spybot, press F5, and the program\ncompiles, downloads and runs on the brick.",
+              "Escribe NQC para el RCX, Scout y Spybot, pulsa F5, y el programa\nse compila, se descarga y se ejecuta en el ladrillo.");
             A("Compiler", "Compilador");
             A("NQC targets", "Modelos NQC");
             A("NQC link", "Enlace NQC");
@@ -336,6 +357,21 @@ namespace BrickCode
               "El editor de bloques se abrió en tu navegador. Arma el programa allí, pulsa Guardar y abre el archivo aquí.");
             A("The EV3 editor writes Python. Save it there, then copy the .py to the EV3 (Pybricks).",
               "El editor del EV3 escribe Python. Guárdalo allí y copia el .py al EV3 (Pybricks).");
+            A("Check for updates", "Buscar actualizaciones");
+            A("Checking…", "Buscando…");
+            A("You have the latest version  ✓", "Tienes la última versión  ✓");
+            A("Download version {0}  ↗", "Descargar la versión {0}  ↗");
+            A("Couldn't check  ·  try again", "No se pudo revisar  ·  reintentar");
+            A("●  Version {0} available", "●  Versión {0} disponible");
+            A("Spybot  —  NQC blocks", "Spybot  —  bloques NQC");
+            A("SPIKE Essential  —  Pybricks blocks", "SPIKE Essential  —  bloques Pybricks");
+            A("Pybricks block editor (SPIKE Essential)…", "Editor de bloques Pybricks (SPIKE Essential)…");
+            A("Two motors  ·  touch and light", "Dos motores  ·  tacto y luz");
+            A("SPIKE hub  ·  runs over Bluetooth", "Hub SPIKE  ·  por Bluetooth");
+            A("Block editor opened. Build the program there, press Save, then open the file here. Opened in {0}.",
+              "Editor de bloques abierto. Arma el programa allí, pulsa Save y abre el archivo aquí. Abierto en {0}.");
+            A("Chrome or Edge was not found, so the editor opened in your default browser.",
+              "No se encontró Chrome ni Edge, así que el editor se abrió en tu navegador predeterminado.");
             A("BOOST Move Hub  —  Pybricks blocks", "BOOST Move Hub  —  bloques Pybricks");
             A("Technic Hub  —  Pybricks blocks", "Technic Hub  —  bloques Pybricks");
             A("SPIKE Prime  —  Pybricks blocks", "SPIKE Prime  —  bloques Pybricks");
@@ -348,12 +384,12 @@ namespace BrickCode
             A("Hub  ·  runs over Bluetooth", "Hub  ·  corre por Bluetooth");
             A("Prime  ·  runs over Bluetooth", "Prime  ·  corre por Bluetooth");
             A("Blocks  ·  runs over Bluetooth", "Bloques  ·  corre por Bluetooth");
-            A("Blocks  ·  runs over USB or Bluetooth", "Bloques  ·  corre por USB o Bluetooth");
+            A("Blocks  ·  USB or Bluetooth", "Bloques  ·  USB o Bluetooth");
             A("Block editor opened. Turn the brick on, connect it on the page and press Run. Opened in {0}.",
               "Editor de bloques abierto. Enciende el ladrillo, conéctalo en la página y pulsa Run. Abierto en {0}.");
             A("Chrome or Edge was not found, so the page opened in your default browser. You can build there, but sending to the brick needs Chrome or Edge.",
               "No se encontró Chrome ni Edge, así que la página se abrió en tu navegador predeterminado. Puedes armar el programa, pero para enviarlo al ladrillo hace falta Chrome o Edge.");
-            A("For the EV3, BOOST, Technic Hub, SPIKE Prime and Robot Inventor, build Pybricks programs with blocks and send them over USB or Bluetooth.",
+            A("For the EV3, BOOST, Technic Hub, SPIKE and Robot Inventor, build Pybricks programs with blocks and send them over USB or Bluetooth.",
               "Para el EV3, BOOST, Technic Hub, SPIKE Prime y Robot Inventor, arma programas Pybricks con bloques y envíalos por USB o Bluetooth.");
             A("Pybricks link", "Enlace Pybricks");
             A("Thank you", "Gracias");

@@ -749,5 +749,282 @@ namespace BrickCode
 
             cr.Restore();
         }
+
+        /* ------------------------------------------------------------------ Spybot */
+
+        public static void DrawSpybot(Cr cr, int w, int h) {
+            cr.Save();
+            /* Seen from above, from a photograph of the real one, with its clear
+             * plastic in blue. The coordinates are the photograph's; x = 535 is the
+             * middle, and whatever comes in pairs is mirrored about it. */
+            BeginN(cr, w, h, 265, 805, 42, 1055);
+            cr.SetJoinRound();
+
+            /* the two fins at the back, clear blue with studs along them */
+            double[] fin = { 322,45, 412,45, 412,125, 360,150, 330,200, 316,300,
+                                   315,442, 283,405, 280,248, 268,230, 268,135 };
+            double[] lip = { 334,62, 396,62, 396,112, 345,140, 312,196, 300,300,
+                                   299,402, 294,394, 292,240, 282,224, 282,142 };
+            for (int side = 0; side < 2; side++) {
+                double[] a = new double[22], b = new double[22];
+                for (int i = 0; i < 22; i++) {
+                    a[i] = side == 1 && i % 2 == 0 ? 1070 - fin[i] : fin[i];
+                    b[i] = side == 1 && i % 2 == 0 ? 1070 - lip[i] : lip[i];
+                }
+                Path(cr, a, 11); Hex(cr, "#0A3577"); cr.Fill();
+                Path(cr, b, 11); Hex(cr, "#1C68C9"); cr.Fill();
+                double x = side == 1 ? 1070 - 302 : 302;
+                Dot(cr, "#062556", side == 1 ? 743 : 327, 108, 19);
+                for (int i = 0; i < 3; i++) {
+                    Dot(cr, "#08326F", x, 218 + i * 68, 23);
+                    Dot(cr, "#3C93EC", x, 216 + i * 68, 16);
+                    Dot(cr, "#A9D6FF", x - 5, 210 + i * 68, 5);
+                }
+            }
+
+            /* the grey body under the front half */
+            double[] body = { 318,440, 302,455, 288,520, 283,640, 265,735,
+                                    265,865, 290,950, 340,998, 730,998, 780,950,
+                                    805,865, 805,735, 787,640, 782,520, 768,455,
+                                    752,440 };
+            double[] deck = { 326,446, 312,462, 299,524, 294,642, 276,738,
+                                    276,860, 299,942, 346,985, 724,985, 771,942,
+                                    794,860, 794,738, 776,642, 771,524, 758,462,
+                                    744,446 };
+            Path(cr, body, 16); Hex(cr, "#868988"); cr.Fill();
+            Path(cr, deck, 16); Hex(cr, "#B4B7B6"); cr.Fill();
+            for (int side = 0; side < 2; side++) {
+                double x = side == 1 ? 772 : 298;
+                for (int i = 0; i < 2; i++) {
+                    Dot(cr, "#828584", x, 773 + i * 64, 24);
+                    Dot(cr, "#D6D8D7", x, 773 + i * 64, 17);
+                    Dot(cr, "#A3A6A5", x, 773 + i * 64, 8);
+                }
+            }
+
+            /* the small white knob that peeps out behind the canopy */
+            Dot(cr, "#DADBD9", 535, 108, 24);
+
+            /* the long clear canopy, the circuit board showing through */
+            cr.Save();
+            cr.NewPath();
+            cr.MoveTo(388, 112);
+            cr.CurveTo(440, 100, 630, 100, 682, 112);
+            cr.CurveTo(718, 122, 728, 200, 735, 310);
+            cr.CurveTo(746, 420, 748, 540, 742, 660);
+            cr.LineTo(328, 660);
+            cr.CurveTo(322, 540, 324, 420, 335, 310);
+            cr.CurveTo(342, 200, 352, 122, 388, 112);
+            cr.ClosePath();
+            cr.Clip();
+            Vgrad(cr, "#2179DC", "#0B4398", 318, 100, 436, 565, 0);
+
+            Fill(cr, "#11749C", 368, 196, 334, 366, 18);       /* the board */
+            Fill(cr, "#0F668C", 400, 530, 270, 80, 10);
+            for (int i = 0; i < 6; i++) {                         /* its tracks */
+                Fill(cr, "#2F9CC4", 385 + i * 9, 390, 4, 150, 0);
+                Fill(cr, "#2F9CC4", 640 + i * 9, 420, 4, 120, 0);
+            }
+            Fill(cr, "#072547", 618, 362, 70, 70, 6);          /* chips */
+            Fill(cr, "#072547", 392, 262, 46, 72, 5);
+            Fill(cr, "#072547", 566, 392, 34, 44, 4);
+            for (int i = 0; i < 5; i++) {
+                Fill(cr, "#BFE3F5", 606, 368 + i * 13, 12, 6, 0);
+                Fill(cr, "#BFE3F5", 688, 368 + i * 13, 12, 6, 0);
+            }
+            for (int i = 0; i < 4; i++) {                         /* small parts */
+                Fill(cr, "#CDE9F8", 450 + i * 34, 224, 20, 12, 2);
+                Fill(cr, "#CDE9F8", 456 + i * 30, 290, 12, 24, 2);
+                Fill(cr, "#E6C16A", 612 + i * 20, 470, 10, 22, 2);
+            }
+            Fill(cr, "#9CC3DC", 505, 372, 36, 102, 18);        /* the crystal */
+            Fill(cr, "#D4ECFA", 512, 384, 9, 76, 4);
+            Fill(cr, "#061A33", 462, 488, 140, 52, 16);        /* the capacitor */
+            Fill(cr, "#8FB9D6", 484, 497, 28, 12, 3);
+            Fill(cr, "#8FB9D6", 552, 497, 28, 12, 3);
+
+            /* the two bright bands where the light catches the plastic */
+            double[,] band = { { 364, 254, 334 }, { 380, 342, 302 } };
+            for (int i = 0; i < 2; i++) {
+                cr.SetSourceRgba(0.45, 0.78, 1, 0.45);
+                Rrect(cr, band[i, 0] - 8, band[i, 1] - 16, band[i, 2] + 16, 32, 16);
+                cr.Fill();
+                cr.SetSourceRgba(0.88, 0.96, 1, 0.92);
+                Rrect(cr, band[i, 0], band[i, 1] - 6, band[i, 2], 12, 6);
+                cr.Fill();
+            }
+            cr.SetSourceRgba(1, 1, 1, 0.20);
+            Rrect(cr, 346, 180, 34, 380, 17);
+            cr.Fill();
+            cr.Restore();
+
+            /* the edge of the canopy */
+            cr.NewPath();
+            cr.MoveTo(388, 112);
+            cr.CurveTo(440, 100, 630, 100, 682, 112);
+            cr.CurveTo(718, 122, 728, 200, 735, 310);
+            cr.CurveTo(746, 420, 748, 540, 742, 660);
+            cr.LineTo(328, 660);
+            cr.CurveTo(322, 540, 324, 420, 335, 310);
+            cr.CurveTo(342, 200, 352, 122, 388, 112);
+            cr.ClosePath();
+            Hex(cr, "#0A3577");
+            cr.SetLineWidth(9);
+            cr.Stroke();
+
+            /* the grey plate that carries the lights, the sensor and the buttons */
+            for (int pass = 0; pass < 2; pass++) {
+                cr.NewPath();
+                cr.MoveTo(320, 662);
+                cr.CurveTo(400, 600, 470, 570, 535, 570);
+                cr.CurveTo(600, 570, 670, 600, 750, 662);
+                cr.LineTo(742, 708);
+                cr.LineTo(650, 722);
+                cr.LineTo(602, 784);
+                cr.LineTo(602, 905);
+                cr.LineTo(578, 952);
+                cr.LineTo(492, 952);
+                cr.LineTo(468, 905);
+                cr.LineTo(468, 784);
+                cr.LineTo(420, 722);
+                cr.LineTo(328, 708);
+                cr.ClosePath();
+                Hex(cr, pass == 1 ? "#8E9190" : "#CDD0CF");
+                if (pass == 1) { cr.SetLineWidth(6); cr.Stroke(); }
+                else cr.Fill();
+            }
+
+            /* the six lights in an arc, one of them on */
+            double[,] led = { {422, 674}, {456, 632}, {506, 608},
+                                       {564, 608}, {614, 632}, {648, 674} };
+            for (int i = 0; i < 6; i++) {
+                Dot(cr, "#777A79", led[i, 0], led[i, 1], 20);
+                Dot(cr, i == 3 ? "#6BE33C" : "#152238", led[i, 0], led[i, 1], 14);
+                Dot(cr, i == 3 ? "#E9FFD8" : "#8FA6C4", led[i, 0] - 4, led[i, 1] - 4, 4);
+            }
+
+            /* the light sensor in its pointed plate */
+            double[] eye = { 486,686, 584,686, 592,704, 552,754, 518,754, 478,704 };
+            Path(cr, eye, 6); Hex(cr, "#E0E2E1"); cr.Fill();
+            Path(cr, eye, 6); Hex(cr, "#8E9190");
+            cr.SetLineWidth(5); cr.Stroke();
+            Dot(cr, "#5F6261", 535, 716, 21);
+            Dot(cr, "#14161A", 535, 716, 15);
+            Dot(cr, "#FFFFFF", 530, 711, 4);
+
+            /* the black button and the white one with its arrow */
+            Fill(cr, "#6F7271", 508, 796, 54, 52, 8);
+            Fill(cr, "#1B1D20", 512, 800, 46, 44, 6);
+            Fill(cr, "#34373C", 522, 810, 26, 24, 5);
+            Fill(cr, "#8E9190", 508, 862, 54, 56, 8);
+            Fill(cr, "#F1F2F0", 512, 866, 46, 48, 6);
+            double[] play = { 525,877, 549,890, 525,903 };
+            Path(cr, play, 3); Hex(cr, "#868988"); cr.Fill();
+
+            /* the clear blue nose, with its four studs */
+            for (int pass = 0; pass < 2; pass++) {
+                cr.Save();
+                cr.NewPath();
+                cr.MoveTo(335, 905);
+                cr.LineTo(386, 905);
+                cr.LineTo(386, 868);
+                cr.CurveTo(386, 850, 398, 842, 415, 842);
+                cr.LineTo(460, 842);
+                cr.LineTo(468, 905);
+                cr.LineTo(494, 952);
+                cr.LineTo(576, 952);
+                cr.LineTo(602, 905);
+                cr.LineTo(610, 842);
+                cr.LineTo(655, 842);
+                cr.CurveTo(672, 842, 684, 850, 684, 868);
+                cr.LineTo(684, 905);
+                cr.LineTo(735, 905);
+                cr.LineTo(730, 992);
+                cr.CurveTo(708, 1045, 665, 1055, 610, 1055);
+                cr.LineTo(460, 1055);
+                cr.CurveTo(405, 1055, 362, 1045, 340, 992);
+                cr.ClosePath();
+                if (pass == 1) {
+                    Hex(cr, "#0A3577");
+                    cr.SetLineWidth(8);
+                    cr.Stroke();
+                } else {
+                    cr.Clip();
+                    Vgrad(cr, "#2580E0", "#0C4AA2", 330, 842, 410, 213, 0);
+                    cr.SetSourceRgba(0.80, 0.93, 1, 0.55);
+                    Rrect(cr, 392, 1010, 286, 10, 5);
+                    cr.Fill();
+                }
+                cr.Restore();
+            }
+            double[,] stud = { {423, 875}, {423, 942}, {647, 875}, {647, 942} };
+            for (int i = 0; i < 4; i++) {
+                Dot(cr, "#08326F", stud[i, 0], stud[i, 1] + 2, 24);
+                Dot(cr, "#3C93EC", stud[i, 0], stud[i, 1], 17);
+                Dot(cr, "#A9D6FF", stud[i, 0] - 5, stud[i, 1] - 6, 5);
+            }
+
+            cr.Restore();
+        }
+
+        /// The outline of n x,y pairs, closed, to be filled or stroked.
+        static void Path(Cr cr, double[] pt, int n)
+        {
+            cr.NewPath();
+            cr.MoveTo(pt[0], pt[1]);
+            for (int i = 1; i < n; i++) cr.LineTo(pt[i * 2], pt[i * 2 + 1]);
+            cr.ClosePath();
+        }
+
+        /* ------------------------------------------------------ SPIKE Essential hub */
+
+        public static void DrawEssential(Cr cr, int w, int h) {
+            cr.Save();
+            /* The same design box as the SPIKE Prime hub, so the two cards compare as
+             * the hubs do: this one is about two thirds of its height. */
+            BeginN(cr, w, h, 5, 179, 0, 257);
+
+            /* the white face */
+            Fill(cr, "#BDBFC3", 35, 47, 114, 164, 9);
+            cr.Save();
+            Rrect(cr, 35, 44, 114, 164, 9);
+            cr.Clip();
+            Vgrad(cr, "#FBFBFC", "#EEEFF1", 35, 44, 114, 164, 0);
+            cr.Restore();
+
+            /* the holes in the four corners */
+            double[,] hole = { {48, 57}, {136, 57}, {48, 195}, {136, 195} };
+            for (int i = 0; i < 4; i++) {
+                Dot(cr, "#D3D5D9", hole[i, 0], hole[i, 1], 6.6);
+                Dot(cr, "#B4B7BC", hole[i, 0], hole[i, 1], 4.6);
+                Dot(cr, "#E7E8EA", hole[i, 0] + 0.6, hole[i, 1] + 0.8, 3.4);
+            }
+
+            /* ports A and B open on the left edge: a notch in the lid, its letter,
+             * and a little window in the middle of the inner side */
+            double[] port_y = { 84, 168 };
+            cr.Save();
+            Rrect(cr, 35, 44, 114, 164, 9);
+            cr.Clip();
+            for (int i = 0; i < 2; i++) {
+                double y = port_y[i];
+                Fill(cr, "#AEB2B8", 28, y - 18, 31, 36, 7);
+                Fill(cr, "#FDFDFE", 28, y - 16, 29, 32, 5.5);
+                Fill(cr, "#AEB2B8", 28, y - 13, 26, 26, 4);
+                Fill(cr, "#E9EAED", 28, y - 11, 24, 22, 2.5);
+                Text(cr, "#6F757E", 43, y + 5.5, 16, true, true, i == 0 ? "A" : "B");
+                Fill(cr, "#AEB2B8", 51, y - 6, 10, 12, 2);
+                Fill(cr, "#DCE6F2", 52.5, y - 4.5, 7, 9, 1);
+            }
+            cr.Restore();
+
+            /* the square button, right of centre, with its light beside it */
+            Fill(cr, "#C3C6CB", 97, 112, 28, 28, 4);
+            Fill(cr, "#F7F8F9", 98.8, 113.8, 24.4, 24.4, 3);
+            Fill(cr, "#C9CCD1", 127, 122, 14, 8, 2);
+            Fill(cr, "#FFFFFF", 128.5, 123.5, 11, 5, 1.5);
+
+            cr.Restore();
+        }
     }
 }

@@ -203,6 +203,7 @@
   <div class="spacer"></div>
   <div class="seg" id="seg">
     <button id="mNqc" class="on" title="RCX and Scout, programmed in NQC over the USB tower">NQC &middot; RCX</button>
+    <button id="mSpy" title="Spybotics, programmed in NQC (nqc -TSpy)">NQC &middot; Spy</button>
     <button id="mNxc" title="NXT, programmed in NXC and compiled with nbc">NXC &middot; NXT</button>
   </div>
   <input id="fileIn" type="file" accept=".nqc,.nxc,text/plain" hidden>
@@ -227,6 +228,8 @@
     <div class="note">
       <span id="note-nqc">The blocks only write NQC. Compiling it and sending it to the
       brick stays the app's job: <code>nqc</code> and then the USB tower.</span>
+      <span id="note-spy" hidden>The blocks only write NQC. Compiling it for the Spybot
+      (<code>nqc -TSpy</code>) and sending it stays the app's job.</span>
       <span id="note-nxc" hidden>The blocks only write NXC. Compiling it and sending it
       to the brick stays the app's job: <code>nbc</code> and then USB or Bluetooth.</span>
     </div>
@@ -3174,6 +3177,38 @@ return $.__chunk_javascript;
     ["low beep", "SOUND_LOW_BEEP"], ["fast sweep", "SOUND_FAST_UP"]
   ];
   var SENSORS = [["1", "SENSOR_1"], ["2", "SENSOR_2"], ["3", "SENSOR_3"]];
+
+  // ---- Spybot (Spybotics) ------------------------------------------------
+  // Two built-in motors: OUT_B is the left one and OUT_A the right one. No
+  // ports to plug into: a touch sensor in front and a light sensor at the back.
+  var SPY_MOTORS = [["left (B)", "OUT_B"], ["right (A)", "OUT_A"],
+                    ["both", "OUT_A + OUT_B"]];
+  var SPY_SOUNDS = [
+    ["click", "SOUND_CLICK"], ["double beep", "SOUND_DOUBLE_BEEP"],
+    ["descending", "SOUND_DOWN"], ["ascending", "SOUND_UP"],
+    ["low beep", "SOUND_LOW_BEEP"], ["fast sweep", "SOUND_FAST_UP"],
+    ["fire laser", "SOUND_FIRE_LASER"], ["fire electronet", "SOUND_FIRE_ELECTRONET"],
+    ["fire spinner", "SOUND_FIRE_SPINNER"], ["hit by laser", "SOUND_HIT_BY_LASER"],
+    ["tag", "SOUND_TAG"], ["crash", "SOUND_CRASH"], ["fight", "SOUND_FIGHT"],
+    ["got it", "SOUND_GOT_IT"], ["alert", "SOUND_GENERAL_ALERT"],
+    ["low energy", "SOUND_LOW_ENERGY_ALERT"], ["something near", "SOUND_PROXIMITY_ALERT"],
+    ["danger", "SOUND_DANGER_ALERT"], ["bomb alert", "SOUND_BOMB_ALERT"],
+    ["countdown", "SOUND_FINAL_COUNTDOWN"], ["tick tock", "SOUND_TICK_TOCK"],
+    ["scan", "SOUND_SCAN"], ["shields up", "SOUND_ACTIVATE_SHIELDS"],
+    ["shields down", "SOUND_DEACTIVATE_SHIELDS"], ["turbo", "SOUND_TURBO"],
+    ["freeze", "SOUND_FREEZE"], ["explosion", "SOUND_EXPLOSION"],
+    ["big explosion", "SOUND_BIG_EXPLOSION"], ["ouch", "SOUND_OUCH"],
+    ["siren", "SOUND_SIREN"], ["whistle", "SOUND_WHISTLE"], ["help", "SOUND_HELP"],
+    ["I am it", "SOUND_IM_IT"], ["geiger counter", "SOUND_GEIGER"]
+  ];
+  var SPY_ANIMS = [
+    ["scan", "ANIMATION_SCAN"], ["sparkle", "ANIMATION_SPARKLE"],
+    ["flash", "ANIMATION_FLASH"], ["red to green", "ANIMATION_RED_TO_GREEN"],
+    ["green to red", "ANIMATION_GREEN_TO_RED"],
+    ["point forward", "ANIMATION_POINT_FORWARD"], ["alarm", "ANIMATION_ALARM"],
+    ["thinking", "ANIMATION_THINKING"]
+  ];
+  var FWDREV = [["forward \u2191", "FWD"], ["backward \u2193", "REV"]];
   var TYPES = [
     ["touch", "SENSOR_TOUCH"],                 // 0 or 1
     ["light", "SENSOR_LIGHT"],                 // 0 to 100
@@ -3290,6 +3325,89 @@ return $.__chunk_javascript;
       previousStatement: null, nextStatement: null, colour: C_MOVE,
       tooltip: "Power for motors A and C. The RCX has 8 steps (0-7), so the percentage is scaled onto them" },
 
+    // ---- Spybot: motors and movement ----
+    { type: "spy_onfwd", message0: "run %1 motor forward",
+      args0: [{ type: "field_dropdown", name: "MOTOR", options: SPY_MOTORS }],
+      previousStatement: null, nextStatement: null, colour: C_MOTOR },
+    { type: "spy_onrev", message0: "run %1 motor backward",
+      args0: [{ type: "field_dropdown", name: "MOTOR", options: SPY_MOTORS }],
+      previousStatement: null, nextStatement: null, colour: C_MOTOR },
+    { type: "spy_off", message0: "stop %1 motor",
+      args0: [{ type: "field_dropdown", name: "MOTOR", options: SPY_MOTORS }],
+      previousStatement: null, nextStatement: null, colour: C_MOTOR },
+    { type: "spy_setpower", message0: "set %1 motor power to %2",
+      args0: [{ type: "field_dropdown", name: "MOTOR", options: SPY_MOTORS },
+              { type: "field_number", name: "POWER", value: 7, min: 0, max: 7, precision: 1 }],
+      previousStatement: null, nextStatement: null, colour: C_MOTOR },
+    { type: "spy_move_for", message0: "move %1 for %2 seconds",
+      args0: [{ type: "field_dropdown", name: "DIR", options: FWDREV },
+              { type: "field_number", name: "SECS", value: 2, min: 0, max: 600 }],
+      previousStatement: null, nextStatement: null, colour: C_MOVE,
+      tooltip: "Both motors run together for that long and then stop" },
+    { type: "spy_turn", message0: "turn %1 for %2 seconds",
+      args0: [{ type: "field_dropdown", name: "SIDE",
+                options: [["right \u21b7", "R"], ["left \u21b6", "L"]] },
+              { type: "field_number", name: "SECS", value: 1, min: 0, max: 600 }],
+      previousStatement: null, nextStatement: null, colour: C_MOVE,
+      tooltip: "One motor forward and the other backward, so the Spybot spins on the spot" },
+    { type: "spy_move_start", message0: "start moving %1",
+      args0: [{ type: "field_dropdown", name: "DIR", options: FWDREV }],
+      previousStatement: null, nextStatement: null, colour: C_MOVE,
+      tooltip: "Starts both motors and leaves them running" },
+    { type: "spy_move_stop", message0: "stop moving",
+      previousStatement: null, nextStatement: null, colour: C_MOVE },
+    { type: "spy_move_speed", message0: "set movement speed to %1 %%",
+      args0: [{ type: "field_number", name: "PCT", value: 50, min: 0, max: 100 }],
+      previousStatement: null, nextStatement: null, colour: C_MOVE,
+      tooltip: "Power for both motors. There are 8 steps (0-7), so the percentage is scaled onto them" },
+
+    // ---- Spybot: lights ----
+    { type: "spy_animation", message0: "play light animation %1",
+      args0: [{ type: "field_dropdown", name: "ANIM", options: SPY_ANIMS }],
+      previousStatement: null, nextStatement: null, colour: C_DISP,
+      tooltip: "One of the animations built into the Spybot, on its front lights" },
+    { type: "spy_lights", message0: "turn on %1 front lights",
+      args0: [{ type: "field_dropdown", name: "WHICH",
+                options: [["all the", "ALL"], ["the red", "RED"], ["the green", "GREEN"],
+                          ["the yellow", "YELLOW"]] }],
+      previousStatement: null, nextStatement: null, colour: C_DISP,
+      tooltip: "Red or green turns the other colour off. Yellow is the light in the middle." },
+    { type: "spy_lights_off", message0: "turn off the front lights",
+      previousStatement: null, nextStatement: null, colour: C_DISP },
+    { type: "spy_rear", message0: "rear light %1",
+      args0: [{ type: "field_dropdown", name: "LVL",
+                options: [["on", "LIGHT_ON"], ["off", "LIGHT_OFF"]] }],
+      previousStatement: null, nextStatement: null, colour: C_DISP,
+      tooltip: "The red light at the back, next to the connector" },
+
+    // ---- Spybot: sound ----
+    { type: "spy_playsound", message0: "play sound %1",
+      args0: [{ type: "field_dropdown", name: "SND", options: SPY_SOUNDS }],
+      previousStatement: null, nextStatement: null, colour: C_SOUND },
+    { type: "spy_tone", message0: "play tone %1 Hz for %2 seconds",
+      args0: [{ type: "field_number", name: "HZ", value: 440, min: 31, max: 16000, precision: 1 },
+              { type: "field_number", name: "SECS", value: 0.5, min: 0, max: 2.5 }],
+      previousStatement: null, nextStatement: null, colour: C_SOUND,
+      tooltip: "The program keeps going while the tone plays" },
+    { type: "spy_sound_stop", message0: "stop all sounds",
+      previousStatement: null, nextStatement: null, colour: C_SOUND },
+
+    // ---- Spybot: sensors ----
+    { type: "spy_touched", message0: "touch sensor pressed",
+      output: "Boolean", colour: C_SENSE,
+      tooltip: "The bumper in front of the Spybot" },
+    { type: "spy_light", message0: "light sensor %%",
+      output: "Number", colour: C_SENSE,
+      tooltip: "The light sensor at the back: 0 to 100, higher is brighter" },
+    { type: "spy_raw", message0: "%1 sensor raw value",
+      args0: [{ type: "field_dropdown", name: "S",
+                options: [["touch", "SENSOR_1"], ["light", "SENSOR_2"]] }],
+      output: "Number", colour: C_SENSE },
+    { type: "spy_timer", message0: "timer in seconds",
+      output: "Number", colour: C_SENSE },
+    { type: "spy_timer_reset", message0: "reset timer",
+      previousStatement: null, nextStatement: null, colour: C_SENSE },
+
     // ---- Sound ----
     { type: "rcx_playsound", message0: "play sound %1",
       args0: [{ type: "field_dropdown", name: "SND", options: SOUNDS }],
@@ -3355,7 +3473,7 @@ return $.__chunk_javascript;
       args1: [{ type: "input_statement", name: "A" }],
       args3: [{ type: "input_statement", name: "B" }],
       previousStatement: null, nextStatement: null, colour: C_CTRL,
-      tooltip: "Runs both stacks at the same time, as two RCX tasks" },
+      tooltip: "Runs both stacks at the same time, as two tasks" },
 
     { type: "rcx_stop", message0: "stop %1",
       args0: [{ type: "field_dropdown", name: "WHAT",
@@ -3651,7 +3769,9 @@ return $.__chunk_javascript;
   var extraTasks = [], taskSeq = 0, theWs = null;
 
   nqc.init = function (ws) {
-    theWs = ws; extraTasks = []; taskSeq = 0; noted = false; pair = "AC";
+    theWs = ws; extraTasks = []; taskSeq = 0; noted = false;
+    // the Spybot's motors are A (right) and B (left)
+    pair = mode === "spy" ? "BA" : "AC";
   };
   nqc.finish = function (code) {
     var names = [], i;
@@ -3665,7 +3785,8 @@ return $.__chunk_javascript;
     if (names.length) {
       // Measured against the real compiler: variable 33 fails to allocate.
       if (names.length > 32) {
-        head += "// WARNING: the RCX holds 32 variables and this program wants " +
+        head += "// WARNING: the " + (mode === "spy" ? "Spybot" : "RCX") +
+                " holds 32 variables and this program wants " +
                 names.length + "\n";
       }
       for (i = 0; i < names.length; i++) head += "int " + names[i] + ";\n";
@@ -3762,6 +3883,43 @@ return $.__chunk_javascript;
   };
   nqc.forBlock["rcx_ir_clear"] = function () { return "ClearMessage();\n"; };
   nqc.forBlock["rcx_ir_receive"] = function () { return ["Message()", ATOMIC]; };
+
+  // ---- Spybot ----
+  // The motor and movement blocks write the same calls as the RCX ones.
+  ["onfwd", "onrev", "off", "setpower", "move_for", "turn", "move_start",
+   "move_stop", "move_speed", "playsound"].forEach(function (n) {
+    nqc.forBlock["spy_" + n] = nqc.forBlock["rcx_" + n];
+  });
+  nqc.forBlock["spy_animation"] = function (b) {
+    return "SetAnimation(" + b.getFieldValue("ANIM") + ");\n";
+  };
+  nqc.forBlock["spy_lights"] = function (b) {
+    var w = b.getFieldValue("WHICH");
+    if (w === "YELLOW") return "SetLED(LED_MODE_YELLOW, 1);\n";
+    if (w === "RED") return "SetLED(LED_MODE_ON, LED_ALL_RED);\n";
+    if (w === "GREEN") return "SetLED(LED_MODE_ON, LED_ALL_GREEN);\n";
+    return "SetLED(LED_MODE_ON, LED_ALL_RED_GREEN);\nSetLED(LED_MODE_YELLOW, 1);\n";
+  };
+  nqc.forBlock["spy_lights_off"] = function () {
+    return "SetLED(LED_MODE_ON, 0);\nSetLED(LED_MODE_YELLOW, 0);\n";
+  };
+  nqc.forBlock["spy_rear"] = function (b) {
+    return "SetLight(" + b.getFieldValue("LVL") + ");\n";
+  };
+  nqc.forBlock["spy_tone"] = function (b) {
+    return "PlayTone(" + b.getFieldValue("HZ") + ", " +
+           ticks(b.getFieldValue("SECS")) + ");\n";
+  };
+  nqc.forBlock["spy_sound_stop"] = function () { return "ClearSound();\n"; };
+  // the touch sensor reads a percentage: 100 pressed, 0 not
+  nqc.forBlock["spy_touched"] = function () { return ["SENSOR_1 > 50", NONE]; };
+  nqc.forBlock["spy_light"] = function () { return ["SENSOR_2", ATOMIC]; };
+  nqc.forBlock["spy_raw"] = function (b) {
+    return ["SensorValueRaw(" + b.getFieldValue("S") + ")", ATOMIC];
+  };
+  // timer 0 counts tenths of a second
+  nqc.forBlock["spy_timer"] = function () { return ["(Timer(0) / 10)", ATOMIC]; };
+  nqc.forBlock["spy_timer_reset"] = function () { return "ClearTimer(0);\n"; };
 
   nqc.forBlock["rcx_wait"] = function (b) {
     return "Wait(" + Math.round(Number(b.getFieldValue("SECS")) * 100) + ");\n";
@@ -4489,10 +4647,35 @@ return $.__chunk_javascript;
     { name: "My Blocks", colour: C_MYB, custom: "NXC_PROCEDURES" }
   ];
 
+  // The Spybot palette: its own hardware, the same programming blocks.
+  var CATS_SPY = CATS.filter(function (c) {
+    return /^(Events|Control|Operators|Variables|My Blocks)$/.test(c.name);
+  }).concat([
+    { name: "Motors", colour: C_MOTOR, contents: [
+      { kind: "block", type: "spy_onfwd" }, { kind: "block", type: "spy_onrev" },
+      { kind: "block", type: "spy_off" }, SEP, { kind: "block", type: "spy_setpower" } ] },
+    { name: "Movement", colour: C_MOVE, contents: [
+      { kind: "label", text: "B is the left motor, A the right one" },
+      { kind: "block", type: "spy_move_for" }, { kind: "block", type: "spy_turn" }, SEP,
+      { kind: "block", type: "spy_move_start" }, { kind: "block", type: "spy_move_stop" }, SEP,
+      { kind: "block", type: "spy_move_speed" } ] },
+    { name: "Light", colour: C_DISP, contents: [
+      { kind: "block", type: "spy_animation" }, SEP,
+      { kind: "block", type: "spy_lights" }, { kind: "block", type: "spy_lights_off" }, SEP,
+      { kind: "block", type: "spy_rear" } ] },
+    { name: "Sound", colour: C_SOUND, contents: [
+      { kind: "block", type: "spy_playsound" }, { kind: "block", type: "spy_tone" }, SEP,
+      { kind: "block", type: "spy_sound_stop" } ] },
+    { name: "Sensors", colour: C_SENSE, contents: [
+      { kind: "block", type: "spy_touched" }, SEP,
+      { kind: "block", type: "spy_light" }, { kind: "block", type: "spy_raw" }, SEP,
+      { kind: "block", type: "spy_timer" }, { kind: "block", type: "spy_timer_reset" } ] }
+  ]);
+
   // The order Robot Inventor lists them in: the hardware first, Events in
   // the middle, then the programming blocks. Any category not named here keeps
   // its place at the end, so adding one later cannot silently drop it.
-  var ORDER = ["Motors", "Movement", "Display", "Sound", "IR Messages", "Bluetooth", "Events", "Control",
+  var ORDER = ["Motors", "Movement", "Display", "Light", "Sound", "IR Messages", "Bluetooth", "Events", "Control",
                "Sensors", "Operators", "Variables", "My Blocks"];
   function inOrder(cats) {
     var out = [], i, j;
@@ -4505,6 +4688,7 @@ return $.__chunk_javascript;
   }
   CATS = inOrder(CATS);
   CATS_NXC = inOrder(CATS_NXC);
+  CATS_SPY = inOrder(CATS_SPY);
 
   function toolboxOf(cats) {
     return { kind: "categoryToolbox", contents: cats.map(function (c) {
@@ -4545,7 +4729,24 @@ return $.__chunk_javascript;
     '</block></next></block></next></block></next></block></next></block></next></block>' +
     '</statement></block></xml>';
 
+  // The Spybot example: lights on the move until the bumper touches something.
+  var EXAMPLE_SPY =
+    '<xml xmlns="https://developers.google.com/blockly/xml">' +
+    '<block type="rcx_task_main" x="40" y="40"><statement name="DO">' +
+    '<block type="spy_animation"><field name="ANIM">ANIMATION_SCAN</field><next>' +
+    '<block type="spy_move_speed"><field name="PCT">70</field><next>' +
+    '<block type="spy_move_start"><field name="DIR">FWD</field><next>' +
+    '<block type="rcx_wait_until"><value name="COND"><block type="spy_touched"></block></value><next>' +
+    '<block type="spy_move_stop"><next>' +
+    '<block type="spy_playsound"><field name="SND">SOUND_CRASH</field><next>' +
+    '<block type="spy_move_for"><field name="DIR">REV</field><field name="SECS">1</field><next>' +
+    '<block type="spy_turn"><field name="SIDE">R</field><field name="SECS">1</field>' +
+    '</block></next></block></next></block></next></block></next></block></next></block></next></block></next></block>' +
+    '</statement></block></xml>';
+
   var MODES = {
+    spy: { gen: nqc, cats: CATS_SPY, lang: "NQC", ext: "nqc", example: EXAMPLE_SPY,
+           title: "NQC Blocks", tag: "for the Spybot" },
     nqc: { gen: nqc, cats: CATS, lang: "NQC", ext: "nqc", example: EXAMPLE,
            title: "NQC Blocks", tag: "for the RCX / Scout" },
     nxc: { gen: nxc, cats: CATS_NXC, lang: "NXC", ext: "nxc", example: EXAMPLE_NXC,
@@ -4635,8 +4836,8 @@ return $.__chunk_javascript;
 
   // ---- output -------------------------------------------------------------
   var KEYWORDS = /\b(task|repeat|while|until|if|else|true|int|void|sub|start|stop|return)\b/g;
-  var BUILTINS = /\b(OnFwd|OnRev|Off|Coast|SetPower|Wait|PlaySound|PlayTone|StopSound|SetSensor|SetSensorTouch|SetSensorLight|SetSensorSound|SetSensorLowspeed|SetSensorColorFull|SetSensorColorRed|SendRemoteNumber|SendResponseNumber|ReceiveRemoteNumber|BluetoothStatus|SetSensorType|SetSensorMode|ClearSensor|Sensor|SensorUS|Random|SensorValueRaw|StopAllTasks|RotateMotor|ResetTachoCount|MotorTachoCount|TextOut|NumOut|ClearScreen|LineOut|CircleOut|RectOut|PointOut|ButtonPressed|CurrentTick|Float|On)\b/g;
-  var CONSTS = /\b(OUT_[A-Z]+|IN_[0-9]|SOUND_[A-Z_]+|SENSOR_[A-Z0-9_]+|LCD_LINE[0-9]|TONE_[A-Z]+[0-9]|BTN[A-Z]+)\b/g;
+  var BUILTINS = /\b(OnFwd|OnRev|Off|Coast|SetPower|Wait|PlaySound|PlayTone|StopSound|SetSensor|SetSensorTouch|SetSensorLight|SetSensorSound|SetSensorLowspeed|SetSensorColorFull|SetSensorColorRed|SendRemoteNumber|SendResponseNumber|ReceiveRemoteNumber|BluetoothStatus|SetSensorType|SetSensorMode|ClearSensor|Sensor|SensorUS|Random|SensorValueRaw|StopAllTasks|RotateMotor|ResetTachoCount|MotorTachoCount|TextOut|NumOut|ClearScreen|LineOut|CircleOut|RectOut|PointOut|ButtonPressed|CurrentTick|Float|On|SetAnimation|SetLED|SetLight|ClearSound|ClearTimer|Timer)\b/g;
+  var CONSTS = /\b(OUT_[A-Z]+|IN_[0-9]|SOUND_[A-Z_]+|SENSOR_[A-Z0-9_]+|LCD_LINE[0-9]|TONE_[A-Z]+[0-9]|BTN[A-Z]+|ANIMATION_[A-Z_]+|LED_[A-Z0-9_]+|LIGHT_O[NF]+)\b/g;
 
   function esc(s) {
     return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -4733,9 +4934,14 @@ return $.__chunk_javascript;
     fileName = baseOf(name);
     fileHandle = null;
     var ext = (name.match(/\.(nqc|nxc)$/i) || [0, ""])[1].toLowerCase();
-    if (ext === "nqc" || ext === "nxc") setMode(ext);
-
     var m = text.match(new RegExp(MARK + "([A-Za-z0-9+/=]+)"));
+    // RCX and Spybot programs are both .nqc; the blocks inside tell them apart
+    var forSpy = false;
+    try { forSpy = !!m && /type="spy_/.test(b64dec(m[1])); } catch (e) {}
+    if (forSpy && !locked()) setMode("spy");
+    else if ((ext === "nqc" || ext === "nxc") && !(ext === "nqc" && mode === "spy"))
+      setMode(ext);
+
     if (m) {
       try {
         var xml = b64dec(m[1]);
@@ -4800,6 +5006,8 @@ return $.__chunk_javascript;
     document.getElementById("btnCopy").textContent = "Copy " + d.lang;
     document.getElementById("note-nqc").hidden = (m !== "nqc");
     document.getElementById("note-nxc").hidden = (m !== "nxc");
+    document.getElementById("note-spy").hidden = (m !== "spy");
+    document.getElementById("mSpy").className = (m === "spy") ? "on" : "";
     document.getElementById("mNqc").className = (m === "nqc") ? "on" : "";
     document.getElementById("mNxc").className = (m === "nxc") ? "on" : "";
     loadExample();
@@ -4809,6 +5017,7 @@ return $.__chunk_javascript;
 
   document.getElementById("mNqc").onclick = function () { setMode("nqc"); };
   document.getElementById("mNxc").onclick = function () { setMode("nxc"); };
+  document.getElementById("mSpy").onclick = function () { setMode("spy"); };
   // A new project is the empty canvas plus the hat block every program
   // needs, so there is somewhere to drop the first block.
   function newProject() {
@@ -4975,7 +5184,8 @@ return $.__chunk_javascript;
   function wanted() {
     var h = pin().replace(/^#/, "").toLowerCase();
     h = h.replace(/-only$/, "");
-    return (h === "nxc" || h === "nxt") ? "nxc"
+    return (h === "spy" || h === "spybot") ? "spy"
+         : (h === "nxc" || h === "nxt") ? "nxc"
          : (h === "nqc" || h === "rcx") ? "nqc" : null;
   }
   // "-only" also takes the switch away. A host that can compile just one
@@ -4995,7 +5205,7 @@ return $.__chunk_javascript;
     document.getElementById("seg").hidden = lock;
     if (lock) {
       document.getElementById("tag").textContent =
-        "for the " + (w === "nqc" ? "RCX / Scout" : "NXT");
+        "for the " + (w === "nqc" ? "RCX / Scout" : w === "spy" ? "Spybot" : "NXT");
     }
   }
   applyPin();

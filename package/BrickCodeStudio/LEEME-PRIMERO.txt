@@ -1,8 +1,16 @@
-BrickCode Studio 2.5.0 - edicion para Windows
-RCX, Scout, NXT, EV3, BOOST, Technic Hub, SPIKE Prime, Robot Inventor
+BrickCode Studio 2.6.0 - edicion para Windows
+RCX, Scout, Spybot, NXT, EV3, BOOST, SPIKE Essential, Technic Hub,
+SPIKE Prime, Robot Inventor
 =====================================================================
 
 Todo lo necesario esta en esta carpeta. No hay instalador: descomprimes y usas.
+
+La app esta en ingles y en espanol: pulsa EN / ES en la esquina superior
+derecha de INICIO. (Los editores de bloques estan en ingles.)
+
+Cuando hay una version nueva, INICIO avisa (arriba a la izquierda) y en
+Acerca de esta el boton "Buscar actualizaciones". Solo abren la pagina de
+descarga.
 
 
 QUE NECESITAS ANTES
@@ -28,6 +36,8 @@ QUE NECESITAS ANTES
                   hace falta driver ni Python: escribe su puerto (COM1,
                   por ejemplo) en "Puerto de la torre" dentro de Ajustes
                   y nqc se encarga de todo.
+
+  El Spybot usa la misma torre que el RCX (ver "USAR UN SPYBOT").
 
   1b) NXT, EV3 o un hub Powered Up en vez de un RCX? No necesitas la
      torre. El NXT se conecta con su propio cable USB (ver "USAR UN
@@ -96,6 +106,18 @@ SI PREFIERES ARRASTRAR BLOQUES EN LUGAR DE ESCRIBIR
   mas adelante y seguir armando en lugar de empezar de nuevo.
 
 
+USAR UN SPYBOT (SPYBOTICS)
+--------------------------
+
+  1. Haz clic en la tarjeta SPYBOT. El editor de codigo abre con el
+     Modelo en Spy y un programa inicial para sus dos motores.
+  2. Para armarlo con bloques: BLOQUES en la barra de abajo ->
+     "Spybot - bloques NQC". Guarda alli, abre el .nqc aqui y pulsa F5.
+
+  Viaja por infrarrojo, como el RCX. Los programas compilan con
+  nqc -TSpy, pero todavia no se ha probado con un Spybot real.
+
+
 USAR UN NXT
 -----------
 
@@ -128,7 +150,7 @@ USAR UN NXT
   El NXT necesita firmware 1.28 o mas nuevo; el probado es el 1.31.
 
 
-USAR PYBRICKS (EV3, BOOST, TECHNIC, SPIKE PRIME, ROBOT INVENTOR)
+USAR PYBRICKS (EV3, BOOST, ESSENTIAL, TECHNIC, SPIKE, INVENTOR)
 ----------------------------------------------------------------
 
   Estos ladrillos ejecutan Python con el firmware de Pybricks.
@@ -145,6 +167,9 @@ USAR PYBRICKS (EV3, BOOST, TECHNIC, SPIKE PRIME, ROBOT INVENTOR)
   El EV3 necesita Pybricks 4 para correr asi. Con el Pybricks viejo de la
   microSD, pulsa "Copy Python" y guardalo como main.py.
 
+  El hub SPIKE Essential (dos puertos, A y B) todavia no se ha probado
+  con un hub real.
+
   Pybricks es de Laurens Valk, David Lechner y la comunidad de Pybricks.
   Gracias. https://pybricks.com
 
@@ -154,7 +179,7 @@ QUE HAY EN CADA CARPETA
 
   BrickCodeStudio.exe   el editor
   blocks\               los editores de bloques (NQC, NXC, Pybricks), sin internet
-  nqc.exe               el compilador de NQC (RCX, Scout)
+  nqc.exe               el compilador de NQC (RCX, Scout, Spybot)
   nbc.exe               el compilador de NXC (NXT)
   nxt_tool.py           lo que habla con el NXT por USB
   test-nxt.bat          prueba el NXT de punta a punta

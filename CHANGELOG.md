@@ -4,6 +4,25 @@ Versions before 2.1.1 were released as
 [rcx-tower-gui](https://github.com/JimBolanos/rcx-tower-gui), under the name
 RCX Tower GUI. They are kept here for the record.
 
+## 2.6.0 — 2026-12-24
+
+- **Spybot (Spybotics)**: a card on HOME, its own NQC block editor and a
+  starter program for its two motors. Not yet tried on a real Spybot.
+- **SPIKE Essential hub**: a card and its own Pybricks block editor (ports A
+  and B, the 3x3 colour light matrix). Not yet tried on a real hub.
+- HOME is now ten bricks in two rows of five.
+- An **EN / ES** switch in the top right corner of HOME.
+- A notice on HOME when a newer release is out, and **Check for updates** in
+  About. It asks GitHub once at startup, sends nothing else, and only opens the
+  download page.
+- Every block editor opens in Chrome or Edge (your default browser if neither
+  is found).
+- The Spybot card is drawn from a photo, with its clear blue plastic, and the
+  SPIKE Essential hub from above with its two ports.
+- Spanish now covers the licence card too.
+- Built and looked at on Linux with Mono; the Spybot and Essential have not
+  been tried with the real bricks.
+
 ## 2.5.0 — 2026-12-23
 
 - **Eight bricks on HOME, in two rows of four.** RCX, Scout, NXT and EV3 on top;

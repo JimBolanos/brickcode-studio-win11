@@ -1,10 +1,10 @@
 # BrickCode Studio Win11
 
-An editor for the LEGO RCX, Scout and **NXT**, for **Windows 10 and 11**, with
+An editor for the LEGO RCX, Scout, **Spybot** and **NXT**, for **Windows 10 and 11**, with
 block editors for **Pybricks** on the **EV3**, the **BOOST Move Hub**, the
-**Technic Hub**, the **SPIKE Prime** hub and the **Robot Inventor** hub. Write a
+**SPIKE Essential** hub, the **Technic Hub**, the **SPIKE Prime** hub and the **Robot Inventor** hub. Write a
 program, press **F5**, and it is compiled, downloaded and run on the brick:
-`nqc.exe` for the RCX and Scout, `nbc.exe` and a USB tool for the NXT. The
+`nqc.exe` for the RCX, Scout and Spybot, `nbc.exe` and a USB tool for the NXT. The
 Pybricks editors send their programs from Chrome or Edge, over USB or Bluetooth.
 
 This is the Windows build of [BrickCode Studio](https://github.com/JimBolanos/brickcode-studio-apple-linux),
@@ -18,8 +18,10 @@ needs: both compilers, the RCX firmware files, the USB libraries and the tower d
 
 ![The code screen, writing NQC for the RCX](docs/screenshot-nqc-en.png)
 
-Prefer dragging blocks to typing? **File → Block editor…** opens it in your
-browser. It writes NQC for the RCX and Scout, or NXC when the brick is set to NXT.
+Prefer dragging blocks to typing? **File → Block editor…** opens it in Chrome or
+Edge (your default browser if neither is found). It writes NQC for the RCX and
+Scout, or NXC when the brick is set to NXT. With the target on `Spy` it opens the
+Spybot's own blocks.
 
 ![The visual block editor, writing NQC](docs/screenshot-blocks-en.png)
 
@@ -27,15 +29,25 @@ The **BLOCKS** button in the bottom bar asks which editor you want first:
 
 ![The BLOCKS menu](docs/screenshot-blocks-menu-en.png)
 
+## Spybot
+
+The **SPYBOT** card opens the code screen on the `Spy` target with a starter
+program for its two motors (`OUT_B` left, `OUT_A` right), and it has a block
+editor of its own: motors and movement, the front lights and animations, the
+rear light, its sounds, the touch sensor and the light sensor. It goes through
+the same IR tower as the RCX. Not yet tried on a real Spybot.
+
+![Block editor for the Spybot](docs/screenshot-blocks-spy-en.png)
+
 ## Pybricks block editors
 
-The **EV3** card and the four hub cards open a block editor that writes Pybricks
+The **EV3** card and the five hub cards open a block editor that writes Pybricks
 Python and sends it to the brick by itself:
 
 | Card | Connects over |
 | --- | --- |
 | EV3 (Pybricks 4) | USB cable or Bluetooth |
-| BOOST Move Hub, Technic Hub, SPIKE Prime, Robot Inventor | Bluetooth |
+| BOOST Move Hub, SPIKE Essential, Technic Hub, SPIKE Prime, Robot Inventor | Bluetooth |
 
 1. Install the **Pybricks firmware** on the brick, once, with Pybricks' own
    installer at [code.pybricks.com](https://code.pybricks.com). **BrickCode
@@ -49,9 +61,9 @@ No driver and no Python are needed for these: Zadig is only for the tower and,
 sometimes, the NXT. The full guide, one section per brick, is in the
 [user guide](https://github.com/JimBolanos/brickcode-studio-apple-linux/blob/main/docs/USER_GUIDE.en.md#12-pybricks-the-ev3-and-the-powered-up-hubs).
 
-> **New in 2.5.0, not yet tried on a real Windows PC:** the eight-card dashboard
-> and sending to bricks from Windows. The EV3 editor has been used with a real
-> EV3 from a Mac; the four hub editors have only run against simulated hubs.
+> **New in 2.6.0:** the Spybot and the SPIKE Essential hub, and ten cards on
+> HOME, with an **EN / ES** switch in the corner. Neither has been tried with the real brick yet. The hub editors have
+> run against simulated hubs; the EV3 editor has been used with a real EV3.
 
 ![Pybricks block editor for the EV3](docs/screenshot-blocks-pybricks-en.png)
 
@@ -63,6 +75,12 @@ sometimes, the NXT. The full guide, one section per brick, is in the
 <img src="docs/screenshot-blocks-technic-en.png" width="49%" alt="Technic Hub editor">
 <img src="docs/screenshot-blocks-boost-en.png" width="49%" alt="BOOST Move Hub editor">
 </p>
+<p>
+<img src="docs/screenshot-blocks-essential-en.png" width="49%" alt="SPIKE Essential editor">
+</p>
+
+The **SPIKE Essential** hub has two ports, **A and B**, for motors and sensors,
+and its editor has blocks for the 3×3 colour light matrix of the set.
 
 ### Built on Pybricks
 
@@ -84,7 +102,7 @@ BrickCode Studio is not affiliated with or endorsed by Pybricks.
 
 ## You need the LEGO IR tower
 
-The RCX and the Scout have **no data cable**. There is no USB socket on the brick
+The RCX, the Scout and the Spybot have **no data cable**. There is no USB socket on the brick
 and never was. Everything — your program, the firmware, remote-control commands —
 travels as **infrared light**, the same way a TV remote works.
 
@@ -213,7 +231,8 @@ seconds → plug in (same port) → press **Test tools**, then **Test brick**.
 ## The window
 
 **Bottom bar** — **HOME**, **CODE**, **BLOCKS** and **ABOUT**. HOME is where you pick
-the brick: RCX, Scout, NXT and EV3 on top; BOOST, Technic, SPIKE and Inventor below.
+the brick: RCX, Scout, Spybot, NXT and EV3 on top; BOOST, Essential, Technic,
+SPIKE and Inventor below.
 BLOCKS opens a small menu asking which block editor you want. The other three parts
 below belong to CODE.
 
@@ -277,10 +296,20 @@ a fresh copy, so you can see exactly what was touched.
 
 ## Languages
 
-English and Spanish, switched from the top bar — the whole interface, the console
-messages and the dialogs.
+English and Spanish, switched with **EN / ES** on HOME or from the top bar — the
+whole interface, the console messages and the dialogs. The block editors are in
+English.
 
 ![Spanish, dark](docs/screenshot-settings-dark-es.png)
+
+## New versions
+
+When it starts, the app asks GitHub for the latest release. If there is a newer
+one, **Version X available** appears in the top left corner of HOME; **Check for
+updates** in About asks again whenever you like. Both only open the download
+page: nothing is downloaded or installed by itself. The request carries nothing
+about you or your programs (GitHub sees your IP address, as with any visit), and
+with no connection the app simply stays quiet.
 
 ## Build from source
 
@@ -298,6 +327,7 @@ install. The sources are under `src/`; the main ones:
 | `Chrome.cs` | toolbar, file chip, sidebar, status bar |
 | `Panels.cs` | settings panel, Remote window, About window |
 | `Main.cs` | layout, actions and the nqc runner |
+| `Update.cs` | the check for a newer release (tests in `test\`) |
 
 The icon is drawn in code with GDI+, ported from the cairo original, so it is the
 same brick at every size.

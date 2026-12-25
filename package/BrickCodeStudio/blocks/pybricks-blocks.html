@@ -3174,7 +3174,8 @@ else if (typeof exports === 'object')
      (data-hub="prime"). The two hubs run the same Pybricks (InventorHub is
      PrimeHub), so they share every block: INV is either of them, and PRIME
      only picks the hub, the names and the example. */
-  var HUB = { inventor: "inventor", prime: "prime", technic: "technic", boost: "boost" }[
+  var HUB = { inventor: "inventor", prime: "prime", technic: "technic", boost: "boost",
+              essential: "essential" }[
               document.documentElement.getAttribute("data-hub")] || "ev3";
   /* technic-blocks.html (data-hub="technic") is the Technic Hub: the same
      Powered Up blocks, ports A to D, and no light matrix or speaker. */
@@ -3182,12 +3183,17 @@ else if (typeof exports === 'object')
      again, with its two motors built in on A and B. Its Pybricks is the
      smallest: whole numbers only, no urandom, no Xbox controller and no
      yaw angle. SMALL is either of the two hubs without a screen. */
+  /* essential-blocks.html (data-hub="essential") is the SPIKE Essential hub:
+     ports A and B, the hub light, an IMU and one button. No built-in screen or
+     speaker; its kit has a 3x3 colour light matrix that plugs into a port. */
   var INV = HUB !== "ev3", PRIME = HUB === "prime", TECH = HUB === "technic";
-  var MOVEHUB = HUB === "boost", SMALL = TECH || MOVEHUB;
-  var HUB_CLS = PRIME ? "PrimeHub" : TECH ? "TechnicHub" : MOVEHUB ? "MoveHub" : "InventorHub";
+  var MOVEHUB = HUB === "boost", ESS = HUB === "essential";
+  var SMALL = TECH || MOVEHUB || ESS;
+  var HUB_CLS = PRIME ? "PrimeHub" : TECH ? "TechnicHub" : MOVEHUB ? "MoveHub"
+              : ESS ? "EssentialHub" : "InventorHub";
   var HUB_NAME = PRIME ? "SPIKE Prime hub" : TECH ? "Technic Hub"
-               : MOVEHUB ? "BOOST Move Hub" : "Robot Inventor hub";
-  var KIT = PRIME ? "SPIKE Prime" : SMALL ? "SPIKE and Robot Inventor" : "Robot Inventor";
+               : MOVEHUB ? "BOOST Move Hub" : ESS ? "SPIKE Essential hub" : "Robot Inventor hub";
+  var KIT = PRIME ? "SPIKE Prime" : ESS ? "SPIKE" : SMALL ? "SPIKE and Robot Inventor" : "Robot Inventor";
 
   /* The MINDSTORMS Robot Inventor palette, the same values the NQC/NXC
      editor uses, so the two look like one family. */
@@ -3233,10 +3239,20 @@ else if (typeof exports === 'object')
     cursorColour: "#1D1D1F"
   });
 
+  var CLM_COLORS = [["red", "RED"], ["orange", "ORANGE"], ["yellow", "YELLOW"],
+                    ["green", "GREEN"], ["cyan", "CYAN"], ["blue", "BLUE"],
+                    ["violet", "VIOLET"], ["magenta", "MAGENTA"], ["white", "WHITE"],
+                    ["off", "NONE"]];
+  function clmRow(r) {
+    return [0, 1, 2].map(function (c) {
+      return { type: "field_dropdown", name: "P" + (r * 3 + c), options: CLM_COLORS }; });
+  }
+
   /* Every field is one argument of a real Pybricks call. The signatures
      come from pybricks/pybricks-api, not from the rendered docs: the v2
      pages still say the gyro takes positive_direction, and it does not. */
-  var MPORTS = INV && !SMALL ? [["A", "A"], ["B", "B"], ["C", "C"], ["D", "D"], ["E", "E"], ["F", "F"]]
+  var MPORTS = ESS ? [["A", "A"], ["B", "B"]]
+             : INV && !SMALL ? [["A", "A"], ["B", "B"], ["C", "C"], ["D", "D"], ["E", "E"], ["F", "F"]]
                    : [["A", "A"], ["B", "B"], ["C", "C"], ["D", "D"]];
   var SPORTS = [["1", "S1"], ["2", "S2"], ["3", "S3"], ["4", "S4"]];
   var THEN   = [["hold", "HOLD"], ["brake", "BRAKE"], ["coast", "COAST"]];
@@ -3411,7 +3427,8 @@ else if (typeof exports === 'object')
     { type: "pb_base_set",
       message0: "set movement motors to %1",
       args0: [{ type: "field_dropdown", name: "PAIR", options:
-                SMALL ? [["A+B", "AB"], ["C+D", "CD"], ["B+A", "BA"], ["D+C", "DC"]]
+                ESS ? [["A+B", "AB"], ["B+A", "BA"]]
+                : SMALL ? [["A+B", "AB"], ["C+D", "CD"], ["B+A", "BA"], ["D+C", "DC"]]
                 : INV ? [["A+B", "AB"], ["A+E", "AE"], ["E+F", "EF"], ["C+D", "CD"],
                        ["B+A", "BA"], ["F+E", "FE"]]
                     : [["B+C", "BC"], ["A+D", "AD"], ["A+B", "AB"], ["C+D", "CD"]] }],
@@ -3664,6 +3681,23 @@ else if (typeof exports === 'object')
                 [["green", "GREEN"], ["orange", "ORANGE"], ["red", "RED"],
                  ["off", "OFF"]] }],
       previousStatement: null, nextStatement: null, colour: C_SOUND },
+
+    /* ------------------------- 3x3 colour light matrix (SPIKE Essential) */
+    { type: "pb_clm_fill", message0: "colour matrix %1 all %2",
+      args0: [{ type: "field_device", name: "DEV", kinds: ["matrix"] },
+              { type: "field_dropdown", name: "COLOR", options: CLM_COLORS }],
+      previousStatement: null, nextStatement: null, colour: C_DISP,
+      tooltip: "Lights all nine pixels in one colour." },
+    { type: "pb_clm_picture", message0: "colour matrix %1 show",
+      args0: [{ type: "field_device", name: "DEV", kinds: ["matrix"] }],
+      message1: "%1 %2 %3", args1: clmRow(0),
+      message2: "%1 %2 %3", args2: clmRow(1),
+      message3: "%1 %2 %3", args3: clmRow(2),
+      previousStatement: null, nextStatement: null, colour: C_DISP,
+      tooltip: "A colour for each of the nine pixels, row by row." },
+    { type: "pb_clm_off", message0: "colour matrix %1 off",
+      args0: [{ type: "field_device", name: "DEV", kinds: ["matrix"] }],
+      previousStatement: null, nextStatement: null, colour: C_DISP },
 
     /* ----------------------------------------------------------- Sound */
     { type: "pb_beep", message0: "beep at %1 Hz for %2 ms",
@@ -4217,6 +4251,8 @@ else if (typeof exports === 'object')
     cdist: { label: "BOOST colour and distance sensor", cls: "ColorDistanceSensor", mod: "pupdevices", base: "color_distance", bus: "M" },
     tilt:  { label: "WeDo tilt sensor",   cls: "TiltSensor",       mod: "pupdevices", base: "tilt", bus: "M" },
     infra: { label: "WeDo infrared sensor", cls: "InfraredSensor", mod: "pupdevices", base: "infrared", bus: "M" },
+    /* the 3x3 colour light matrix of the SPIKE Essential kit */
+    matrix:{ label: "3×3 colour light matrix", cls: "ColorLightMatrix", mod: "pupdevices", base: "matrix", bus: "M" },
     remote:{ label: "Powered Up remote",  cls: "Remote",           mod: "pupdevices", base: "remote" },
     xbox:  { label: "Xbox controller",    cls: "XboxController",   mod: "iodevices",  base: "controller" },
     drive: { label: "drive base",         cls: "DriveBase",        mod: "robotics",   base: "robot" },
@@ -4240,7 +4276,7 @@ else if (typeof exports === 'object')
   };
   /* the order declarations are written in: a drive base needs its motors
      above it, whatever order the blocks were dragged out in */
-  var KIND_ORDER = INV ? ["hub", "motor", "color", "ultra", "force", "cdist", "tilt", "infra",
+  var KIND_ORDER = INV ? ["hub", "motor", "color", "ultra", "force", "cdist", "tilt", "infra", "matrix",
                           "drive", "car", "remote", "xbox"]
                        : ["brick", "motor", "touch", "color", "gyro", "ultra", "infra",
                     "ntouch", "nlight", "ncolor", "nsound", "nultra", "ntemp", "drive", "car"];
@@ -4257,7 +4293,7 @@ else if (typeof exports === 'object')
    "NXTTouchSensor NXTLightSensor NXTColorSensor NXTSoundSensor " +
    "NXTUltrasonicSensor NXTTemperatureSensor TemperatureSensor beacon_read bt_link bt_boxes bt_box bt_last BluetoothMailboxServer " +
    "BluetoothMailboxClient NumericMailbox InventorHub PrimeHub ForceSensor Remote " +
-   "XboxController Icon Side Matrix ColorDistanceSensor TiltSensor").split(" ").forEach(function (w) { RESERVED[w] = true; });
+   "XboxController Icon Side Matrix ColorDistanceSensor TiltSensor EssentialHub ColorLightMatrix").split(" ").forEach(function (w) { RESERVED[w] = true; });
 
   function isDev(b) { return /^pb_dev_/.test(b.type); }
   function kindOf(b) { return b.type.slice(7); }
@@ -4341,6 +4377,7 @@ else if (typeof exports === 'object')
           args.push({ type: "field_dropdown", name: "MODEL", options:
                       TECH ? [["Technic", "TechnicHub"]]
                       : MOVEHUB ? [["BOOST Move", "MoveHub"]]
+                      : ESS ? [["SPIKE Essential", "EssentialHub"]]
                       : PRIME ? [["SPIKE Prime", "PrimeHub"], ["Robot Inventor", "InventorHub"]]
                             : [["Robot Inventor", "InventorHub"], ["SPIKE Prime", "PrimeHub"]] });
         }
@@ -4606,7 +4643,8 @@ else if (typeof exports === 'object')
     if (!bricks.length && usesEv3)
       list.push({ kind: "brick", name: "ev3", port: "" });
     if (bricks.length > 1) err("there is more than one EV3 brick in Set up.");
-    if (lacks.display) err("the " + HUB_NAME + " has no light matrix: take out the Display blocks other than print.");
+    if (lacks.display) err("the " + HUB_NAME + " has no light matrix: take out the Display blocks other than print" +
+                           (ESS ? " and the colour matrix ones." : "."));
     if (lacks.speaker) err("the " + HUB_NAME + " has no speaker: take out the beep, notes and volume blocks.");
     if (lacks.buttons) err("the " + HUB_NAME + "'s one button stops the program; it cannot be read.");
     if (lacks.heading) err("the BOOST Move Hub cannot measure its yaw angle: take out the yaw blocks (tilt and which side is up work).");
@@ -5362,6 +5400,19 @@ else if (typeof exports === 'object')
     if (c === "OFF") return ref(b) + ".light.off()\n";
     need("Color");
     return ref(b) + ".light.on(Color." + c + ")\n"; };
+  py.forBlock["pb_clm_fill"] = function (b) {
+    var c = b.getFieldValue("COLOR");
+    if (c === "NONE") return ref(b) + ".off()\n";
+    need("Color");
+    return ref(b) + ".on(Color." + c + ")\n"; };
+  py.forBlock["pb_clm_picture"] = function (b) {
+    var px = [];
+    for (var i = 0; i < 9; i++) px.push("Color." + b.getFieldValue("P" + i));
+    need("Color");
+    return ref(b) + ".on([" + px.slice(0, 3).join(", ") + ",\n" +
+           "    " + px.slice(3, 6).join(", ") + ",\n" +
+           "    " + px.slice(6).join(", ") + "])\n"; };
+  py.forBlock["pb_clm_off"] = function (b) { return ref(b) + ".off()\n"; };
   py.forBlock["pb_cds_distance"] = function (b) {
     return [ref(b) + ".distance()", py.ORDER_ATOMIC]; };
   py.forBlock["pb_tilt_sensor"] = function (b) {
@@ -5796,7 +5847,25 @@ else if (typeof exports === 'object')
       if (b.kind === "label" && /Xbox/.test(b.text)) return false;
       return !b.type || !drop.test(b.type); }) };
   })};
-  var toolbox = MOVEHUB ? TB_BOOST : TECH ? TB_TECH : INV ? TB_INV : TB_EV3;
+  /* The SPIKE Essential hub: what the Technic Hub has on two ports, plus the
+     3x3 colour light matrix of its kit. */
+  var TB_ESS = { kind: "categoryToolbox", contents: TB_TECH.contents.map(function (c) {
+    if (c.name === "Setup") {
+      var list = [];
+      c.contents.forEach(function (b) {
+        list.push(b);
+        if (b.type === "pb_dev_force") list.push(blk("pb_dev_matrix"));
+      });
+      return { kind: "category", name: c.name, colour: c.colour, contents: list };
+    }
+    if (c.name === "Display") return { kind: "category", name: "Display", colour: C_DISP, contents: [
+      { kind: "label", text: "3×3 colour light matrix (plugs into a port)" },
+      blk("pb_clm_fill"), blk("pb_clm_picture"), blk("pb_clm_off"),
+      { kind: "label", text: "The " + HUB_NAME + " has no screen: print shows on this page" },
+      { kind: "block", type: "pb_print_term", inputs: { WHAT: st("abc") } }] };
+    return c;
+  })};
+  var toolbox = ESS ? TB_ESS : MOVEHUB ? TB_BOOST : TECH ? TB_TECH : INV ? TB_INV : TB_EV3;
   var CATS = toolbox.contents.map(function (c) { return c.colour; });
 
   /* ------------------------------------------------------------- wiring */
@@ -5835,7 +5904,7 @@ else if (typeof exports === 'object')
   }
 
   var KEYWORDS = /\b(import|from|def|return|if|elif|else|while|for|in|not|and|or|True|False|None|raise|pass|break|continue)\b/g;
-  var BUILTINS = /\b(TemperatureSensor|NXTTemperatureSensor|beacon|beacon_read|temperature|PrimeHub|ForceSensor|ColorDistanceSensor|TiltSensor|count|Remote|XboxController|Matrix|display|icon|text|number|pixel|orientation|imu|tilt|heading|reset_heading|up|hsv|force|lights|buttons|joystick_left|joystick_right|triggers|rumble|light|speaker|Motor|DriveBase|EV3Brick|TouchSensor|ColorSensor|UltrasonicSensor|GyroSensor|InfraredSensor|LightSensor|SoundSensor|NXTTouchSensor|NXTLightSensor|NXTColorSensor|NXTSoundSensor|NXTUltrasonicSensor|intensity|wait|randint|range|print|run|run_time|run_angle|run_target|run_until_stalled|track_target|control|limits|settings|steer|drive_power|drive_speed|Car|dc|stop|brake|hold|reset_angle|angle|speed|straight|turn|drive|reset|distance|pressed|color|reflection|ambient|beep|play_notes|volume|clear|draw_text|draw_box|draw_circle|draw_line|draw_pixel|on|off|SystemExit)\b/g;
+  var BUILTINS = /\b(EssentialHub|ColorLightMatrix|TemperatureSensor|NXTTemperatureSensor|beacon|beacon_read|temperature|PrimeHub|ForceSensor|ColorDistanceSensor|TiltSensor|count|Remote|XboxController|Matrix|display|icon|text|number|pixel|orientation|imu|tilt|heading|reset_heading|up|hsv|force|lights|buttons|joystick_left|joystick_right|triggers|rumble|light|speaker|Motor|DriveBase|EV3Brick|TouchSensor|ColorSensor|UltrasonicSensor|GyroSensor|InfraredSensor|LightSensor|SoundSensor|NXTTouchSensor|NXTLightSensor|NXTColorSensor|NXTSoundSensor|NXTUltrasonicSensor|intensity|wait|randint|range|print|run|run_time|run_angle|run_target|run_until_stalled|track_target|control|limits|settings|steer|drive_power|drive_speed|Car|dc|stop|brake|hold|reset_angle|angle|speed|straight|turn|drive|reset|distance|pressed|color|reflection|ambient|beep|play_notes|volume|clear|draw_text|draw_box|draw_circle|draw_line|draw_pixel|on|off|SystemExit)\b/g;
   var CONSTS = /\b(Port|Stop|Color|Button|Direction|Icon|Side)\.[A-Z_0-9]+|\b(Port|Stop|Color|Button|Direction|Icon|Side)\b/g;
 
   function esc(s) {
@@ -5857,7 +5926,7 @@ else if (typeof exports === 'object')
   }
 
   if (INV) {
-    document.title = "Pybricks Blocks \u00b7 " + (PRIME ? "SPIKE Prime" : TECH ? "Technic Hub" : MOVEHUB ? "BOOST Move Hub" : "Robot Inventor");
+    document.title = "Pybricks Blocks \u00b7 " + (PRIME ? "SPIKE Prime" : TECH ? "Technic Hub" : MOVEHUB ? "BOOST Move Hub" : ESS ? "SPIKE Essential" : "Robot Inventor");
     document.getElementById("tag").textContent = "for the " + HUB_NAME;
     document.getElementById("pyWhat").textContent =
       "The code for the hub. It cannot be turned back into blocks.";
@@ -6012,7 +6081,9 @@ else if (typeof exports === 'object')
       '<next><block type="pb_light"><field name="COLOR">GREEN</field>' +
       '</block></next></block></next></block></next></block>' +
     '</statement></block></xml>';
-  var EXAMPLE = MOVEHUB ? EXAMPLE_BOOST : TECH ? EXAMPLE_TECH : INV ? EXAMPLE_INV : EXAMPLE_EV3;
+  /* The Essential example needs nothing plugged in either. */
+  var EXAMPLE_ESS = EXAMPLE_TECH.replace('>TechnicHub<', '>EssentialHub<');
+  var EXAMPLE = ESS ? EXAMPLE_ESS : MOVEHUB ? EXAMPLE_BOOST : TECH ? EXAMPLE_TECH : INV ? EXAMPLE_INV : EXAMPLE_EV3;
 
   /* Loading is not editing: names read from a file are taken as they are,
      not checked against the devices already on the page. */

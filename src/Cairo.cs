@@ -129,6 +129,13 @@ namespace BrickCode
             pat = null;
         }
 
+        public void SetSourceRgba(double r, double gr, double b, double a)
+        {
+            col = Color.FromArgb((int)Math.Round(a * 255), (int)Math.Round(r * 255),
+                                 (int)Math.Round(gr * 255), (int)Math.Round(b * 255));
+            pat = null;
+        }
+
         public CrPattern LinearPattern(double x0, double y0, double x1, double y1)
         {
             CrPattern p = new CrPattern();
@@ -178,6 +185,15 @@ namespace BrickCode
             if (!hasCur) { path.StartFigure(); figStart = p; }
             else path.AddLine(cur, p);
             cur = p;
+            hasCur = true;
+        }
+
+        public void CurveTo(double x1, double y1, double x2, double y2, double x3, double y3)
+        {
+            PointF a = P(x1, y1), b = P(x2, y2), c = P(x3, y3);
+            if (!hasCur) { path.StartFigure(); cur = figStart = a; }
+            path.AddBezier(cur, a, b, c);
+            cur = c;
             hasCur = true;
         }
 

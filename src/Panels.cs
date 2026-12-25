@@ -526,7 +526,7 @@ namespace BrickCode
             y = Center(card, I18n.T("Version {0}", App.Version), Ui.F(8.25f), Ui.P.Muted, y + 2, 16);
             y = Center(card, I18n.T("NQC editor  ·  Windows"), Ui.B(10f), Ui.P.Accent, y + 10, 20);
             y = Center(card,
-                I18n.T("Write NQC for the RCX and Scout, press F5, and the program\ncompiles, downloads and runs on the brick."),
+                I18n.T("Write NQC for the RCX, Scout and Spybot, press F5, and the program\ncompiles, downloads and runs on the brick."),
                 Ui.F(8.75f), Ui.P.Muted, y + 8, 34);
 
             PaintCard info = new PaintCard();
@@ -538,7 +538,7 @@ namespace BrickCode
 
             string[,] rows =
             {
-                { I18n.T("Compiler"),     I18n.T("nqc (RCX / Scout)") },
+                { I18n.T("Compiler"),     "nqc (RCX / Scout / Spybot)" },
                 { I18n.T("NQC targets"),  "RCX2 · RCX · CM · Scout · Spy" },
                 { I18n.T("NQC link"),     I18n.T("IR tower (USB / serial)") },
                 { I18n.T("Highlighting"), I18n.T("Custom (regex)") },

@@ -1,10 +1,10 @@
 # BrickCode Studio Win11
 
-Un editor para el LEGO RCX, el Scout y el **NXT**, para **Windows 10 y 11**, con
+Un editor para el LEGO RCX, el Scout, el **Spybot** y el **NXT**, para **Windows 10 y 11**, con
 editores de bloques de **Pybricks** para el **EV3**, el **BOOST Move Hub**, el
-**Technic Hub**, el hub **SPIKE Prime** y el hub **Robot Inventor**. Escribe un
+hub **SPIKE Essential**, el **Technic Hub**, el hub **SPIKE Prime** y el hub **Robot Inventor**. Escribe un
 programa, pulsa **F5**, y se compila, se descarga y se ejecuta en el ladrillo:
-`nqc.exe` para RCX y Scout, `nbc.exe` y una herramienta USB para el NXT. Los
+`nqc.exe` para RCX, Scout y Spybot, `nbc.exe` y una herramienta USB para el NXT. Los
 editores de Pybricks envían sus programas desde Chrome o Edge, por USB o Bluetooth.
 
 Esta es la versión para Windows de [BrickCode Studio](https://github.com/JimBolanos/brickcode-studio-apple-linux),
@@ -19,7 +19,9 @@ USB y el driver de la torre.
 ![La pantalla de código, escribiendo NQC para el RCX](docs/screenshot-nqc-en.png)
 
 ¿Prefieres arrastrar bloques a escribir? **Archivo → Editor de bloques…** lo abre en
-tu navegador. Escribe NQC para el RCX y el Scout, o NXC cuando el ladrillo es el NXT.
+Chrome o Edge (en tu navegador predeterminado si no está ninguno). Escribe NQC para
+el RCX y el Scout, o NXC cuando el ladrillo es el NXT. Con el modelo en `Spy` abre los
+bloques propios del Spybot.
 
 ![El editor visual de bloques, escribiendo NQC](docs/screenshot-blocks-en.png)
 
@@ -27,15 +29,25 @@ El botón **BLOQUES** de la barra inferior primero pregunta qué editor quieres:
 
 ![El menú BLOQUES](docs/screenshot-blocks-menu-en.png)
 
+## Spybot
+
+La tarjeta **SPYBOT** abre la pantalla de código con el modelo `Spy` y un programa
+inicial para sus dos motores (`OUT_B` izquierdo, `OUT_A` derecho), y tiene su
+propio editor de bloques: motores y movimiento, las luces delanteras y sus
+animaciones, la luz trasera, sus sonidos, el sensor de tacto y el de luz. Usa la
+misma torre infrarroja que el RCX. Aún no se ha probado con un Spybot real.
+
+![Editor de bloques del Spybot](docs/screenshot-blocks-spy-en.png)
+
 ## Editores de bloques Pybricks
 
-La tarjeta **EV3** y las cuatro de los hubs abren un editor de bloques que escribe
+La tarjeta **EV3** y las cinco de los hubs abren un editor de bloques que escribe
 Python de Pybricks y lo envía solo al ladrillo:
 
 | Tarjeta | Se conecta por |
 | --- | --- |
 | EV3 (Pybricks 4) | Cable USB o Bluetooth |
-| BOOST Move Hub, Technic Hub, SPIKE Prime, Robot Inventor | Bluetooth |
+| BOOST Move Hub, SPIKE Essential, Technic Hub, SPIKE Prime, Robot Inventor | Bluetooth |
 
 1. Instala el **firmware de Pybricks** en el ladrillo, una sola vez, con el
    instalador de Pybricks en [code.pybricks.com](https://code.pybricks.com).
@@ -49,9 +61,9 @@ No hace falta driver ni Python para esto: Zadig es solo para la torre y, a veces
 el NXT. La guía completa, con una sección por ladrillo, está en la
 [guía de usuario](https://github.com/JimBolanos/brickcode-studio-apple-linux/blob/main/docs/USER_GUIDE.es.md#12-pybricks-el-ev3-y-los-hubs-powered-up).
 
-> **Nuevo en la 2.5.0, aún sin probar en un PC con Windows real:** el panel de ocho
-> tarjetas y el envío a los ladrillos desde Windows. El editor del EV3 se ha usado
-> con un EV3 real desde un Mac; los de los cuatro hubs solo con hubs simulados.
+> **Nuevo en la 2.6.0:** el Spybot y el hub SPIKE Essential, y diez tarjetas en
+> INICIO, con un botón **EN / ES** en la esquina. Ninguno de los dos se ha probado todavía con el ladrillo real. Los
+> editores de los hubs se han probado con hubs simulados; el del EV3, con un EV3 real.
 
 ![Editor de bloques Pybricks para el EV3](docs/screenshot-blocks-pybricks-en.png)
 
@@ -63,6 +75,12 @@ el NXT. La guía completa, con una sección por ladrillo, está en la
 <img src="docs/screenshot-blocks-technic-en.png" width="49%" alt="Editor del Technic Hub">
 <img src="docs/screenshot-blocks-boost-en.png" width="49%" alt="Editor del BOOST Move Hub">
 </p>
+<p>
+<img src="docs/screenshot-blocks-essential-en.png" width="49%" alt="Editor del SPIKE Essential">
+</p>
+
+El hub **SPIKE Essential** tiene dos puertos, **A y B**, para motores y sensores,
+y su editor trae bloques para la matriz de colores de 3×3 del set.
 
 ### Hecho sobre Pybricks
 
@@ -84,7 +102,7 @@ tiene afiliación ni respaldo de Pybricks.
 
 ## Hace falta la torre infrarroja de LEGO
 
-El RCX y el Scout **no tienen cable de datos**. El ladrillo no trae puerto USB ni
+El RCX, el Scout y el Spybot **no tienen cable de datos**. El ladrillo no trae puerto USB ni
 nunca lo tuvo. Todo — tu programa, el firmware, los comandos del control remoto —
 viaja como **luz infrarroja**, igual que el control de un televisor.
 
@@ -213,8 +231,8 @@ espera cinco segundos → conecta (mismo puerto) → pulsa **Probar herramientas
 ## La ventana
 
 **Barra inferior** — **INICIO**, **CÓDIGO**, **BLOQUES** y **ACERCA DE**. INICIO es
-donde eliges el ladrillo: RCX, Scout, NXT y EV3 arriba; BOOST, Technic, SPIKE e
-Inventor abajo. BLOQUES abre un menú pequeño para elegir el editor de bloques. Las
+donde eliges el ladrillo: RCX, Scout, Spybot, NXT y EV3 arriba; BOOST, Essential,
+Technic, SPIKE e Inventor abajo. BLOQUES abre un menú pequeño para elegir el editor de bloques. Las
 demás partes de abajo pertenecen a CÓDIGO.
 
 **Barra superior** — la ficha del archivo (haz clic para Nuevo / Abrir / Guardar /
@@ -278,10 +296,21 @@ copia limpia, así se ve exactamente qué se tocó.
 
 ## Idiomas
 
-Inglés y español, desde la barra superior — toda la interfaz, los mensajes de la
-consola y los diálogos.
+Inglés y español, con **EN / ES** en INICIO o desde la barra superior — toda la
+interfaz, los mensajes de la consola y los diálogos. Los editores de bloques están
+en inglés.
 
 ![Español, oscuro](docs/screenshot-settings-dark-es.png)
+
+## Versiones nuevas
+
+Al abrir, la app le pregunta a GitHub cuál es el último release. Si hay uno más
+nuevo, aparece **Versión X disponible** en la esquina superior izquierda de
+INICIO; **Buscar actualizaciones**, en Acerca de, vuelve a preguntar cuando
+quieras. Los dos solo abren la página de descarga: no se descarga ni se instala
+nada solo. La consulta no lleva nada sobre ti ni sobre tus programas (GitHub ve
+tu dirección IP, como en cualquier visita), y sin conexión la app simplemente no
+dice nada.
 
 ## Compilar desde el código
 
@@ -299,6 +328,7 @@ instalar. El código está en `src/`; los archivos principales:
 | `Chrome.cs` | barra superior, ficha del archivo, barra lateral, barra de estado |
 | `Panels.cs` | panel de ajustes, ventana del control remoto, Acerca de |
 | `Main.cs` | distribución, acciones y el lanzador de nqc |
+| `Update.cs` | la consulta de versiones nuevas (pruebas en `test\`) |
 
 El icono se dibuja por código con GDI+, portado del original en cairo, así que es el
 mismo ladrillo en todos los tamaños.

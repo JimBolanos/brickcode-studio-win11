@@ -1,8 +1,8 @@
 # Notes for Claude
 
 BrickCode Studio, Windows edition: a C# WinForms editor for the LEGO RCX, the
-Scout and the NXT, plus entry points to the Pybricks block editors (EV3, BOOST
-Move Hub, Technic Hub, SPIKE Prime, Robot Inventor).
+Scout, the Spybot and the NXT, plus entry points to the Pybricks block editors (EV3, BOOST
+Move Hub, SPIKE Essential, Technic Hub, SPIKE Prime, Robot Inventor).
 RCX and Scout use NQC (`nqc.exe`) through the USB tower. The NXT uses NXC:
 `nbc.exe` compiles, `nxt_tool.py` talks LCP over USB (pyusb + libusb-1.0,
 WinUSB or libusbK driver). The Pybricks bricks are handled by the pages
@@ -31,16 +31,29 @@ copy was refreshed by hand. Both scripts now guard against that: `build.bat`
 refreshes it, and `package.bat` refuses to zip an exe older than any file under
 `src\`. Do not work around that refusal — rebuild.
 
+## The update check
+
+`src\Update.cs` asks GitHub for the latest release at startup and from About;
+it only offers the download page. Its pure part has tests, outside `src\` so
+`build.bat` leaves them out:
+
+```
+csc /out:UpdateTest.exe test\UpdateTest.cs src\Update.cs
+```
+
+A release has to be tagged `vX.Y.Z` for older copies to notice it.
+
 ## The block editors
 
-The seven pages in `package\BrickCodeStudio\blocks\` are **generated**. Do not
+The nine pages in `package\BrickCodeStudio\blocks\` are **generated**. Do not
 edit them here. They are built in the other repo and copied over:
 
 ```
 blocks/brickcode-blocks-rcx.html  ->  blocks\brickcode-blocks.html      (data-pin="nqc-only")
 blocks/brickcode-blocks-nxt.html  ->  blocks\brickcode-blocks-nxt.html  (data-pin="nxc-only")
+blocks/brickcode-blocks-spy.html  ->  blocks\                            (data-pin="spy-only")
 pybricks/pybricks-blocks.html     ->  blocks\pybricks-blocks.html
-pybricks/{boost,technic,spike,inventor}-blocks.html  ->  blocks\
+pybricks/{boost,essential,technic,spike,inventor}-blocks.html  ->  blocks\
 ```
 
 The pin is an attribute on `<html>` inside each file, which pins the editor to

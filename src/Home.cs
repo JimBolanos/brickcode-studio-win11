@@ -1,5 +1,5 @@
 // ---------------------------------------------------------------------------
-// The HOME screen (one card per brick, two rows of four), the bottom navigation and the ABOUT
+// The HOME screen (one card per brick, two rows of five), the bottom navigation and the ABOUT
 // screen -- the same three things the Apple / Linux edition opens with.
 // ---------------------------------------------------------------------------
 
@@ -120,6 +120,14 @@ namespace BrickCode
         }
 
         public event EventHandler<SideEventArgs> Picked;
+        // the EN / ES switch in the top right corner: 0 English, 1 Spanish
+        public event Action<int> LanguagePicked;
+        // the "there is a newer version" pill in the top left corner
+        public event Action UpdatePicked;
+        Rectangle updBox;
+        bool updHover;
+        readonly Rectangle[] langBox = new Rectangle[2];
+        int langHover = -1;
         public string Title = "BrickCode Studio";
         public string Sub = "Pick the brick you are programming";
 
@@ -155,6 +163,13 @@ namespace BrickCode
             });
             cards.Add(new Card
             {
+                Id = "spy", Lang = "NQC", Name = "SPYBOT", Foot = "Two motors  ·  touch and light",
+                Art = delegate(Cr cr, int w, int h) { Bk.DrawSpybot(cr, w, h); },
+                Cols = new Color[] { C("#2F62C8"), C("#2C4A93"), C("#3A3566"), C("#2A2350"), C("#1C1A38") },
+                Pos = new double[] { 0, 0.24, 0.52, 0.78, 1 }, Angle = 160 - 90, Shine = C("#468CFF")
+            });
+            cards.Add(new Card
+            {
                 Id = "nxt", Lang = "NXC", Name = "NXT", Foot = "USB or Bluetooth  ·  encoders",
                 Art = delegate(Cr cr, int w, int h) { Bk.DrawNxt(cr, w, h); },
                 Cols = new Color[] { C("#0F9D93"), C("#257685"), C("#4A3A5C"), C("#5A1A40"), C("#321528") },
@@ -162,7 +177,7 @@ namespace BrickCode
             });
             cards.Add(new Card
             {
-                Id = "ev3", Lang = "PYBRICKS", Name = "EV3", Foot = "Blocks  ·  runs over USB or Bluetooth",
+                Id = "ev3", Lang = "PYBRICKS", Name = "EV3", Foot = "Blocks  ·  USB or Bluetooth",
                 Art = delegate(Cr cr, int w, int h) { Bk.DrawEv3(cr, w, h); },
                 Cols = new Color[] { C("#1A8C90"), C("#2C4F78"), C("#46397A"), C("#5A34A0"), C("#7243BE") },
                 Pos = new double[] { 0, 0.20, 0.42, 0.68, 1 }, Angle = 135 - 90, Glow = true
@@ -172,6 +187,9 @@ namespace BrickCode
             AddHub("boost", "BOOST", "Move Hub  ·  runs over Bluetooth",
                    delegate(Cr cr, int w, int h) { Bk.DrawBoost(cr, w, h); }, C("#FF8C32"),
                    "#D9682A", "#A04E3A", "#5A3E5E", "#2F2C5C", "#1E1D40");
+            AddHub("essential", "ESSENTIAL", "SPIKE hub  ·  runs over Bluetooth",
+                   delegate(Cr cr, int w, int h) { Bk.DrawEssential(cr, w, h); }, C("#FF6EBE"),
+                   "#C2397F", "#93346F", "#533766", "#302A58", "#1E1D40");
             AddHub("technic", "TECHNIC", "Hub  ·  runs over Bluetooth",
                    delegate(Cr cr, int w, int h) { Bk.DrawTechnic(cr, w, h); }, C("#5AD28C"),
                    "#3C8F5A", "#2F6B57", "#34475E", "#2E2C55", "#1F1D3E");
@@ -207,13 +225,20 @@ namespace BrickCode
         {
             base.OnMouseMove(e);
             int h = HitTest(e.Location);
-            if (h != hover) { hover = h; Cursor = h >= 0 ? Cursors.Hand : Cursors.Default; Invalidate(); }
+            int l = LangAt(e.Location);
+            bool u = updBox.Contains(e.Location);
+            if (h != hover || l != langHover || u != updHover)
+            {
+                hover = h; langHover = l; updHover = u;
+                Cursor = h >= 0 || l >= 0 || u ? Cursors.Hand : Cursors.Default;
+                Invalidate();
+            }
         }
 
         protected override void OnMouseLeave(EventArgs e)
         {
             base.OnMouseLeave(e);
-            if (hover != -1) { hover = -1; Invalidate(); }
+            if (hover != -1 || langHover != -1 || updHover) { hover = -1; langHover = -1; updHover = false; Invalidate(); }
         }
 
         protected override void OnMouseDown(MouseEventArgs e)
@@ -221,6 +246,45 @@ namespace BrickCode
             base.OnMouseDown(e);
             int h = HitTest(e.Location);
             if (h >= 0 && Picked != null) Picked(this, new SideEventArgs(cards[h].Id));
+            int l = LangAt(e.Location);
+            if (l >= 0 && LanguagePicked != null) LanguagePicked(l);
+            if (updBox.Contains(e.Location) && UpdatePicked != null) UpdatePicked();
+        }
+
+        int LangAt(Point p)
+        {
+            for (int i = 0; i < 2; i++) if (langBox[i].Contains(p)) return i;
+            return -1;
+        }
+
+        void DrawLanguageSwitch(Graphics g)
+        {
+            const int w = 44, h = 26, pad = 3;
+            Rectangle track = new Rectangle(Width - 20 - (w * 2 + pad * 2), 24, w * 2 + pad * 2, h + pad * 2);
+            using (GraphicsPath path = Dr.Round(track, track.Height / 2))
+            using (SolidBrush b = new SolidBrush(Ui.P.Field))
+                g.FillPath(b, path);
+            for (int i = 0; i < 2; i++)
+            {
+                langBox[i] = new Rectangle(track.X + pad + i * w, track.Y + pad, w, h);
+                bool on = i == (I18n.Spanish ? 1 : 0);
+                if (on)
+                    using (GraphicsPath path = Dr.Round(langBox[i], h / 2))
+                    using (SolidBrush b = new SolidBrush(Ui.P.Accent))
+                        g.FillPath(b, path);
+                Dr.TextCenter(g, i == 0 ? "EN" : "ES", Ui.B(8.5f),
+                    on ? Color.White : (i == langHover ? Ui.P.Fg : Ui.P.Muted), langBox[i]);
+            }
+        }
+
+        void DrawUpdateNotice(Graphics g)
+        {
+            updBox = Rectangle.Empty;
+            if (Updates.State != UpdState.Newer) return;
+            string text = I18n.T("●  Version {0} available", Updates.Found);
+            int w = Dr.MeasureWidth(g, text, Ui.B(8.5f)) + 26;
+            updBox = new Rectangle(20, 27, w, 26);
+            UpdatePill.Draw(g, updBox, text, updHover);
         }
 
         protected override void OnPaintBackground(PaintEventArgs e) { }
@@ -243,9 +307,11 @@ namespace BrickCode
             using (Font spaced = word)
                 DrawSpaced(g, title, spaced, Ui.P.Fg, x0 + 52, 20, 3f);
             Dr.TextCenter(g, T(Sub), Ui.F(9.5f), Ui.P.Muted, new Rectangle(0, 58, Width, 22));
+            DrawLanguageSwitch(g);
+            DrawUpdateNotice(g);
 
-            // the cards: two rows of four
-            const int cols = 4;
+            // the cards: two rows of five
+            const int cols = 5;
             int rows = (cards.Count + cols - 1) / cols;
             int margin = 20, gap = 14, top = 90, bottom = Height - 8;
             int cw = (Width - margin * 2 - gap * (cols - 1)) / cols;
@@ -333,15 +399,24 @@ namespace BrickCode
                 }
 
                 // text
-                int pad = 20;
+                int pad = r.Width < 215 ? 14 : 20;
                 // Short cards (two rows on a laptop screen) tighten their text
                 // and give the drawing what is left.
                 bool small = r.Height < 250;
                 int langY = small ? 9 : 16, nameY = small ? 26 : 38;
                 Dr.TextLeft(g, T(c.Lang), Ui.B(small ? 7.5f : 8.5f), Color.FromArgb(204, 255, 255, 255),
                             new Rectangle(r.X + pad, r.Y + langY, r.Width - pad * 2, 18));
-                using (Font nf = new Font("Segoe UI", small ? 14f : 18f, FontStyle.Bold))
-                    DrawSpaced(g, T(c.Name), nf, Color.White, r.X + pad, r.Y + nameY, 2f);
+                // Five to a row: on a narrow window a long name shrinks to fit.
+                string name = T(c.Name);
+                float nameSize = small ? 14f : 18f;
+                while (nameSize > 9f)
+                {
+                    using (Font probe = new Font("Segoe UI", nameSize, FontStyle.Bold))
+                        if (Dr.MeasureWidth(g, name, probe) + name.Length * 2 <= r.Width - pad * 2) break;
+                    nameSize -= 1f;
+                }
+                using (Font nf = new Font("Segoe UI", nameSize, FontStyle.Bold))
+                    DrawSpaced(g, name, nf, Color.White, r.X + pad, r.Y + nameY, 2f);
                 int footH = 34;
                 Rectangle foot = new Rectangle(r.X + pad, r.Bottom - footH - (small ? 6 : 12), r.Width - pad * 2, footH);
                 using (StringFormat sf = new StringFormat())
@@ -374,6 +449,37 @@ namespace BrickCode
         }
     }
 
+    // The outlined pill the update check speaks through, on HOME and About.
+    static class UpdatePill
+    {
+        public static void Draw(Graphics g, Rectangle r, string text, bool hot)
+        {
+            Color accent = Color.FromArgb(193, 0, 133);
+            using (GraphicsPath path = Dr.Round(r, r.Height / 2))
+            {
+                if (hot)
+                    using (SolidBrush b = new SolidBrush(Color.FromArgb(56, accent)))
+                        g.FillPath(b, path);
+                using (Pen pen = new Pen(accent, 1.2f))
+                    g.DrawPath(pen, path);
+            }
+            Dr.TextCenter(g, text, Ui.B(8.5f), Ui.P.Fg, r);
+        }
+
+        // what the About button says
+        public static string Label()
+        {
+            switch (Updates.State)
+            {
+                case UpdState.Checking: return I18n.T("Checking…");
+                case UpdState.Current:  return I18n.T("You have the latest version  ✓");
+                case UpdState.Newer:    return I18n.T("Download version {0}  ↗", Updates.Found);
+                case UpdState.Failed:   return I18n.T("Couldn't check  ·  try again");
+                default:                return I18n.T("Check for updates");
+            }
+        }
+    }
+
     // -----------------------------------------------------------------------
     // ABOUT
     // -----------------------------------------------------------------------
@@ -388,6 +494,7 @@ namespace BrickCode
         int hover = -1;
         List<Row> all = new List<Row>();
         int scrollY, contentH;       // a short window scrolls instead of cutting the page off
+        readonly Row updRow = new Row { Action = "update" };   // Check for updates
 
         const string Guide = "https://github.com/JimBolanos/brickcode-studio-apple-linux/blob/main/docs/USER_GUIDE.en.md";
         const string GuideEs = "https://github.com/JimBolanos/brickcode-studio-apple-linux/blob/main/docs/USER_GUIDE.es.md";
@@ -432,7 +539,7 @@ namespace BrickCode
             docs.Add(new Row { Dot = C("#FF4D4D"), Title = "Block editor",
                 Desc = "Drag blocks instead of typing. Programs keep their blocks.", Action = "blocks" });
 
-            docs.Add(new Row { Dot = C("#1CC8F0"), Title = "EV3, BOOST, Technic, SPIKE, Robot Inventor",
+            docs.Add(new Row { Dot = C("#1CC8F0"), Title = "EV3, BOOST, Essential, Technic, SPIKE, Inventor",
                 Desc = "Pybricks blocks, sent to the brick over USB or Bluetooth.", Url = WinRepo + "#pybricks-block-editors" });
 
             links.Add(new Row { Title = "Repository", Desc = "brickcode-studio-win11", Url = WinRepo });
@@ -447,6 +554,7 @@ namespace BrickCode
             chips.Add(new Row { Title = App.RebrickableShort, Url = App.Rebrickable });
 
             all.AddRange(docs); all.AddRange(links); all.AddRange(chips);
+            all.Add(updRow);
         }
 
         public void Refresh2() { BuildRows(); Invalidate(); }
@@ -539,18 +647,22 @@ namespace BrickCode
             Color accent = Color.FromArgb(193, 0, 133);
 
             // --- left: version, what it uses ---
-            string intro = T("Write NQC for the RCX and Scout, or NXC for the NXT, press F5, and the program compiles, downloads and runs on the brick.")
-                + "\n\n" + T("For the EV3, BOOST, Technic Hub, SPIKE Prime and Robot Inventor, build Pybricks programs with blocks and send them over USB or Bluetooth.");
+            string intro = T("Write NQC for the RCX, Scout and Spybot, or NXC for the NXT, press F5, and the program compiles, downloads and runs on the brick.")
+                + "\n\n" + T("For the EV3, BOOST, Technic Hub, SPIKE and Robot Inventor, build Pybricks programs with blocks and send them over USB or Bluetooth.");
             int introH = TextH(g, intro, Ui.F(8.75f), wl - 40);
             Rectangle c1 = new Rectangle(xl, top, wl, 80 + introH + 16);
             Card(g, c1);
-            Dr.TextLeft(g, T("VERSION") + " " + App.Version, Ui.B(8.5f), accent, new Rectangle(c1.X + 20, c1.Y + 18, c1.Width - 40, 18));
+            Dr.TextLeft(g, T("VERSION") + " " + App.Version, Ui.B(8.5f), accent, new Rectangle(c1.X + 20, c1.Y + 18, 110, 18));
+            string upd = UpdatePill.Label();
+            int uw = Dr.MeasureWidth(g, upd, Ui.B(8.5f)) + 24;
+            updRow.Box = new Rectangle(c1.Right - 16 - uw, c1.Y + 15, uw, 24);
+            UpdatePill.Draw(g, updRow.Box, upd, hover >= 0 && hover < all.Count && all[hover] == updRow);
             Dr.TextLeft(g, "NQC · NXC · Pybricks", Ui.B(13f), Ui.P.Fg, new Rectangle(c1.X + 20, c1.Y + 40, c1.Width - 40, 28));
             DrawWrapped(g, intro, Ui.F(8.75f), Ui.P.Muted, new Rectangle(c1.X + 20, c1.Y + 72, c1.Width - 40, introH + 4));
 
             string[,] uses =
             {
-                { T("Compilers"), "nqc (RCX / Scout)  ·  nbc (NXT)" },
+                { T("Compilers"), "nqc (NQC)  ·  nbc (NXC)" },
                 { T("NQC targets"), "RCX2 · RCX · CM · Scout · Spy" },
                 { T("NQC link"), T("IR tower (USB / serial)") },
                 { T("NXC link"), T("USB (libusb)") },
@@ -632,13 +744,13 @@ namespace BrickCode
                 Dr.TextRight(g, "↗", Ui.F(10f), Ui.P.Muted, new Rectangle(r.Box.Right - 30, r.Box.Y, 22, r.Box.Height));
             }
 
-            string credits = "Blockly 13.4.0, Apache 2.0.\nnqc by Dave Baum · nbc by John Hansen.\nPybricks protocol and mpy-cross by The Pybricks Authors, MIT.";
+            string credits = T("Blockly 13.4.0, Apache 2.0.\nnqc by Dave Baum · nbc by John Hansen.\nPybricks protocol and mpy-cross by The Pybricks Authors, MIT.");
             string notice = T("Not affiliated with or endorsed by the LEGO Group or by Pybricks. LEGO, MINDSTORMS, RCX, Scout, NXT and EV3 are trademarks of the LEGO Group.");
             int credH = TextH(g, credits, Ui.F(8.25f), wr - 40), noteH = TextH(g, notice, Ui.F(7.5f), wr - 40);
             Rectangle c6 = new Rectangle(xr, c5.Bottom + gap, wr, 80 + credH + 10 + noteH + 16);
             Card(g, c6);
             Dr.TextLeft(g, T("Legal"), Ui.B(8.25f), Ui.P.Muted, new Rectangle(c6.X + 20, c6.Y + 14, c6.Width - 40, 18));
-            Dr.TextLeft(g, "MIT License", Ui.B(8.75f), Ui.P.Fg, new Rectangle(c6.X + 20, c6.Y + 38, c6.Width - 40, 16));
+            Dr.TextLeft(g, T("MIT License"), Ui.B(8.75f), Ui.P.Fg, new Rectangle(c6.X + 20, c6.Y + 38, c6.Width - 40, 16));
             Dr.TextLeft(g, "© 2026 Jim Bolaños", Ui.B(8.75f), Ui.P.Fg, new Rectangle(c6.X + 20, c6.Y + 55, c6.Width - 40, 16));
             DrawWrapped(g, credits, Ui.F(8.25f), Ui.P.Muted, new Rectangle(c6.X + 20, c6.Y + 80, c6.Width - 40, credH + 4));
             DrawWrapped(g, notice, Ui.F(7.5f), Ui.P.Muted, new Rectangle(c6.X + 20, c6.Y + 80 + credH + 10, c6.Width - 40, noteH + 4));

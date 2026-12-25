@@ -123,6 +123,17 @@ namespace BrickCode
             get { return settings.Target.SelectedItem == "NXT"; }
         }
 
+        bool IsSpy
+        {
+            get { return settings.Target.SelectedItem == "Spy"; }
+        }
+
+        /// The starter program of the brick chosen.
+        string SampleCode
+        {
+            get { return IsNxt ? App.SampleNxt : (IsSpy ? App.SampleSpy : App.Sample); }
+        }
+
         void SelectTarget(string name)
         {
             for (int t = 0; t < App.Targets.Length; t++)
@@ -147,7 +158,7 @@ namespace BrickCode
             LoadSettings();
             ApplyTheme();
 
-            editor.Code = IsNxt ? App.SampleNxt : App.Sample;
+            editor.Code = SampleCode;
             dirty = false;
             UpdateChip();
 
@@ -158,7 +169,45 @@ namespace BrickCode
                 Relayout();
                 editor.Highlight();
                 CheckTools();
+                CheckUpdates(false);
             };
+        }
+
+        // -------------------------------------------------------------------
+        // Is there a newer version? Asked once at startup and from About. It
+        // only says so and offers the download page.
+        // -------------------------------------------------------------------
+        void CheckUpdates(bool manual)
+        {
+            if (Updates.State == UpdState.Checking) return;
+            Updates.State = UpdState.Checking;
+            ShowUpdateState();
+            Updates.Ask(App.Version, delegate(string found)
+            {
+                try
+                {
+                    BeginInvoke((MethodInvoker)delegate
+                    {
+                        Updates.State = Updates.Judge(found, App.Version, manual);
+                        if (found != null) Updates.Found = found;
+                        ShowUpdateState();
+                    });
+                }
+                catch (InvalidOperationException) { }   // the window was closed meanwhile
+            });
+        }
+
+        void UpdateClicked()
+        {
+            if (Updates.State != UpdState.Newer) { CheckUpdates(true); return; }
+            try { System.Diagnostics.Process.Start(Updates.DownloadPage); }
+            catch (Exception ex) { Log(ex.Message, Ui.P.LogErr, true); }
+        }
+
+        void ShowUpdateState()
+        {
+            home.Invalidate();
+            aboutPage.Invalidate();
         }
 
         // -------------------------------------------------------------------
@@ -224,7 +273,12 @@ namespace BrickCode
             Controls.Add(nav);
             nav.Picked += delegate(object s, SideEventArgs e) { NavClicked(e.Id); };
             home.Picked += delegate(object s, SideEventArgs e) { BrickPicked(e.Id); };
-            aboutPage.Action += delegate(object s, SideEventArgs e) { NavClicked(e.Id); };
+            home.LanguagePicked += delegate(int i) { langDd.Select(i, true); };
+            aboutPage.Action += delegate(object s, SideEventArgs e)
+            {
+                if (e.Id == "update") UpdateClicked(); else NavClicked(e.Id);
+            };
+            home.UpdatePicked += UpdateClicked;
             railGear.Glyph = "⚙";
             railGear.GlyphFont = Ui.Sym(13f);
             railGear.Radius = 12;
@@ -392,7 +446,7 @@ namespace BrickCode
             tb.ModeText = IsNxt ? "NXC  ·  NXT" : "NQC  ·  RCX / Scout";
             status.RightText = IsNxt
                 ? I18n.T("NXC for the NXT  ·  compiled by nbc, sent over USB")
-                : I18n.T("NQC for the RCX and Scout  ·  compiled and sent by nqc");
+                : I18n.T("NQC for the RCX, Scout and Spybot  ·  compiled and sent by nqc");
             status.Invalidate();
             tb.Invalidate();
             settings.CardTop.Invalidate();
@@ -404,7 +458,7 @@ namespace BrickCode
         {
             if (filePath == null && !dirty)
             {
-                editor.Code = IsNxt ? App.SampleNxt : App.Sample;
+                editor.Code = SampleCode;
                 dirty = false;
             }
             UpdateChip();
@@ -589,23 +643,23 @@ namespace BrickCode
            embedded view: a WebView2 control would mean a runtime to install
            on every machine, and this package is deliberately drop-and-run.
 
-           There are two copies, one per language, and the file name picks
-           the language: brickcode-blocks.html is pinned to NQC (RCX and
-           Scout) and brickcode-blocks-nxt.html is pinned to NXC (NXT). The
+           There are three copies, and the file name picks the brick:
+           brickcode-blocks.html is pinned to NQC (RCX and Scout),
+           brickcode-blocks-spy.html to the Spybot and
+           brickcode-blocks-nxt.html to NXC (NXT). The
            pin is an attribute inside each file rather than a "#nqc-only"
            on the end of the address, because ShellExecute turns a file: URL
            back into a plain path before the browser sees it and loses
            everything after the "#" on the way. */
         void OpenBlockEditor()
         {
-            OpenBlockEditorFor(IsNxt);
+            OpenInChromium(IsNxt ? "brickcode-blocks-nxt.html"
+                         : IsSpy ? "brickcode-blocks-spy.html" : "brickcode-blocks.html", false);
         }
 
         void OpenBlockEditorFor(bool nxt)
         {
-            OpenPage(nxt ? "brickcode-blocks-nxt.html" : "brickcode-blocks.html",
-                     "Block editor opened in your browser. Build the program "
-                     + "there, press Save, then open the file here.");
+            OpenInChromium(nxt ? "brickcode-blocks-nxt.html" : "brickcode-blocks.html", false);
         }
 
         // -------------------------------------------------------------------
@@ -634,6 +688,7 @@ namespace BrickCode
             BubbleRenderer.Apply(menu);
             menu.Font = Ui.F(10f);
             AddItem(menu, I18n.T("RCX / Scout  —  NQC blocks"), delegate { OpenBlockEditorFor(false); });
+            AddItem(menu, I18n.T("Spybot  —  NQC blocks"), delegate { OpenInChromium("brickcode-blocks-spy.html", false); });
             AddItem(menu, I18n.T("NXT  —  NXC blocks"), delegate { OpenBlockEditorFor(true); });
             AddItem(menu, I18n.T("EV3  —  Pybricks (Python) blocks"), delegate { OpenPybricksEditor(); });
             foreach (string[] hub in Hubs)
@@ -651,7 +706,8 @@ namespace BrickCode
             if (id == "ev3") { OpenPybricksEditor(); return; }
             foreach (string[] hub in Hubs)
                 if (hub[0] == id) { OpenPybricks(hub[1]); return; }
-            string target = id == "nxt" ? "NXT" : (id == "scout" ? "Scout" : "RCX2");
+            string target = id == "nxt" ? "NXT" : id == "scout" ? "Scout"
+                          : id == "spy" ? "Spy" : "RCX2";
             SelectTarget(target);
             ShowScreen("code");
         }
@@ -660,6 +716,7 @@ namespace BrickCode
         static readonly string[][] Hubs =
         {
             new[] { "boost",    "boost-blocks.html",    "BOOST Move Hub" },
+            new[] { "essential", "essential-blocks.html", "SPIKE Essential" },
             new[] { "technic",  "technic-blocks.html",  "Technic Hub" },
             new[] { "spike",    "spike-blocks.html",    "SPIKE Prime" },
             new[] { "inventor", "inventor-blocks.html", "Robot Inventor" }
@@ -671,9 +728,15 @@ namespace BrickCode
         }
 
         /// The Pybricks pages send the program to the brick themselves, with Web
-        /// Bluetooth and Web Serial, which only Chromium browsers have. So they
-        /// are opened in Chrome or Edge by name, not in whatever is the default.
+        /// Bluetooth and Web Serial, which only Chromium browsers have.
         void OpenPybricks(string file)
+        {
+            OpenInChromium(file, true);
+        }
+
+        /// Every block editor is opened in Chrome or Edge by name, not in
+        /// whatever is the default browser. `sends`: the page talks to the brick.
+        void OpenInChromium(string file, bool sends)
         {
             string page = Path.Combine(Path.Combine(AppDir, "blocks"), file);
             if (!File.Exists(page))
@@ -688,14 +751,18 @@ namespace BrickCode
                 try
                 {
                     Process.Start(browser, "\"" + new Uri(page).AbsoluteUri + "\"");
-                    Log(I18n.T("Block editor opened. Turn the brick on, connect it on the page and press Run. Opened in {0}.",
+                    Log(I18n.T(sends
+                               ? "Block editor opened. Turn the brick on, connect it on the page and press Run. Opened in {0}."
+                               : "Block editor opened. Build the program there, press Save, then open the file here. Opened in {0}.",
                                Path.GetFileNameWithoutExtension(browser) == "msedge" ? "Edge" : "Chrome"),
                         Ui.P.LogInfo, false);
                     return;
                 }
                 catch (Exception ex) { Log(ex.Message, Ui.P.LogErr, true); }
             }
-            OpenPage(file, "Chrome or Edge was not found, so the page opened in your default browser. You can build there, but sending to the brick needs Chrome or Edge.");
+            OpenPage(file, sends
+                ? "Chrome or Edge was not found, so the page opened in your default browser. You can build there, but sending to the brick needs Chrome or Edge."
+                : "Chrome or Edge was not found, so the editor opened in your default browser.");
         }
 
         /// Chrome if it is installed, else Edge (which Windows 10 and 11 carry).
@@ -770,7 +837,7 @@ namespace BrickCode
         {
             if (!ConfirmDiscard()) return;
             filePath = null;
-            editor.Code = IsNxt ? App.SampleNxt : App.Sample;
+            editor.Code = SampleCode;
             dirty = false;
             editor.SetErrorLine(-1);
             UpdateChip();

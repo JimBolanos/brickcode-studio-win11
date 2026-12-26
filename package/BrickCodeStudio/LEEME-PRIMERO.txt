@@ -1,4 +1,4 @@
-BrickCode Studio 2.6.0 - edicion para Windows
+BrickCode Studio 2.6.1 - edicion para Windows
 RCX, Scout, Spybot, NXT, EV3, BOOST, SPIKE Essential, Technic Hub,
 SPIKE Prime, Robot Inventor
 =====================================================================
@@ -11,6 +11,10 @@ derecha de INICIO. (Los editores de bloques estan en ingles.)
 Cuando hay una version nueva, INICIO avisa (arriba a la izquierda) y en
 Acerca de esta el boton "Buscar actualizaciones". Solo abren la pagina de
 descarga.
+
+Despues de "Registro de datos", el boton "Guardar registro..." sobre la
+consola escribe el registro del RCX en un archivo CSV que abre cualquier
+hoja de calculo.
 
 
 QUE NECESITAS ANTES

@@ -665,32 +665,38 @@ class RCXComm:
         return True
 
     def datalog(self, count=None):
-        """Entry 0 holds the number of entries, so read it first."""
+        """Prints one line per entry, the same ones nqc -datalog_full prints.
+
+        Entry 0 holds the length of the log, itself included, so it is read
+        first and is not data. The rest comes in pieces of ten, as nqc does.
+        """
         head = self.send(OP_UPLOAD_DATALOG, b"\x00\x00\x01\x00", timeout=4000)
-        total = None
-        if head and len(head) >= 4:
-            total = head[2] | (head[3] << 8)
-        if count is None:
-            count = total if total else 100
-        count = max(1, min(1000, int(count)))
-        print(f"Uploading {count} datalog entries ...")
-        r = self.send(OP_UPLOAD_DATALOG,
-                      bytes([0, 0, count & 0xFF, (count >> 8) & 0xFF]),
-                      timeout=8000)
-        if not r:
+        if not head or len(head) != 4:
             print("  [FAIL] No response. Is there a datalog on the brick?")
             return False
-        body = r[1:]
-        shown = 0
-        for i in range(0, len(body) - 2, 3):
-            source = body[i]
-            value = body[i + 1] | (body[i + 2] << 8)
-            if value >= 32768:
-                value -= 65536
-            print(f"  {shown:4d}  source {source:3d}  value {value}")
-            shown += 1
-        if shown == 0:
-            print(f"  Raw: {r.hex()}")
+        total = max(0, (head[2] | (head[3] << 8)) - 1)
+        if count is not None:
+            total = max(0, min(total, int(count)))
+        print(f"Uploading {total} datalog entries ...")
+
+        entries = []
+        while len(entries) < total:
+            start = len(entries) + 1
+            n = min(10, total - len(entries))
+            r = self.send(OP_UPLOAD_DATALOG,
+                          bytes([start & 0xFF, start >> 8, n, 0]), timeout=4000)
+            if not r or len(r) != 1 + 3 * n:
+                print(f"  [FAIL] The datalog stopped at entry {len(entries)} of {total}.")
+                return False
+            for i in range(1, len(r), 3):
+                value = r[i + 1] | (r[i + 2] << 8)
+                entries.append((r[i], value - 65536 if value >= 32768 else value))
+
+        for source, value in entries:
+            number = source & 0x1F
+            name = {0x00: f"Variable {number}", 0x20: f"Timer {number}",
+                    0x40: f"Sensor {number + 1}", 0x80: "Watch"}.get(source & 0xE0)
+            print(f"{name or f'{source:02x}'}: {value}")
         return True
 
 

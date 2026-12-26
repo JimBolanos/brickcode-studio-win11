@@ -265,6 +265,7 @@ namespace BrickCode
 
             Controls.Add(console);
             console.ClearBtn.Click += delegate { console.Log.Clear(); };
+            console.SaveBtn.Click += delegate { SaveDatalog(); };
 
             Controls.Add(railGear);
             Controls.Add(railTerm);
@@ -395,6 +396,7 @@ namespace BrickCode
             tb.StatusText = I18n.T(brickKey);
             console.Title = I18n.T("Console");
             console.ClearBtn.Text = I18n.T("Clear");
+            console.SaveBtn.Text = I18n.T("Save datalog…");
             console.ApplyTheme();
 
             if (string.IsNullOrEmpty(status.LeftText) || status.Level == 0)
@@ -1227,7 +1229,7 @@ namespace BrickCode
                 {
                     case "run": steps.Add(NqcStep("-pgm", SlotText(), "-run")); break;
                     case "clear": steps.Add(NqcStep("-pgm", SlotText(), "-clear")); break;
-                    case "datalog": steps.Add(NqcStep("-datalog")); break;
+                    case "datalog": steps.Add(DatalogStep(NqcStep("-datalog_full"))); break;
                     case "near": steps.Add(NqcStep("-near")); break;
                     case "far": steps.Add(NqcStep("-far")); break;
                     case "ping": steps.Add(NqcStep("-near")); break;
@@ -1242,7 +1244,7 @@ namespace BrickCode
                 {
                     case "run": steps.Add(ToolStep(timeout, "run", SlotText())); break;
                     case "clear": steps.Add(ToolStep(timeout, "clear", SlotText())); break;
-                    case "datalog": steps.Add(ToolStep(timeout, "datalog")); break;
+                    case "datalog": steps.Add(DatalogStep(ToolStep(timeout, "datalog"))); break;
                     case "near": steps.Add(ToolStep(timeout, "near")); break;
                     case "far": steps.Add(ToolStep(timeout, "far")); break;
                     case "ping": steps.Add(ToolStep(timeout, "ping")); break;
@@ -1358,6 +1360,42 @@ namespace BrickCode
             public int Timeout = App.DefaultTimeoutMs;
             public bool Silent;
             public bool SetPort;            // export RCX_PORT for this one
+            public bool IsDatalog;          // its output is the datalog to keep
+        }
+
+        // a long log goes over IR ten entries at a time
+        const int DatalogTimeoutMs = 180000;
+        readonly List<DatalogRow> datalog = new List<DatalogRow>();
+        bool datalogCapture;
+
+        Step DatalogStep(Step s)
+        {
+            s.IsDatalog = true;
+            s.Timeout = DatalogTimeoutMs;
+            return s;
+        }
+
+        void SaveDatalog()
+        {
+            using (SaveFileDialog d = new SaveFileDialog())
+            {
+                d.Title = I18n.T("Save datalog");
+                d.Filter = I18n.T("CSV files") + " (*.csv)|*.csv|" + I18n.T("All files") + " (*.*)|*.*";
+                d.DefaultExt = "csv";
+                d.FileName = "datalog-" + DateTime.Now.ToString("yyyy-MM-dd-HHmm",
+                    System.Globalization.CultureInfo.InvariantCulture) + ".csv";
+                if (d.ShowDialog(this) != DialogResult.OK) return;
+                try
+                {
+                    File.WriteAllText(d.FileName, Datalog.Csv(datalog), new UTF8Encoding(false));
+                    Log(I18n.T("Datalog saved: {0} (entries: {1})", d.FileName, datalog.Count),
+                        Ui.P.LogOk, true);
+                }
+                catch (Exception ex)
+                {
+                    Log(I18n.T("Could not save the datalog: {0}", ex.Message), Ui.P.LogErr, true);
+                }
+            }
         }
 
         Step NqcStep(params string[] args)
@@ -1554,6 +1592,13 @@ namespace BrickCode
         {
             Step s = queue[queueAt];
 
+            datalogCapture = s.IsDatalog;
+            if (s.IsDatalog)
+            {
+                datalog.Clear();
+                console.SaveBtn.Visible = false;
+            }
+
             StringBuilder line = new StringBuilder("$ ");
             line.Append(s.Shown);
             int skip = (s.Shown == "nqc" || s.Shown == "nbc") ? 0 : s.Args.Count - CountToolArgs(s);
@@ -1602,7 +1647,14 @@ namespace BrickCode
                 {
                     if (e.Data != null) Post(e.Data, true);
                 };
-                proc.Exited += delegate { PostExit(s.Silent); };
+                proc.Exited += delegate(object sender, EventArgs e)
+                {
+                    // every output line has to be in before the log is judged empty
+                    if (s.IsDatalog)
+                        try { ((Process)sender).WaitForExit(); }
+                        catch (Exception) { }
+                    PostExit(s.Silent);
+                };
                 proc.Start();
                 proc.BeginOutputReadLine();
                 proc.BeginErrorReadLine();
@@ -1670,6 +1722,12 @@ namespace BrickCode
                             editor.SetErrorLine(ln);
                     }
                     Log(text, c, false);
+                    DatalogRow row;
+                    if (datalogCapture && Datalog.ParseLine(text, out row))
+                    {
+                        datalog.Add(row);
+                        console.SaveBtn.Visible = true;
+                    }
                 });
             }
             catch (Exception) { }
@@ -1711,6 +1769,8 @@ namespace BrickCode
                             Log("✔ " + I18n.T("Finished."), Ui.P.LogOk, true);
                             SetStatus(I18n.T("Command finished."), 0);
                             SetBrick(2, IsNxt ? "NXT connected" : "RCX tower connected");
+                            if (datalogCapture && datalog.Count == 0)
+                                Log(I18n.T("The datalog is empty."), Ui.P.LogInfo, false);
                         }
                         else
                         {

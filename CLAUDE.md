@@ -41,6 +41,13 @@ it only offers the download page. Its pure part has tests, outside `src\` so
 csc /out:UpdateTest.exe test\UpdateTest.cs src\Update.cs
 ```
 
+The datalog export (`src\Datalog.cs`, and `datalog` in `rcx_tool.py`) has two:
+
+```
+csc /out:DatalogTest.exe test\DatalogTest.cs src\Datalog.cs
+python test\datalog_tool_test.py
+```
+
 A release has to be tagged `vX.Y.Z` for older copies to notice it.
 
 ## The block editors

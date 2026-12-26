@@ -1,4 +1,4 @@
-BrickCode Studio 2.6.0 - Windows edition
+BrickCode Studio 2.6.1 - Windows edition
 RCX, Scout, Spybot, NXT, EV3, BOOST, SPIKE Essential, Technic Hub,
 SPIKE Prime, Robot Inventor
 =====================================================================
@@ -10,6 +10,9 @@ of HOME. (The block editors are in English.)
 
 When there is a newer version, HOME says so (top left) and About has a
 "Check for updates" button. They only open the download page.
+
+After "Datalog", the "Save datalog..." button above the console writes the
+RCX datalog to a CSV file that any spreadsheet opens.
 
 
 BEFORE YOU START

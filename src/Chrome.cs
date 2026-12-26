@@ -298,6 +298,7 @@ namespace BrickCode
     {
         public readonly LogView Log = new LogView();
         public readonly FlatButton ClearBtn = new FlatButton();
+        public readonly FlatButton SaveBtn = new FlatButton();   // datalog downloaded
         public string Title = "Console";
 
         public ConsolePanel()
@@ -306,11 +307,18 @@ namespace BrickCode
             Controls.Add(ClearBtn);
             ClearBtn.Radius = 8;
             ClearBtn.FontSize = 9f;
+            Controls.Add(SaveBtn);
+            SaveBtn.Radius = 8;
+            SaveBtn.FontSize = 9f;
+            SaveBtn.Visible = false;
         }
 
         public void ApplyTheme()
         {
             Log.ApplyTheme();
+            SaveBtn.Fill = Ui.P.Field;
+            SaveBtn.FgColor = Ui.P.Fg;
+            SaveBtn.BorderColor = Ui.P.Border;
             ClearBtn.Fill = Ui.P.Field;
             ClearBtn.FgColor = Ui.P.Fg;
             ClearBtn.BorderColor = Ui.P.Border;
@@ -321,6 +329,7 @@ namespace BrickCode
         {
             base.OnResize(e);
             ClearBtn.SetBounds(Width - 92, 9, 76, 28);
+            SaveBtn.SetBounds(Width - 92 - 146, 9, 138, 28);
             Log.SetBounds(12, 48, Math.Max(10, Width - 24), Math.Max(10, Height - 60));
         }
 

@@ -35,7 +35,7 @@ namespace BrickCode
     static class App
     {
         public const string Name = "BrickCode Studio";
-        public const string Version = "2.6.0";
+        public const string Version = "2.6.1";
         public const string Author = "Jim Bolanos";
         public const string Github = "https://github.com/JimBolanos";
         public const string GithubShort = "github.com/JimBolanos";
@@ -153,6 +153,12 @@ namespace BrickCode
             A("Run", "Ejecutar");
             A("Clear brick", "Borrar ladrillo");
             A("Datalog", "Registro de datos");
+            A("Save datalog…", "Guardar registro…");
+            A("Save datalog", "Guardar registro");
+            A("CSV files", "Archivos CSV");
+            A("The datalog is empty.", "El registro está vacío.");
+            A("Datalog saved: {0} (entries: {1})", "Registro guardado: {0} (datos: {1})");
+            A("Could not save the datalog: {0}", "No se pudo guardar el registro: {0}");
             A("IR near", "IR cerca");
             A("IR far", "IR lejos");
             A("Send firmware", "Enviar firmware");

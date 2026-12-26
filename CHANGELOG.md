@@ -4,6 +4,18 @@ Versions before 2.1.1 were released as
 [rcx-tower-gui](https://github.com/JimBolanos/rcx-tower-gui), under the name
 RCX Tower GUI. They are kept here for the record.
 
+## 2.6.1 — 2026-12-26
+
+- **Save the RCX datalog.** After **Datalog**, a **Save datalog…** button by
+  the console writes it to a CSV file (`entry,source,number,value`) that any
+  spreadsheet opens. Suggested by Owen (Captainowie) on Eurobricks. Tried
+  with a simulated tower, not yet with a real RCX.
+- Fixed, USB tower: the datalog listed the RCX's entry count as if it were the
+  first value. It is left out now, long logs are asked for ten entries at a
+  time, and a reply cut short is reported instead of shown as a whole log.
+- The console says where each value came from (`Sensor 1: 45`), and an empty
+  log says it is empty.
+
 ## 2.6.0 — 2026-12-24
 
 - **Spybot (Spybotics)**: a card on HOME, its own NQC block editor and a

@@ -61,6 +61,10 @@ No hace falta driver ni Python para esto: Zadig es solo para la torre y, a veces
 el NXT. La guía completa, con una sección por ladrillo, está en la
 [guía de usuario](https://github.com/JimBolanos/brickcode-studio-apple-linux/blob/main/docs/USER_GUIDE.es.md#12-pybricks-el-ev3-y-los-hubs-powered-up).
 
+> **Nuevo en la 2.6.1:** **Guardar registro…** escribe lo que grabó el RCX en un
+> archivo CSV, y el registro por la torre USB ya no muestra el contador de entradas
+> como si fuera un valor.
+>
 > **Nuevo en la 2.6.0:** el Spybot y el hub SPIKE Essential, y diez tarjetas en
 > INICIO, con un botón **EN / ES** en la esquina. Ninguno de los dos se ha probado todavía con el ladrillo real. Los
 > editores de los hubs se han probado con hubs simulados; el del EV3, con un EV3 real.
@@ -255,6 +259,15 @@ de argumentos libres para `nqc` con historial con las flechas arriba/abajo.
 Con el NXT elegido, el editor escribe NXC y la barra lateral y el panel cambian a las
 herramientas del NXT (Probar ladrillo, Detener programa, Explorador NXT, Pantalla NXT):
 
+**Registro de datos** — púlsalo con el RCX frente a la torre y la consola muestra lo
+que tu programa grabó con `AddToDatalog`, un valor por línea (`Sensor 1: 45`).
+Después, **Guardar registro…**, junto a **Limpiar**, lo escribe en un archivo CSV
+(`entry,source,number,value`) que abren Excel, LibreOffice o Google Sheets. Los
+temporizadores cuentan en décimas de segundo y el reloj en minutos. Se probó con una
+torre simulada, todavía no con un RCX real.
+
+![El registro de datos y el botón Guardar registro](docs/screenshot-datalog-es.png)
+
 ![Modo NXT](docs/screenshot-nxt-en.png)
 
 | Claro | Oscuro |
@@ -269,7 +282,7 @@ herramientas del NXT (Probar ladrillo, Detener programa, Explorador NXT, Pantall
 | Descargar | lo mismo, sin el último paso | `nqc -T<m> -S<puerto> -pgm <ranura> -d prog.nqc` |
 | Ejecutar (utilidades) | `rcx_tool run <ranura>` | `nqc -T<m> -pgm <ranura> -run` |
 | Borrar ladrillo | `rcx_tool clear <ranura>` | `nqc -T<m> -pgm <ranura> -clear` |
-| Registro de datos | `rcx_tool datalog` | `nqc -T<m> -datalog` |
+| Registro de datos | `rcx_tool datalog` | `nqc -T<m> -datalog_full` |
 | IR cerca / lejos | `rcx_tool near` / `far` | `nqc -T<m> -near` / `-far` |
 | Enviar firmware | `rcx_tool firmware <archivo.lgo>` | `nqc -T<m> -firmware <archivo.lgo>` |
 | Apagado automático | `rcx_tool sleep <minutos>` | `nqc -T<m> -sleep <minutos>` |
@@ -290,6 +303,9 @@ Es el de [beckmx](https://github.com/beckmx/lego-tower-rcx), con dos cambios:
 - Se añadieron los comandos que necesita la interfaz: `run`, `stop`, `clear`, `near`,
   `far`, `sleep`, `battery`, `datalog` y `remote`. Todos los opcodes salen del código
   de nqc (`rcxlib/RCX_Constants.h`).
+
+Desde la 2.6.1, `datalog` lee la entrada de longitud aparte de los datos, pide el
+registro de diez en diez y escribe las mismas líneas que `nqc -datalog_full`.
 
 [`package/patch_rcx_tool.py`](package/patch_rcx_tool.py) aplica esos cambios sobre una
 copia limpia, así se ve exactamente qué se tocó.

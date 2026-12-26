@@ -61,6 +61,9 @@ No driver and no Python are needed for these: Zadig is only for the tower and,
 sometimes, the NXT. The full guide, one section per brick, is in the
 [user guide](https://github.com/JimBolanos/brickcode-studio-apple-linux/blob/main/docs/USER_GUIDE.en.md#12-pybricks-the-ev3-and-the-powered-up-hubs).
 
+> **New in 2.6.1:** **Save datalog…** writes what the RCX recorded to a CSV
+> file, and the USB tower's datalog no longer lists the entry count as a value.
+>
 > **New in 2.6.0:** the Spybot and the SPIKE Essential hub, and ten cards on
 > HOME, with an **EN / ES** switch in the corner. Neither has been tried with the real brick yet. The hub editors have
 > run against simulated hubs; the EV3 editor has been used with a real EV3.
@@ -248,6 +251,15 @@ is marked and scrolled into view.
 
 **Console** — everything `nqc` prints, under the command that produced it.
 
+**Datalog** — press it with the RCX in front of the tower and the console lists what
+your program recorded with `AddToDatalog`, one value per line (`Sensor 1: 45`). Then
+**Save datalog…**, next to **Clear**, writes it to a CSV file
+(`entry,source,number,value`) that Excel, LibreOffice or Google Sheets open. Timers
+count in tenths of a second and the watch in minutes. Tried with a simulated tower,
+not yet with a real RCX.
+
+![The datalog and the Save datalog button](docs/screenshot-datalog-en.png)
+
 **Settings panel** — target (`-T`), program slot (`-pgm`), editor theme, the brick
 utilities, the tower port, auto-shutoff, and a free `nqc` argument box with
 up/down history.
@@ -269,7 +281,7 @@ tools (Test brick, Stop program, NXT Explorer, NXT Screen):
 | Download | the same, without the last step | `nqc -T<t> -S<port> -pgm <slot> -d prog.nqc` |
 | Run (utilities) | `rcx_tool run <slot>` | `nqc -T<t> -pgm <slot> -run` |
 | Clear brick | `rcx_tool clear <slot>` | `nqc -T<t> -pgm <slot> -clear` |
-| Datalog | `rcx_tool datalog` | `nqc -T<t> -datalog` |
+| Datalog | `rcx_tool datalog` | `nqc -T<t> -datalog_full` |
 | IR near / far | `rcx_tool near` / `far` | `nqc -T<t> -near` / `-far` |
 | Send firmware | `rcx_tool firmware <file.lgo>` | `nqc -T<t> -firmware <file.lgo>` |
 | Auto-shutoff | `rcx_tool sleep <minutes>` | `nqc -T<t> -sleep <minutes>` |
@@ -290,6 +302,9 @@ It is [beckmx's](https://github.com/beckmx/lego-tower-rcx), with two changes:
 - Added the commands the interface needs: `run`, `stop`, `clear`, `near`, `far`,
   `sleep`, `battery`, `datalog` and `remote`. Every opcode follows the nqc
   source (`rcxlib/RCX_Constants.h`).
+
+Since 2.6.1 `datalog` reads the length entry apart from the data, asks for the log
+ten entries at a time and prints the same lines `nqc -datalog_full` does.
 
 [`package/patch_rcx_tool.py`](package/patch_rcx_tool.py) applies those changes to
 a fresh copy, so you can see exactly what was touched.

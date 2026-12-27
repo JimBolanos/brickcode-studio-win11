@@ -95,6 +95,12 @@ Python path is not used at all.
 of `0x91` (Select Program) for the program slot, so downloading to any slot but
 the first never landed where it should.
 
+## Keeping Blockly up to date
+
+The block editors here are built copies. Before refreshing them, check in the
+apple-linux repo whether Blockly has a newer release (see "Keeping Blockly up
+to date" in its CLAUDE.md).
+
 ## Untested
 
 Opening the editor from **File → Block editor…** on real Windows. The pin is

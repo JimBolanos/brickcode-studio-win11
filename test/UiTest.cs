@@ -111,6 +111,178 @@ namespace BrickCode
             return null;
         }
 
+        const string OnDisk = "task main() { /* on disk */ }\n";
+        const string Typed = "task main() { /* typed, not saved */ }\n";
+        const string Other = "task main() { /* other */ }\n";
+
+        static int asked;
+        static readonly Queue<DialogResult> answers = new Queue<DialogResult>();
+
+        static int Count(MainForm f) { return ((System.Collections.IList)Field(f, "tabs")).Count; }
+        static int Front { get { return (int)Field(form, "front"); } }
+        static CodeEditor Editor(MainForm f) { return (CodeEditor)Field(f, "editor"); }
+        static string Code { get { return Editor(form).Code; } }
+        static string FileNow { get { return (string)Field(form, "filePath"); } }
+        static bool Dirty { get { return (bool)Field(form, "dirty"); } }
+        static bool Nxt
+        {
+            get { return ((DropButton)Field(Field(form, "settings"), "Target")).SelectedItem == "NXT"; }
+        }
+
+        static void Type(string text) { Editor(form).Box.Text = text; Settle(); }
+        static void Select(int i) { Call(form, "SelectTab", i); Settle(); }
+        static void CloseTab(int i) { Call(form, "CloseTab", i); Settle(); }
+
+        static bool Open(string path)
+        {
+            object r = form.GetType().GetMethod("OpenPath", Any).Invoke(form, new object[] { path });
+            Settle();
+            return (bool)r;
+        }
+
+        static void MouseAt(Control c, Point p)
+        {
+            Check(c != null, "no chip");
+            if (c == null) return;
+            Call(c, "OnMouseDown", new MouseEventArgs(MouseButtons.Left, 1, p.X, p.Y, 0));
+            Settle();
+        }
+
+        static Point CloseSpot(Control chip)
+        {
+            Rectangle r = (Rectangle)chip.GetType().GetProperty("CloseRect", Any).GetValue(chip, null);
+            return new Point(r.X + r.Width / 2, r.Y + r.Height / 2);
+        }
+
+        /// + and Open add tabs, x asks before discarding, closing the window
+        /// asks for every unsaved tab, tabs with files come back.
+        static void Tabs()
+        {
+            typeof(MainForm).GetField("Ask", Any).SetValue(form,
+                new Func<string, DialogResult>(delegate
+                {
+                    asked++;
+                    return answers.Count > 0 ? answers.Dequeue() : DialogResult.Cancel;
+                }));
+            string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "bc-tabs-" + Guid.NewGuid().ToString("N"));
+            System.IO.Directory.CreateDirectory(dir);
+            string program = System.IO.Path.Combine(dir, "robot.nqc"), other = System.IO.Path.Combine(dir, "other.nxc");
+            string ansi = System.IO.Path.Combine(dir, "ansi.nqc"), binary = System.IO.Path.Combine(dir, "binary.nqc");
+            System.IO.File.WriteAllText(program, OnDisk);
+            System.IO.File.WriteAllText(other, Other);
+            System.IO.File.WriteAllBytes(ansi, new byte[] { 47, 47, 32, 115, 101, 0xF1, 111, 114, 10 });
+            System.IO.File.WriteAllBytes(binary, new byte[] { 1, 0, 2, 0xF1 });
+
+            // start from one untouched tab
+            while (Count(form) > 1 || Dirty || FileNow != null) { answers.Enqueue(DialogResult.No); CloseTab(0); }
+            answers.Clear();
+            asked = 0;
+            string sample = Code;
+
+            Type(Typed);
+            Click("new-program");
+            Check(Count(form) == 2 && asked == 0, "+ adds a tab and asks nothing");
+            Check(!Dirty && Code.Contains("OnFwd"), "the new tab holds the sample");
+            MouseAt(W("tab-0"), new Point(20, 20));
+            Check(Front == 0 && Code == Typed && Dirty, "clicking a tab shows its own text");
+
+            Select(1);
+            Click("mode-nxc");
+            Select(0);
+            Check(!Nxt && Code == Typed, "the first tab is still NQC");
+            Select(1);
+            Check(Nxt, "the second tab is still NXC");
+
+            Select(0);
+            System.Reflection.FieldInfo proc = typeof(MainForm).GetField("proc", Any);
+            using (System.Diagnostics.Process busy = System.Diagnostics.Process.Start("sleep", "20"))
+            {
+                proc.SetValue(form, busy);
+                object console = typeof(MainForm).GetField("console", Any).GetValue(form);
+                RichTextBox log = (RichTextBox)console.GetType().GetField("Log").GetValue(console);
+                log.Clear();
+                Select(1);
+                Settle();
+                Check(!log.Text.Contains("already running"), "switching tabs while a command runs complains about nothing");
+                proc.SetValue(form, null);
+                busy.Kill();
+            }
+
+            Check(Open(program), "opens");
+            Check(Count(form) == 2 && FileNow == program && Code == OnDisk, "Open reuses an untouched tab");
+            Check(!Nxt && !Dirty && !Editor(form).Box.CanUndo, "NQC, saved, nothing to undo");
+            Select(0);
+            Open(program);
+            Check(Count(form) == 2 && Front == 1, "a file already open is shown, not opened twice");
+            Open(other);
+            Check(Count(form) == 3 && Nxt && Code == Other, "otherwise Open adds a tab");
+
+            Select(1);
+            CloseTab(2);
+            Check(Count(form) == 2 && Front == 1 && asked == 0, "closing a saved tab asks nothing");
+
+            answers.Enqueue(DialogResult.Cancel);
+            MouseAt(W("tab-0"), CloseSpot(W("tab-0")));
+            Check(asked == 1 && Count(form) == 2 && Front == 0 && Code == Typed, "x asks, Cancel keeps");
+            answers.Enqueue(DialogResult.No);
+            MouseAt(W("chip"), CloseSpot(W("chip")));
+            Check(Count(form) == 1 && FileNow == program && Code == OnDisk, "don't save drops the tab");
+
+            Type(Typed);
+            answers.Enqueue(DialogResult.Yes);
+            CloseTab(0);
+            Check(System.IO.File.ReadAllText(program) == Typed, "Save writes the file");
+            Check(Count(form) == 1 && FileNow == null && !Dirty, "closing the last tab leaves a new one");
+
+            Check(Open(ansi) && Code.Contains("se\u00f1or"), "an ANSI file opens with its accents");
+            Check(!Open(binary) && FileNow == ansi, "a binary file is not opened");
+            CloseTab(0);
+
+            asked = 0;
+            Type(Typed);
+            Click("new-program");
+            Type(Other);
+            answers.Enqueue(DialogResult.No);
+            answers.Enqueue(DialogResult.Cancel);
+            form.Close();
+            Settle();
+            Check(asked == 2 && form.Visible && Count(form) == 2 && Dirty, "the window asks for every unsaved tab");
+            answers.Enqueue(DialogResult.No);
+            CloseTab(0);
+            answers.Enqueue(DialogResult.No);
+            CloseTab(0);
+            Check(Count(form) == 1 && !Dirty, "all closed");
+
+            // next start: your own settings are put back afterwards
+            string saved = (string)typeof(MainForm).GetProperty("SettingsPath", Any).GetValue(form, null);
+            byte[] before = System.IO.File.Exists(saved) ? System.IO.File.ReadAllBytes(saved) : null;
+            try
+            {
+                Open(program);
+                Open(other);
+                Click("new-program");
+                Select(0);
+                Call(form, "SaveSettings");
+                MainForm again = new MainForm();
+                again.Show();
+                Settle();
+                Check(Count(again) == 2 && (int)Field(again, "front") == 0, "the tabs with files come back");
+                Check((string)Field(again, "filePath") == program && Editor(again).Code == Typed, "in front, with its text");
+                Call(again, "SelectTab", 1);
+                Settle();
+                Check((string)Field(again, "filePath") == other && Editor(again).Code == Other, "and the other one");
+                again.Dispose();
+            }
+            finally
+            {
+                if (before != null) System.IO.File.WriteAllBytes(saved, before);
+                else System.IO.File.Delete(saved);
+                System.IO.Directory.Delete(dir, true);
+            }
+            while (Count(form) > 1) CloseTab(0);
+            CloseTab(0);
+        }
+
         [STAThread]
         static int Main()
         {
@@ -237,6 +409,8 @@ namespace BrickCode
             Control p = W("settings-panel");
             Check(p != null && p.Left >= 0 && p.Bottom <= form.ClientSize.Height, "settings fit a small window");
             Call(form, "ClosePanels");
+
+            Tabs();
 
             Click("home-button");
             Check((string)Field(form, "screen") == "home", "the house goes to the dashboard");

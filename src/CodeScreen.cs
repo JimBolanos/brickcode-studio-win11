@@ -15,7 +15,12 @@ namespace BrickCode
     class TopBar : DblPanel
     {
         public readonly FlatButton Home = new FlatButton();
-        public readonly FileChip Chip = new FileChip();
+        /// One per tab; the one in front is named "chip".
+        public readonly List<FileChip> Chips = new List<FileChip>();
+        int front;
+        public FileChip Chip { get { return Chips[front]; } }
+        public event Action<int> Picked, Closed;
+        public event EventHandler MenuRequested;
         public readonly FlatButton Plus = new FlatButton();
         public readonly FlatButton ModeNqc = new FlatButton();
         public readonly FlatButton ModeNxc = new FlatButton();
@@ -23,14 +28,51 @@ namespace BrickCode
         public TopBar()
         {
             Home.Name = "home-button"; Home.Icon = IconKind.Home;
-            Chip.Name = "chip";
+            SetCount(1, 0);
             Plus.Name = "new-program"; Plus.Icon = IconKind.Plus;
             ModeNqc.Name = "mode-nqc"; ModeNqc.Text = "NQC  •  RCX / Scout";
             ModeNxc.Name = "mode-nxc"; ModeNxc.Text = "NXC  •  NXT";
             ModeNqc.Bare = ModeNxc.Bare = true;
-            Controls.AddRange(new Control[] { Home, Chip, Plus, ModeNqc, ModeNxc });
+            Controls.AddRange(new Control[] { Home, Plus, ModeNqc, ModeNxc });
         }
 
+        public void SetCount(int count, int inFront)
+        {
+            while (Chips.Count < count)
+            {
+                FileChip c = new FileChip();
+                c.MenuRequested += delegate { if (MenuRequested != null) MenuRequested(this, EventArgs.Empty); };
+                c.Picked += delegate(object o, EventArgs e) { if (Picked != null) Picked(Chips.IndexOf((FileChip)o)); };
+                c.CloseRequested += delegate(object o, EventArgs e) { if (Closed != null) Closed(Chips.IndexOf((FileChip)o)); };
+                Chips.Add(c);
+                Controls.Add(c);
+            }
+            // the last ones go: every chip is relabelled after this anyway
+            while (Chips.Count > count)
+            {
+                FileChip c = Chips[Chips.Count - 1];
+                Chips.RemoveAt(Chips.Count - 1);
+                Controls.Remove(c);
+                c.Visible = false;
+                BeginDispose(c);
+            }
+            front = inFront;
+            for (int i = 0; i < Chips.Count; i++)
+            {
+                Chips[i].Front = i == front;
+                Chips[i].Name = i == front ? "chip" : "tab-" + i;
+            }
+        }
+
+        // a chip may be closing itself from its own click: dispose it afterwards
+        void BeginDispose(Control c)
+        {
+            if (IsHandleCreated) BeginInvoke(new MethodInvoker(c.Dispose));
+            else c.Dispose();
+        }
+
+        /// Tabs share the room up to the language pills. When there are too
+        /// many, those around the one in front are shown.
         public void Relayout()
         {
             using (Graphics g = CreateGraphics())
@@ -38,10 +80,25 @@ namespace BrickCode
                 int nxc = ModeNxc.LabelWidth(g), nqc = ModeNqc.LabelWidth(g);
                 ModeNxc.SetBounds(Width - 16 - nxc, 15, nxc, 32);
                 ModeNqc.SetBounds(ModeNxc.Left - 6 - nqc, 15, nqc, 32);
-                int chip = Math.Max(170, Math.Min(Chip.FitWidth(g), ModeNqc.Left - 62 - 62));
                 Home.SetBounds(14, 11, 40, 40);
-                Chip.SetBounds(64, 11, chip, 40);
-                Plus.SetBounds(Chip.Right + 10, 13, 36, 36);
+
+                const int Gap = 8, Least = 150;
+                int room = Math.Max(Least, ModeNqc.Left - 64 - 62);
+                int shown = Math.Max(1, Math.Min(Chips.Count, (room + Gap) / (Least + Gap)));
+                int first = Math.Max(0, Math.Min(front - shown / 2, Chips.Count - shown));
+                int share = (room - Gap * (shown - 1)) / shown;
+                int x = 64;
+                for (int i = 0; i < Chips.Count; i++)
+                {
+                    FileChip c = Chips[i];
+                    c.Visible = i >= first && i < first + shown;
+                    if (!c.Visible) continue;
+                    int w = Math.Min(share, Math.Max(c.Front ? 186 : Least, c.FitWidth(g)));
+                    c.SetBounds(x, 11, w, 40);
+                    c.Invalidate();
+                    x += w + Gap;
+                }
+                Plus.SetBounds(x + 2, 13, 36, 36);
             }
         }
 

@@ -61,6 +61,9 @@ No hace falta driver ni Python para esto: Zadig es solo para la torre y, a veces
 el NXT. La guía completa, con una sección por ladrillo, está en la
 [guía de usuario](https://github.com/JimBolanos/brickcode-studio-apple-linux/blob/main/docs/USER_GUIDE.es.md#12-pybricks-el-ev3-y-los-hubs-powered-up).
 
+> **Nuevo en la 2.9.0:** **pestañas** en el editor, que vuelven la próxima vez, y
+> **Guardar texto…** para el registro de datos, junto a **Guardar CSV…**.
+>
 > **Nuevo en la 2.8.0:** una pantalla de código nueva con el estilo del Dashboard,
 > igual en todas las plataformas, y un icono nuevo.
 >
@@ -178,7 +181,8 @@ del driver. Lo único que pones tú es **Python 3 desde la Microsoft Store**.
 
 No instala nada, y no escribe fuera de
 `%APPDATA%\BrickCodeStudio\settings.txt`, donde recuerda el tamaño de la ventana,
-el idioma, el tema, el modelo y el puerto de la torre.
+el idioma, el tema, el modelo, el puerto de la torre y los archivos que estaban
+abiertos.
 
 Si solo quieres el editor, `dist/BrickCodeStudio.exe` es el .exe pelado; pon
 `nqc.exe` a su lado.
@@ -239,7 +243,7 @@ Reglas para que Zadig no haga daño:
 | **Probar herramientas** dice `python: NO se encontró` | Falta Python 3 | Instálalo desde la Microsoft Store. |
 | **Probar herramientas** dice que falta `libusb-1.0.dll` o `pyusb` | El exe se movió fuera de su carpeta | Ábrelo desde dentro de `package\BrickCodeStudio`, con los archivos a su lado. |
 | Zadig dijo *instalado* pero nada cambió | El dispositivo no se re-enumeró | Desconéctalo y vuelve a conectarlo; como último recurso, reinicia Windows. |
-| Quieres devolver la torre a como estaba | | Administrador de dispositivos → desinstalar el dispositivo con **Eliminar el software de controlador** marcado → reconectar. BricxCC y `nqc -Susb` la volverán a ver, y esta app volverá a necesitar Zadig. |
+| Quieres devolver la torre a como estaba | | Administrador de dispositivos → desinstalar el dispositivo con **Eliminar el software de controlador** marcado → reconectar. Esta app volverá a necesitar Zadig. En Windows de 64 bits esto no hace que BricxCC ni `nqc -Susb` vuelvan a verla: el driver de LEGO nunca se firmó para 64 bits. |
 
 Un buen orden cuando algo raro pasa: cierra los otros programas de LEGO → desconecta →
 espera cinco segundos → conecta (mismo puerto) → pulsa **Probar herramientas** y luego
@@ -252,9 +256,11 @@ donde eliges el ladrillo: RCX, Scout, Spybot, NXT y EV3 arriba; BOOST, Essential
 Technic, SPIKE e Inventor abajo. BLOQUES abre un menú pequeño para elegir el editor de bloques. Las
 demás partes de abajo pertenecen a CÓDIGO.
 
-**Barra superior** — la casita vuelve al Dashboard; la ficha del archivo (haz clic para
-Nuevo / Abrir / Guardar / Guardar como / los editores de bloques / Inicio / Acerca de);
-`+` para un programa nuevo; y `NQC · RCX / Scout` o `NXC · NXT`.
+**Barra superior** — la casita vuelve al Dashboard; una pestaña por programa (haz clic
+en la del frente para Nuevo / Abrir / Guardar / Guardar como / los editores de bloques /
+Inicio / Acerca de); `+` para una pestaña nueva; y `NQC · RCX / Scout` o `NXC · NXT`.
+Cada pestaña recuerda su lenguaje; **×** la cierra y antes pregunta si hay cambios sin
+guardar. Las pestañas con archivo vuelven la próxima vez.
 
 **Editor** — resaltado de NQC y números de línea. Cuando `nqc` reporta un error, la
 línea queda marcada y el editor se desplaza hasta ella. Encima flotan tres botones
@@ -276,12 +282,13 @@ abierta; el botón `>_` la cierra.
 
 **Registro de datos** — púlsalo con el RCX frente a la torre y la consola muestra lo
 que tu programa grabó con `AddToDatalog`, un valor por línea (`Sensor 1: 45`).
-Después, **Guardar registro…**, junto a **Limpiar**, lo escribe en un archivo CSV
-(`entry,source,number,value`) que abren Excel, LibreOffice o Google Sheets. Los
-temporizadores cuentan en décimas de segundo y el reloj en minutos. Se probó con una
+Después, **Guardar CSV…**, junto a **Limpiar**, lo escribe en un archivo CSV
+(`entry,source,number,value`) que abren Excel, LibreOffice o Google Sheets, y
+**Guardar texto…** escribe líneas simples, el formato de `nqc -datalog_full` y BricxCC.
+Los temporizadores cuentan en décimas de segundo y el reloj en minutos. Se probó con una
 torre simulada, todavía no con un RCX real.
 
-![El registro de datos y el botón Guardar registro](docs/screenshot-datalog-es.png)
+![El registro de datos y los botones para guardarlo](docs/screenshot-datalog-es.png)
 
 Con el NXT elegido, el editor escribe NXC, **USB** toma el lugar de la ranura de
 programa, y las herramientas son las del NXT: Explorador NXT, Pantalla NXT, Registro
@@ -347,6 +354,36 @@ nada solo. La consulta no lleva nada sobre ti ni sobre tus programas (GitHub ve
 tu dirección IP, como en cualquier visita), y sin conexión la app simplemente no
 dice nada.
 
+## Actualizar
+
+Tus programas son archivos tuyos y los ajustes quedan en `%APPDATA%\BrickCodeStudio`.
+No hay que instalar de nuevo el controlador de la torre.
+
+1. Cierra BrickCode Studio.
+2. Descarga `BrickCodeStudio-Windows-completo.zip` de la
+   [versión más reciente](https://github.com/JimBolanos/brickcode-studio-win11/releases/latest).
+3. Descomprímelo y reemplaza tu carpeta `BrickCodeStudio` por la nueva. Si
+   guardaste programas dentro de esa carpeta, sácalos antes.
+4. Abre `BrickCodeStudio.exe`. **Acerca de** muestra la versión nueva.
+
+Si clonaste el repositorio, `git pull` trae la versión nueva.
+
+## Desinstalar
+
+No hay instalador, así que no hay nada que ejecutar. Cierra el programa y:
+
+1. Borra la carpeta `BrickCodeStudio` que descomprimiste. Si lo compilaste desde
+   este repositorio, el programa está dentro de tu copia del repositorio.
+2. Borra el acceso directo del escritorio y tus ajustes, en PowerShell:
+
+```powershell
+Remove-Item "$([Environment]::GetFolderPath('Desktop'))\BrickCode Studio.lnk" -ErrorAction SilentlyContinue
+Remove-Item "$env:APPDATA\BrickCodeStudio" -Recurse -ErrorAction SilentlyContinue
+```
+
+Tus programas `.nqc` y `.nxc` se quedan, salvo que los hayas guardado dentro de esa carpeta.
+Los drivers de la torre y del ladrillo son aparte y siguen instalados.
+
 ## Compilar desde el código
 
 ```
@@ -360,10 +397,11 @@ instalar. El código está en `src/`; los archivos principales:
 |---|---|
 | `Core.cs` | constantes, traducciones, paleta, ayudas de dibujo, el icono |
 | `Controls.cs` | botones, campos, desplegables, tarjetas, el editor, la consola |
-| `Chrome.cs` | ficha del archivo, barra de estado, consola |
+| `Chrome.cs` | pestañas de archivos, barra de estado, consola |
 | `CodeScreen.cs` | las barras de la pantalla de código y los paneles sobre el editor |
 | `Panels.cs` | panel de ajustes, ventana del control remoto, Acerca de |
 | `Main.cs` | distribución, acciones y el lanzador de nqc |
+| `Tabs.cs` | un editor por pestaña: abrir, cerrar, recuperar |
 | `Update.cs` | la consulta de versiones nuevas (pruebas en `test\`) |
 
 El icono se dibuja por código con GDI+, portado del original en cairo, así que es el

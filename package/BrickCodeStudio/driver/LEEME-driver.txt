@@ -59,6 +59,10 @@ AVISO IMPORTANTE
   puedes desinstalar el dispositivo y marcar "Eliminar el software de
   controlador", y luego reconectar la torre.
 
+  En Windows de 64 bits eso no hace que BricxCC vuelva a verla: el driver
+  de LEGO nunca se firmo para 64 bits, asi que BricxCC no puede usar la
+  torre USB ahi, con libusbK o sin el. La torre serie no se ve afectada.
+
 
 SOBRE ZADIG
 -----------

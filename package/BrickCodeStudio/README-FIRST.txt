@@ -11,8 +11,17 @@ of HOME. (The block editors are in English.)
 When there is a newer version, HOME says so (top left) and About has a
 "Check for updates" button. They only open the download page.
 
-After "Datalog", the "Save datalog..." button above the console writes the
-RCX datalog to a CSV file that any spreadsheet opens.
+To update: close the app, download BrickCodeStudio-Windows-completo.zip from
+the latest release and replace your old BrickCodeStudio folder with the new
+one. Move your own programs out of the folder first. Your settings are kept and
+the tower driver stays installed.
+
+Each program has its own tab: + or Open add one, x closes it. The tabs that
+have a file come back the next time you start.
+
+After "Datalog", two buttons above the console save the RCX datalog:
+"Save CSV..." for spreadsheets, and "Save text..." for plain lines, the format
+of nqc -datalog_full and BricxCC.
 
 
 BEFORE YOU START

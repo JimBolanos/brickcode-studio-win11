@@ -57,6 +57,10 @@ IMPORTANT
   To undo it, open Device Manager, uninstall the device with "Delete the
   driver software for this device" ticked, and plug the tower in again.
 
+  On 64-bit Windows that does not bring BricxCC back: LEGO's own tower
+  driver was never signed for it, so BricxCC cannot use the USB tower
+  there with or without libusbK. A serial tower is not affected.
+
 
 ABOUT ZADIG
 -----------

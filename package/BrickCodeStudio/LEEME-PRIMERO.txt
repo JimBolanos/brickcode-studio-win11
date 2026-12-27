@@ -12,9 +12,17 @@ Cuando hay una version nueva, INICIO avisa (arriba a la izquierda) y en
 Acerca de esta el boton "Buscar actualizaciones". Solo abren la pagina de
 descarga.
 
-Despues de "Registro de datos", el boton "Guardar registro..." sobre la
-consola escribe el registro del RCX en un archivo CSV que abre cualquier
-hoja de calculo.
+Para actualizar: cierra la app, descarga BrickCodeStudio-Windows-completo.zip
+de la version mas reciente y reemplaza tu carpeta BrickCodeStudio por la nueva.
+Saca antes tus programas de la carpeta. Los ajustes se conservan y el
+controlador de la torre sigue instalado.
+
+Cada programa tiene su pestana: + o Abrir agregan una, x la cierra. Las que
+tienen archivo vuelven la proxima vez.
+
+Despues de "Registro de datos", dos botones sobre la consola guardan el
+registro del RCX: "Guardar CSV..." para hojas de calculo y "Guardar texto..."
+en lineas simples, el formato de nqc -datalog_full y BricxCC.
 
 
 QUE NECESITAS ANTES

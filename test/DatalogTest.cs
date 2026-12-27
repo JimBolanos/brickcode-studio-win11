@@ -37,13 +37,19 @@ class DatalogTest
         Line("Sensor 1: 45 extra", null);
         Line("Error: 5", null);
 
-        DatalogRow a, b;
+        DatalogRow a, b, c;
         Datalog.ParseLine("Sensor 1: 45", out a);
         Datalog.ParseLine("Watch: 754", out b);
         string csv = Datalog.Csv(new List<DatalogRow> { a, b });
         if (csv == "entry,source,number,value\r\n1,Sensor,1,45\r\n2,Watch,,754\r\n")
             Console.WriteLine("ok   whole file");
         else { Console.WriteLine("FAIL whole file: " + csv); fails++; }
+
+        // the text file: the lines as nqc prints them and BricxCC saves them
+        Datalog.ParseLine("60: 5", out c);
+        string text = Datalog.Text(new List<DatalogRow> { a, b, c });
+        if (text == "Sensor 1: 45\r\nWatch: 754\r\n60: 5\r\n") Console.WriteLine("ok   text file");
+        else { Console.WriteLine("FAIL text file: " + text); fails++; }
 
         Console.WriteLine("FAILS: " + fails);
         return fails == 0 ? 0 : 1;

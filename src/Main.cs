@@ -60,7 +60,7 @@ namespace BrickCode
         }
     }
 
-    class MainForm : Form
+    partial class MainForm : Form
     {
         // the code screen
         readonly TopBar top = new TopBar();
@@ -77,7 +77,7 @@ namespace BrickCode
 
         // content
         readonly CardPanel editorCard = new CardPanel();
-        readonly CodeEditor editor = new CodeEditor();
+        CodeEditor editor;          // the one of the tab in front
         readonly SplitHandle splitter = new SplitHandle();
         readonly ConsolePanel console = new ConsolePanel();
         // HOME and ABOUT are screens of their own; CODE has its own bars.
@@ -141,6 +141,11 @@ namespace BrickCode
 
         public MainForm()
         {
+            Ask = delegate(string q)
+            {
+                return MessageBox.Show(this, q, App.Name, MessageBoxButtons.YesNoCancel,
+                                       MessageBoxIcon.Question);
+            };
             SuspendLayout();
             Text = App.Name;
             // 1280 x 800, unless the screen is smaller (a 1366 x 768 laptop):
@@ -158,8 +163,11 @@ namespace BrickCode
             ApplyTheme();
 
             editor.Code = SampleCode;
+            editor.Box.ClearUndo();
             dirty = false;
+            if (!IsNxt) rcxTarget = settings.Target.SelectedItem;
             UpdateChip();
+            RestoreTabs();
 
             ResumeLayout(false);
 
@@ -218,7 +226,9 @@ namespace BrickCode
             Controls.Add(top);
             top.Home.Click += delegate { ShowScreen("home"); };
             top.Plus.Click += delegate { NewFile(); };
-            top.Chip.MenuRequested += delegate { ShowFileMenu(); };
+            top.MenuRequested += delegate { ShowFileMenu(); };
+            top.Picked += delegate(int i) { ClosePanels(); SelectTab(i); };
+            top.Closed += delegate(int i) { ClosePanels(); CloseTab(i); };
             top.ModeNqc.Click += delegate { if (IsNxt) SelectTarget("RCX2"); };
             top.ModeNxc.Click += delegate { SelectTarget("NXT"); };
 
@@ -231,8 +241,11 @@ namespace BrickCode
             Controls.Add(editorCard);
             editorCard.Radius = 0;
             editorCard.DrawBorder = false;
-            editorCard.Controls.Add(editor);
+            editor = NewEditor();
             editor.Name = "editor";
+            Tab first = new Tab();
+            first.Editor = editor;
+            tabs.Add(first);
 
             Controls.Add(splitter);
             splitter.Dragged += delegate(object s, int d)
@@ -245,7 +258,8 @@ namespace BrickCode
             Controls.Add(console);
             head.Toggle.Click += delegate { consoleVisible = !consoleVisible; Relayout(); };
             head.ClearBtn.Click += delegate { console.Log.Clear(); };
-            head.SaveBtn.Click += delegate { SaveDatalog(); };
+            head.SaveBtn.Click += delegate { SaveDatalog(false); };
+            head.SaveTextBtn.Click += delegate { SaveDatalog(true); };
 
             // the round buttons float over the editor, each with its panel
             brickBtn.Name = "brick-button"; brickBtn.Icon = IconKind.Brick;
@@ -282,7 +296,6 @@ namespace BrickCode
             top.MouseDown += away;
             bottom.MouseDown += away;
             head.MouseDown += away;
-            editor.Box.MouseDown += away;
             console.Log.MouseDown += away;
 
             Controls.Add(home);
@@ -322,11 +335,6 @@ namespace BrickCode
 
             status.Name = "status";
             Controls.Add(status);
-
-            editor.DirtyChanged += delegate
-            {
-                if (!dirty) { dirty = true; UpdateChip(); }
-            };
 
             watchdog.Tick += delegate
             {
@@ -415,7 +423,8 @@ namespace BrickCode
             brickPanel.Nxt.Text = I18n.T("NXT");
             brickPanel.Status = I18n.T(brickKey);
             head.ClearBtn.Text = I18n.T("Clear");
-            head.SaveBtn.Text = I18n.T("Save datalog…");
+            head.SaveBtn.Text = I18n.T("Save CSV…");
+            head.SaveTextBtn.Text = I18n.T("Save text…");
             console.ApplyTheme();
 
             if (string.IsNullOrEmpty(status.LeftText) || status.Level == 0)
@@ -423,7 +432,7 @@ namespace BrickCode
 
             settings.ApplyTheme();
             settings.ThemeDd.Select(dark ? 1 : 0, false);
-            editor.ApplyTheme();
+            foreach (Tab t in tabs) t.Editor.ApplyTheme();
             UpdateMode();
 
             Invalidate(true);
@@ -449,6 +458,7 @@ namespace BrickCode
         /// follows the target, and the status dots start over.
         void TargetChanged()
         {
+            if (!IsNxt) rcxTarget = settings.Target.SelectedItem;
             if (filePath == null && !dirty)
             {
                 editor.Code = SampleCode;
@@ -458,7 +468,11 @@ namespace BrickCode
             brickPanel.Tower.Dot = brickPanel.Nxt.Dot = Color.Empty;
             // Choosing the NXT checks that it is there, so the dot is honest at once.
             if (IsNxt && IsHandleCreated && Visible)
-                BeginInvoke(new MethodInvoker(delegate { if (IsNxt) TestBrick(); }));
+                BeginInvoke(new MethodInvoker(delegate
+                {
+                    // not while a command runs: it would only be told to wait
+                    if (IsNxt && (proc == null || proc.HasExited)) TestBrick();
+                }));
             brickKey = "No brick connected";
             brickBtn.Dot = Ui.P.Muted;
             brickPanel.Status = I18n.T(brickKey);
@@ -467,15 +481,9 @@ namespace BrickCode
 
         void UpdateChip()
         {
-            FileChip chip = top.Chip;
-            chip.Badge = IsNxt ? "NXC" : "NQC";
-            chip.FileName = filePath == null
-                ? I18n.T("untitled")
-                : Path.GetFileName(filePath);
-            chip.Dirty = dirty;
-            chip.Invalidate();
+            ShowTabs();
             if (IsHandleCreated) top.Relayout();
-            Text = chip.FileName + (dirty ? " •" : "") + "  -  " + App.Name;
+            Text = top.Chip.FileName + (dirty ? " •" : "") + "  -  " + App.Name;
         }
 
         void SetStatus(string text, int level)
@@ -549,7 +557,8 @@ namespace BrickCode
             int eh = head.Top - topH - (consoleVisible ? 5 : 0);
             splitter.SetBounds(0, topH + eh, W, 5);
             editorCard.SetBounds(0, topH, W, eh);
-            editor.SetBounds(8, 8, Math.Max(20, W - 12), Math.Max(20, eh - 16));
+            foreach (Tab t in tabs)
+                t.Editor.SetBounds(8, 8, Math.Max(20, W - 12), Math.Max(20, eh - 16));
 
             // clear of the editor's scroll bar
             FlatButton[] round = { brickBtn, toolsBtn, gearBtn };
@@ -778,28 +787,15 @@ namespace BrickCode
         {
             if (!dirty) return true;
             string name = filePath == null ? I18n.T("untitled") : Path.GetFileName(filePath);
-            DialogResult r = MessageBox.Show(this,
-                I18n.T("Save changes to {0}?", name) + "\n\n" +
-                I18n.T("If you don't save, your changes are lost."),
-                App.Name, MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question);
+            DialogResult r = Ask(I18n.T("Save changes to {0}?", name) + "\n\n" +
+                                 I18n.T("If you don't save, your changes are lost."));
             if (r == DialogResult.Cancel) return false;
             if (r == DialogResult.Yes) return Save(false);
             return true;
         }
 
-        void NewFile()
-        {
-            if (!ConfirmDiscard()) return;
-            filePath = null;
-            editor.Code = SampleCode;
-            dirty = false;
-            editor.SetErrorLine(-1);
-            UpdateChip();
-        }
-
         void OpenFile()
         {
-            if (!ConfirmDiscard()) return;
             using (OpenFileDialog d = new OpenFileDialog())
             {
                 d.Title = I18n.T(IsNxt ? "Open NXC file" : "Open NQC file");
@@ -808,23 +804,7 @@ namespace BrickCode
                       I18n.T("All files") + " (*.*)|*.*"
                     : I18n.T("NQC programs") + " (*.nqc)|*.nqc|" + I18n.T("NXC programs") + " (*.nxc)|*.nxc|" +
                       I18n.T("All files") + " (*.*)|*.*";
-                if (d.ShowDialog(this) != DialogResult.OK) return;
-                try
-                {
-                    // the extension says which brick the program is for
-                    string ext = Path.GetExtension(d.FileName).ToLowerInvariant();
-                    if (ext == ".nxc" && !IsNxt) SelectTarget("NXT");
-                    else if (ext == ".nqc" && IsNxt) SelectTarget("RCX2");
-                    editor.Code = File.ReadAllText(d.FileName);
-                    filePath = d.FileName;
-                    dirty = false;
-                    editor.SetErrorLine(-1);
-                    UpdateChip();
-                }
-                catch (Exception ex)
-                {
-                    Log(ex.Message, Ui.P.LogErr, true);
-                }
+                if (d.ShowDialog(this) == DialogResult.OK) OpenPath(d.FileName);
             }
         }
 
@@ -849,6 +829,9 @@ namespace BrickCode
             {
                 File.WriteAllText(filePath, editor.Code, new UTF8Encoding(false)); // no BOM: nbc chokes on it
                 dirty = false;
+                // a saved tab still showing this file would be out of date
+                for (int i = tabs.Count - 1; i >= 0; i--)
+                    if (i != front && !tabs[i].Dirty && SameFile(tabs[i].File, filePath)) RemoveTab(i);
                 UpdateChip();
                 return true;
             }
@@ -871,7 +854,7 @@ namespace BrickCode
 
         protected override void OnFormClosing(FormClosingEventArgs e)
         {
-            if (!ConfirmDiscard()) { e.Cancel = true; return; }
+            if (!ConfirmAllTabs()) { e.Cancel = true; return; }
             SaveSettings();
             base.OnFormClosing(e);
         }
@@ -1322,19 +1305,26 @@ namespace BrickCode
             return s;
         }
 
-        void SaveDatalog()
+        void MarkError(int line)
+        {
+            if (runEditor == editor) editor.SetErrorLine(line);
+        }
+
+        void SaveDatalog(bool text)
         {
             using (SaveFileDialog d = new SaveFileDialog())
             {
                 d.Title = I18n.T("Save datalog");
-                d.Filter = I18n.T("CSV files") + " (*.csv)|*.csv|" + I18n.T("All files") + " (*.*)|*.*";
-                d.DefaultExt = "csv";
+                d.DefaultExt = text ? "txt" : "csv";
+                d.Filter = I18n.T(text ? "Text files" : "CSV files") + " (*." + d.DefaultExt + ")|*." +
+                           d.DefaultExt + "|" + I18n.T("All files") + " (*.*)|*.*";
                 d.FileName = "datalog-" + DateTime.Now.ToString("yyyy-MM-dd-HHmm",
-                    System.Globalization.CultureInfo.InvariantCulture) + ".csv";
+                    System.Globalization.CultureInfo.InvariantCulture) + "." + d.DefaultExt;
                 if (d.ShowDialog(this) != DialogResult.OK) return;
                 try
                 {
-                    File.WriteAllText(d.FileName, Datalog.Csv(datalog), new UTF8Encoding(false));
+                    File.WriteAllText(d.FileName, text ? Datalog.Text(datalog) : Datalog.Csv(datalog),
+                                      new UTF8Encoding(false));
                     Log(I18n.T("Datalog saved: {0} (entries: {1})", d.FileName, datalog.Count),
                         Ui.P.LogOk, true);
                 }
@@ -1487,6 +1477,7 @@ namespace BrickCode
 
         void RunSteps(List<Step> steps, string busyKey)
         {
+            runEditor = editor;
             if (proc != null && !proc.HasExited)
             {
                 Log(I18n.T("A command is already running. Wait for it or press Cancel."),
@@ -1548,7 +1539,7 @@ namespace BrickCode
             if (s.IsDatalog)
             {
                 datalog.Clear();
-                head.SaveBtn.Visible = false;
+                head.ShowSave(false);
             }
 
             StringBuilder line = new StringBuilder("$ ");
@@ -1656,7 +1647,7 @@ namespace BrickCode
                         if (!nbcErrorShown && nbcLine > 0)
                         {
                             nbcErrorShown = true;
-                            editor.SetErrorLine(nbcLine);
+                            MarkError(nbcLine);
                         }
                     }
                     else if (text.StartsWith("# Warning", StringComparison.OrdinalIgnoreCase))
@@ -1671,14 +1662,14 @@ namespace BrickCode
                         c = warn ? Ui.P.LogInfo : Ui.P.LogErr;
                         int ln;
                         if (!warn && int.TryParse(m.Groups["line"].Value, out ln))
-                            editor.SetErrorLine(ln);
+                            MarkError(ln);
                     }
                     Log(text, c, false);
                     DatalogRow row;
                     if (datalogCapture && Datalog.ParseLine(text, out row))
                     {
                         datalog.Add(row);
-                        head.SaveBtn.Visible = true; head.Relayout();
+                        head.ShowSave(true);
                     }
                 });
             }
@@ -1803,6 +1794,8 @@ namespace BrickCode
                                 bottom.Slot.Select(n - 1, false);
                             break;
                         case "port": settings.Port.Text = v; break;
+                        case "tab": savedTabs.Add(v); break;
+                        case "front": if (int.TryParse(v, out n)) savedFront = n; break;
                         case "firmware": settings.Firmware.Text = v; break;
                         case "shutoff": settings.Shutoff.Text = v; break;
                         case "consoleH": if (int.TryParse(v, out n) && n > 60) consoleH = n; break;
@@ -1834,6 +1827,7 @@ namespace BrickCode
                 sb.AppendLine("console=" + (consoleVisible ? "1" : "0"));
                 sb.AppendLine("w=" + Width.ToString(CultureInfo.InvariantCulture));
                 sb.AppendLine("h=" + Height.ToString(CultureInfo.InvariantCulture));
+                SaveTabs(sb);
                 File.WriteAllText(p, sb.ToString());
             }
             catch (Exception) { }

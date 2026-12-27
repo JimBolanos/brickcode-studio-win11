@@ -733,6 +733,12 @@ namespace BrickCode
             Box.FontChanged += delegate { gutter.Invalidate(); };
         }
 
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing) debounce.Dispose();     // it would highlight a closed tab
+            base.Dispose(disposing);
+        }
+
         public void ApplyTheme()
         {
             BackColor = Ui.P.EditorBg;

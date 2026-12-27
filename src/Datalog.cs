@@ -50,6 +50,19 @@ namespace BrickCode
             return false;
         }
 
+        /// The lines as "nqc -datalog_full" prints them and BricxCC saves them.
+        public static string Text(List<DatalogRow> rows)
+        {
+            StringBuilder s = new StringBuilder();
+            foreach (DatalogRow r in rows)
+            {
+                if (r.Number != null) s.Append(r.Source).Append(' ').Append(r.Number);
+                else s.Append(r.Source.StartsWith("0x") ? r.Source.Substring(2) : r.Source);
+                s.Append(": ").Append(r.Value).Append("\r\n");
+            }
+            return s.ToString();
+        }
+
         public static string Csv(List<DatalogRow> rows)
         {
             StringBuilder s = new StringBuilder("entry,source,number,value\r\n");

@@ -35,7 +35,7 @@ namespace BrickCode
     static class App
     {
         public const string Name = "BrickCode Studio";
-        public const string Version = "2.8.0";
+        public const string Version = "2.9.0";
         public const string Author = "Jim Bolanos";
         public const string Github = "https://github.com/JimBolanos";
         public const string GithubShort = "github.com/JimBolanos";
@@ -158,7 +158,10 @@ namespace BrickCode
             A("Run", "Ejecutar");
             A("Clear brick", "Borrar ladrillo");
             A("Datalog", "Registro de datos");
-            A("Save datalog…", "Guardar registro…");
+            A("Save CSV…", "Guardar CSV…");
+            A("Save text…", "Guardar texto…");
+            A("Text files", "Archivos de texto");
+            A("Not opened, it is not a text file: {0}", "No se abrió, no es un archivo de texto: {0}");
             A("Save datalog", "Guardar registro");
             A("CSV files", "Archivos CSV");
             A("The datalog is empty.", "El registro está vacío.");

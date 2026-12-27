@@ -11,16 +11,23 @@ using System.Windows.Forms;
 namespace BrickCode
 {
     // -----------------------------------------------------------------------
-    // The "NQC | untitled | :" tab at the top left
+    // A "NQC | untitled | x" tab at the top left; the one in front also has the menu
     // -----------------------------------------------------------------------
     class FileChip : Control
     {
         public string FileName = "untitled";
         public string Badge = "NQC";
         public bool Dirty;
-        public event EventHandler MenuRequested;
+        public bool Front = true;
+        public event EventHandler MenuRequested, Picked, CloseRequested;
 
         bool hover;
+
+        /// Where the x is: left of the menu dots on the tab in front.
+        public Rectangle CloseRect
+        {
+            get { return new Rectangle(Width - (Front ? 50 : 32), (Height - 20) / 2, 20, 20); }
+        }
 
         public FileChip()
         {
@@ -35,13 +42,15 @@ namespace BrickCode
         protected override void OnMouseDown(MouseEventArgs e)
         {
             base.OnMouseDown(e);
-            if (MenuRequested != null) MenuRequested(this, EventArgs.Empty);
+            EventHandler what = e.Button == MouseButtons.Middle || CloseRect.Contains(e.Location)
+                ? CloseRequested : (Front ? MenuRequested : Picked);
+            if (what != null) what(this, EventArgs.Empty);
         }
 
         /// The width that shows the whole name.
         public int FitWidth(Graphics g)
         {
-            return 92 + Dr.MeasureWidth(g, FileName + " •", Fonts.O(9f));
+            return (Front ? 118 : 100) + Dr.MeasureWidth(g, FileName + " •", Fonts.O(9f));
         }
 
         protected override void OnPaint(PaintEventArgs e)
@@ -57,7 +66,7 @@ namespace BrickCode
                 if (hover)
                     using (SolidBrush b = new SolidBrush(Palette.Mix(under, Ui.P.Muted, 0.18)))
                         g.FillPath(b, p);
-                using (Pen pen = new Pen(Palette.Mix(under, Ui.P.Muted, 0.55), 2f))
+                using (Pen pen = new Pen(Palette.Mix(under, Ui.P.Muted, Front ? 0.55 : 0.25), 2f))
                     g.DrawPath(pen, p);
             }
 
@@ -69,10 +78,17 @@ namespace BrickCode
             bool latin = true;
             foreach (char c in FileName) if (c > 0xFF) latin = false;
             Dr.TextLeft(g, FileName + (Dirty ? " •" : ""), latin ? Fonts.O(9f) : Ui.B(9f), Ui.P.Fg,
-                        new Rectangle(badge.Right + 10, 0, Width - badge.Right - 36, Height));
+                        new Rectangle(badge.Right + 10, 0, CloseRect.Left - badge.Right - 12, Height));
 
-            for (int i = 0; i < 3; i++)
-                Dr.Dot(g, Width - 19, Height / 2 - 6 + i * 6, 3, Ui.P.Muted);
+            Rectangle x = CloseRect;
+            using (Pen pen = new Pen(Ui.P.Muted, 1.6f))
+            {
+                g.DrawLine(pen, x.X + 6, x.Y + 6, x.Right - 6, x.Bottom - 6);
+                g.DrawLine(pen, x.X + 6, x.Bottom - 6, x.Right - 6, x.Y + 6);
+            }
+            if (Front)
+                for (int i = 0; i < 3; i++)
+                    Dr.Dot(g, Width - 19, Height / 2 - 6 + i * 6, 3, Ui.P.Muted);
         }
     }
 
@@ -112,13 +128,14 @@ namespace BrickCode
 
     // -----------------------------------------------------------------------
     // The strip over the console: status on the left, the tab that opens and
-    // closes it in the middle, Save datalog and Clear on the right.
+    // closes it in the middle, the datalog buttons and Clear on the right.
     // -----------------------------------------------------------------------
     class ConsoleHead : DblPanel
     {
         public readonly FlatButton Toggle = new FlatButton();
         public readonly FlatButton ClearBtn = new FlatButton();
-        public readonly FlatButton SaveBtn = new FlatButton();   // datalog downloaded
+        public readonly FlatButton SaveBtn = new FlatButton();       // datalog downloaded:
+        public readonly FlatButton SaveTextBtn = new FlatButton();   // CSV or text
         public string StatusText = "Ready.";
         public int Level;              // 0 ok, 1 busy, 2 error
 
@@ -127,9 +144,12 @@ namespace BrickCode
             Name = "console-head";
             Toggle.Name = "console-toggle";
             Toggle.Icon = IconKind.Console;
-            SaveBtn.Visible = false;
+            SaveBtn.Name = "save-csv";
+            SaveTextBtn.Name = "save-text";
+            SaveBtn.Visible = SaveTextBtn.Visible = false;
             Controls.Add(Toggle);
             Controls.Add(SaveBtn);
+            Controls.Add(SaveTextBtn);
             Controls.Add(ClearBtn);
         }
 
@@ -139,11 +159,18 @@ namespace BrickCode
             using (Graphics g = CreateGraphics())
             {
                 int clear = Math.Max(72, ClearBtn.LabelWidth(g));
-                int save = SaveBtn.LabelWidth(g);
+                int save = SaveBtn.LabelWidth(g), text = SaveTextBtn.LabelWidth(g);
                 ClearBtn.SetBounds(Width - 16 - clear, y, clear, 30);
-                SaveBtn.SetBounds(Width - 24 - clear - save, y, save, 30);
+                SaveTextBtn.SetBounds(Width - 24 - clear - text, y, text, 30);
+                SaveBtn.SetBounds(SaveTextBtn.Left - 8 - save, y, save, 30);
             }
             Toggle.SetBounds((Width - 70) / 2, y - 1, 70, 32);
+        }
+
+        public void ShowSave(bool show)
+        {
+            SaveBtn.Visible = SaveTextBtn.Visible = show;
+            if (show) Relayout();
         }
 
         protected override void OnPaint(PaintEventArgs e)

@@ -4,6 +4,19 @@ Versions before 2.1.1 were released as
 [rcx-tower-gui](https://github.com/JimBolanos/rcx-tower-gui), under the name
 RCX Tower GUI. They are kept here for the record.
 
+## 2.9.0 — 2026-12-27
+
+- Added: **editor tabs**. **+** and **Open** open a new tab (an untouched
+  *untitled* one is reused); each tab keeps its file, its text and NQC or NXC, and
+  **×** asks before dropping unsaved changes.
+- Added: the tabs with a file **come back** the next time the app starts.
+- Added: **Save text…** writes the datalog as plain lines (`Sensor 1: 45`), the
+  format of `nqc -datalog_full` and BricxCC, next to **Save CSV…**. Asked for by
+  Owen on Eurobricks.
+- Added: how to update and how to uninstall, in the README.
+- Changed: a file that is not text is no longer opened. Files saved as ANSI keep
+  their accents.
+
 ## 2.8.0 — 2026-12-27
 
 - Changed: **a new code screen**, the same as on Mac and Linux. The editor fills

@@ -33,8 +33,9 @@ refreshes it, and `package.bat` refuses to zip an exe older than any file under
 
 ## The code screen
 
-`Chrome.cs` (file tab, status bar, console) and `CodeScreen.cs` (top and bottom
-bars, the panels over the editor) follow the GTK edition. Buttons are lettered in
+`Chrome.cs` (file tabs, status bar, console) and `CodeScreen.cs` (top and bottom
+bars, the panels over the editor) follow the GTK edition. `Tabs.cs` keeps one
+`CodeEditor` per tab; the front one is `editor`, `filePath` and `dirty`. Buttons are lettered in
 `Orbitron-ExtraBold.ttf`, loaded from beside the exe; it has no middle dot, so use
 `•` in button text. The app icon is `Bk.DrawLogo` in `Bricks.cs`;
 `assets\brickcode.ico` is the same drawing.

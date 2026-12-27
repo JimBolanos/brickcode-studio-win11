@@ -61,6 +61,9 @@ No driver and no Python are needed for these: Zadig is only for the tower and,
 sometimes, the NXT. The full guide, one section per brick, is in the
 [user guide](https://github.com/JimBolanos/brickcode-studio-apple-linux/blob/main/docs/USER_GUIDE.en.md#12-pybricks-the-ev3-and-the-powered-up-hubs).
 
+> **New in 2.9.0:** **editor tabs** that come back the next time you start, and
+> **Save text…** for the datalog, next to **Save CSV…**.
+>
 > **New in 2.8.0:** a new code screen in the dashboard's style, the same on every
 > platform, and a new app icon.
 >
@@ -176,7 +179,8 @@ Store**.
 
 Nothing is installed, and nothing is written outside
 `%APPDATA%\BrickCodeStudio\settings.txt`, which remembers your window size,
-language, theme, target and tower port.
+language, theme, target, tower port and
+the files that were open.
 
 If you only want the editor, `dist/BrickCodeStudio.exe` is the bare exe; put
 `nqc.exe` beside it.
@@ -238,7 +242,7 @@ Rules that keep Zadig from hurting:
 | **Test tools** says `python: NOT found` | Python 3 is missing | Install it from the Microsoft Store. |
 | **Test tools** says `libusb-1.0.dll` or `pyusb` missing | The exe was moved out of its folder | Run it from inside `package\BrickCodeStudio`, with the files beside it. |
 | Zadig said *installed* but nothing changed | The device was not re-enumerated | Unplug and replug it; as a last resort, restart Windows. |
-| You want the tower back as it was | | Device Manager → uninstall the device with **Delete the driver software** ticked → replug. BricxCC and `nqc -Susb` will then see it again, and this app will need Zadig again. |
+| You want the tower back as it was | | Device Manager → uninstall the device with **Delete the driver software** ticked → replug. This app will need Zadig again. On 64-bit Windows it does not bring BricxCC or `nqc -Susb` back: LEGO's driver was never signed for it. |
 
 A good order when anything is odd: close other LEGO programs → unplug → wait five
 seconds → plug in (same port) → press **Test tools**, then **Test brick**.
@@ -251,9 +255,11 @@ SPIKE and Inventor below.
 BLOCKS opens a small menu asking which block editor you want. The other three parts
 below belong to CODE.
 
-**Top bar** — the house goes back to the dashboard; the file tab (click it for New /
-Open / Save / Save as / the block editors / Home / About); `+` for a new program; and
-`NQC · RCX / Scout` or `NXC · NXT`.
+**Top bar** — the house goes back to the dashboard; one tab per program (click the
+tab in front for New / Open / Save / Save as / the block editors / Home / About);
+`+` for a new tab; and `NQC · RCX / Scout` or `NXC · NXT`. Each tab keeps its own
+language; **×** closes it and asks first if it has unsaved changes. The tabs that
+have a file come back the next time you start.
 
 **Editor** — NQC highlighting and line numbers. When `nqc` reports an error, the line
 is marked and scrolled into view. Three round buttons float over it:
@@ -272,12 +278,13 @@ from the start; the `>_` button closes it.
 
 **Datalog** — press it with the RCX in front of the tower and the console lists what
 your program recorded with `AddToDatalog`, one value per line (`Sensor 1: 45`). Then
-**Save datalog…**, next to **Clear**, writes it to a CSV file
-(`entry,source,number,value`) that Excel, LibreOffice or Google Sheets open. Timers
-count in tenths of a second and the watch in minutes. Tried with a simulated tower,
+**Save CSV…**, next to **Clear**, writes it to a CSV file
+(`entry,source,number,value`) that Excel, LibreOffice or Google Sheets open, and
+**Save text…** writes plain lines, the format of `nqc -datalog_full` and BricxCC.
+Timers count in tenths of a second and the watch in minutes. Tried with a simulated tower,
 not yet with a real RCX.
 
-![The datalog and the Save datalog button](docs/screenshot-datalog-en.png)
+![The datalog and the buttons that save it](docs/screenshot-datalog-en.png)
 
 With the NXT picked, the editor writes NXC, **USB** takes the place of the program
 slot, and the tools are the NXT's: NXT Explorer, NXT Screen, NXT datalog, Stop
@@ -342,6 +349,36 @@ page: nothing is downloaded or installed by itself. The request carries nothing
 about you or your programs (GitHub sees your IP address, as with any visit), and
 with no connection the app simply stays quiet.
 
+## Update
+
+Your programs are your own files, and your settings stay in `%APPDATA%\BrickCodeStudio`.
+The tower driver does not need to be installed again.
+
+1. Close BrickCode Studio.
+2. Download `BrickCodeStudio-Windows-completo.zip` from the
+   [latest release](https://github.com/JimBolanos/brickcode-studio-win11/releases/latest).
+3. Extract it and replace your old `BrickCodeStudio` folder with the new one. If
+   you saved programs inside that folder, move them out first.
+4. Run `BrickCodeStudio.exe`. **About** shows the new version.
+
+If you cloned the repository, `git pull` brings the new version.
+
+## Uninstall
+
+There is no installer, so there is nothing to run. Close the program, then:
+
+1. Delete the `BrickCodeStudio` folder you unzipped. If you built it from this
+   repository, the program is inside your copy of the repository.
+2. Delete the desktop shortcut and your settings, in PowerShell:
+
+```powershell
+Remove-Item "$([Environment]::GetFolderPath('Desktop'))\BrickCode Studio.lnk" -ErrorAction SilentlyContinue
+Remove-Item "$env:APPDATA\BrickCodeStudio" -Recurse -ErrorAction SilentlyContinue
+```
+
+Your own `.nqc` and `.nxc` programs stay, unless you saved them inside that folder.
+The tower and brick drivers are separate and stay installed.
+
 ## Build from source
 
 ```
@@ -355,10 +392,11 @@ install. The sources are under `src/`; the main ones:
 |---|---|
 | `Core.cs` | constants, translations, palette, drawing helpers, the app icon |
 | `Controls.cs` | buttons, fields, drop-downs, cards, the editor, the console |
-| `Chrome.cs` | file tab, status bar, console |
+| `Chrome.cs` | file tabs, status bar, console |
 | `CodeScreen.cs` | the bars of the code screen and the panels over the editor |
 | `Panels.cs` | settings panel, Remote window, About window |
 | `Main.cs` | layout, actions and the nqc runner |
+| `Tabs.cs` | one editor per tab: open, close, bring back |
 | `Update.cs` | the check for a newer release (tests in `test\`) |
 
 The icon is drawn in code (`Bk.DrawLogo`), the same drawing as the Mac / Linux

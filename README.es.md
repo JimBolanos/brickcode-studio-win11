@@ -61,6 +61,9 @@ No hace falta driver ni Python para esto: Zadig es solo para la torre y, a veces
 el NXT. La guía completa, con una sección por ladrillo, está en la
 [guía de usuario](https://github.com/JimBolanos/brickcode-studio-apple-linux/blob/main/docs/USER_GUIDE.es.md#12-pybricks-el-ev3-y-los-hubs-powered-up).
 
+> **Nuevo en la 2.9.1:** **Descargar** y **Ejecutar** vuelven a funcionar con la torre
+> USB, y **Firmware…** tiene su propia ventana: no hay que buscar el archivo.
+>
 > **Nuevo en la 2.9.0:** **pestañas** en el editor, que vuelven la próxima vez, y
 > **Guardar texto…** para el registro de datos, junto a **Guardar CSV…**.
 >
@@ -274,6 +277,10 @@ redondos:
   la torre, apagado automático, y una caja de argumentos libres para `nqc` con historial
   con las flechas arriba/abajo.
 
+**Firmware** — el RCX lo pierde si se queda sin pilas. **Herramientas → Firmware…**
+ofrece los archivos que trae la app (`firm0328.lgo` para RCX 2.0, `firm0309.lgo`
+para RCX 1.0, u otro) y muestra el avance.
+
 **Consola** — todo lo que imprime `nqc`, debajo del comando que lo produjo. Empieza
 abierta; el botón `>_` la cierra.
 
@@ -402,6 +409,7 @@ instalar. El código está en `src/`; los archivos principales:
 | `Panels.cs` | panel de ajustes, ventana del control remoto, Acerca de |
 | `Main.cs` | distribución, acciones y el lanzador de nqc |
 | `Tabs.cs` | un editor por pestaña: abrir, cerrar, recuperar |
+| `Firmware.cs` | la ventana del firmware del RCX |
 | `Update.cs` | la consulta de versiones nuevas (pruebas en `test\`) |
 
 El icono se dibuja por código con GDI+, portado del original en cairo, así que es el

@@ -93,8 +93,8 @@ PASOS
      justo encima, y con pilas nuevas en el ladrillo.
 
   6. Si el RCX solo muestra un numero y no el muñequito corriendo,
-     le falta el firmware. En Ajustes -> Utilidades del ladrillo,
-     elige  firmware\firm0328.lgo  y pulsa "Enviar firmware".
+     le falta el firmware. Abre Herramientas (llave) -> "Firmware...",
+     deja firm0328.lgo y pulsa "Instalar firmware".
      Tarda entre 3 y 5 minutos. No muevas el RCX.
 
   7. Escribe tu programa y pulsa F5.

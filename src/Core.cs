@@ -35,7 +35,7 @@ namespace BrickCode
     static class App
     {
         public const string Name = "BrickCode Studio";
-        public const string Version = "2.9.0";
+        public const string Version = "2.9.1";
         public const string Author = "Jim Bolanos";
         public const string Github = "https://github.com/JimBolanos";
         public const string GithubShort = "github.com/JimBolanos";
@@ -206,6 +206,58 @@ namespace BrickCode
             A("Open NQC file", "Abrir archivo NQC");
             A("Save program", "Guardar programa");
             A("Select firmware file", "Seleccionar archivo de firmware");
+            A("Install RCX firmware",
+              "Instalar firmware del RCX");
+            A("The RCX needs its firmware once, and loses it when the batteries are removed. Choose the file for your brick.",
+              "El RCX necesita su firmware una vez, y lo pierde al quitarle las pilas. Elige el archivo para tu ladrillo.");
+            A("Recommended",
+              "Recomendado");
+            A("RCX 2.0 · target RCX2",
+              "RCX 2.0 · target RCX2");
+            A("RCX 1.0 · target RCX",
+              "RCX 1.0 · target RCX");
+            A("Choose another .lgo file…",
+              "Elegir otro archivo .lgo…");
+            A("For example a fast firmware or a newer one",
+              "Por ejemplo un firmware rápido o uno más nuevo");
+            A("not found in the install folder",
+              "no está en la carpeta de instalación");
+            A("New batteries in the RCX",
+              "Pilas nuevas en el RCX");
+            A("RCX on, pointing at the tower, close and still",
+              "RCX encendido, apuntando a la torre, cerca y quieto");
+            A("Install firmware",
+              "Instalar firmware");
+            A("Try again",
+              "Intentar de nuevo");
+            A("Installing firmware…",
+              "Instalando firmware…");
+            A("Firmware installed",
+              "Firmware instalado");
+            A("Firmware stopped",
+              "Firmware detenido");
+            A("Firmware failed",
+              "Falló el firmware");
+            A("Stopped. The RCX may have no firmware now; install it again before using the brick.",
+              "Detenido. Puede que el RCX se haya quedado sin firmware; instálalo de nuevo antes de usarlo.");
+            A("The RCX did not answer. Keep it close to the tower and still, check the batteries, unplug and plug the tower again, and try again.",
+              "El RCX no respondió. Mantenlo cerca de la torre y quieto, revisa las pilas, desconecta y vuelve a conectar la torre, e inténtalo de nuevo.");
+            A("That firmware file was not found.",
+              "No se encontró ese archivo de firmware.");
+            A("Do not move the RCX. Keep it pointed at the tower until this window says it is done. This takes about 3 to 5 minutes.",
+              "No muevas el RCX. Mantenlo apuntando a la torre hasta que esta ventana diga que terminó. Tarda unos 3 a 5 minutos.");
+            A("{0}%  ·  block {1} of {2}",
+              "{0}%  ·  bloque {1} de {2}");
+            A("Starting…",
+              "Empezando…");
+            A("less than a minute left",
+              "falta menos de un minuto");
+            A("about {0} min left",
+              "faltan unos {0} min");
+            A("See the console for the details.",
+              "Mira los detalles en la consola.");
+            A("Could not start. See the console.",
+              "No se pudo empezar. Mira la consola.");
             A("RCX firmware (*.lgo, *.srec)", "Firmware del RCX (*.lgo, *.srec)");
             A("nqc default", "valor por defecto de nqc");
             A("Tower port: {0} ({1})", "Puerto de la torre: {0} ({1})");

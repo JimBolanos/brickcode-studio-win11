@@ -146,6 +146,11 @@ namespace BrickCode
                 return MessageBox.Show(this, q, App.Name, MessageBoxButtons.YesNoCancel,
                                        MessageBoxIcon.Question);
             };
+            Flash = delegate(string path)
+            {
+                Brick("firmware", path, App.FirmwareTimeoutMs, "Sending firmware…");
+                return proc != null;
+            };
             SuspendLayout();
             Text = App.Name;
             // 1280 x 800, unless the screen is smaller (a 1366 x 768 laptop):
@@ -324,7 +329,7 @@ namespace BrickCode
                 ApplyTheme();
                 Relayout();
             };
-            settings.BtnBrowse.Click += delegate { PickFirmware(); };
+            settings.BtnBrowse.Click += delegate { BrowseFirmware(); };
             settings.BtnSendFw.Click += delegate { SendFirmware(); };
             settings.BtnDetect.Click += delegate { DetectPort(); };
             settings.BtnMinus.Click += delegate { BumpShutoff(-1); };
@@ -881,7 +886,7 @@ namespace BrickCode
                 case "screen": new NxtScreenForm(this).Show(this); break;
                 case "nxtlog": NxtFetch.Start(this, this, "*.csv", LogNxt, null); break;
                 case "datalog": Brick("datalog", null, 60000, "Running command…"); break;
-                case "firmware": PickFirmware(); break;
+                case "firmware": OpenFirmware(); break;
                 case "run": Brick("run", null, 30000, "Running command…"); break;
                 case "clear": Brick("clear", null, 60000, "Running command…"); break;
                 case "stop": Brick("clear", null, 15000, "Running command…"); break;
@@ -920,13 +925,58 @@ namespace BrickCode
             Brick("sleep", v.ToString(CultureInfo.InvariantCulture), 20000, "Auto-shutoff set.");
         }
 
-        void PickFirmware()
+        // -------------------------------------------------------------------
+        // Firmware
+        // -------------------------------------------------------------------
+        FirmwareForm fwForm;
+        Action<string> fwLine;          // the firmware window follows the tool
+        Action<bool> fwDone;
+        Func<string, bool> Flash;       // sends the file (the test answers it itself)
+
+        public string IncludedFirmware(string name)
         {
-            using (OpenFileDialog d = new OpenFileDialog())
+            return Path.Combine(Path.Combine(AppDir, "firmware"), name);
+        }
+
+        public OpenFileDialog FirmwareDialog()
+        {
+            OpenFileDialog d = new OpenFileDialog();
+            d.Title = I18n.T("Select firmware file");
+            d.Filter = I18n.T("RCX firmware (*.lgo, *.srec)") + "|*.lgo;*.srec|" +
+                       I18n.T("All files") + " (*.*)|*.*";
+            d.InitialDirectory = Path.Combine(AppDir, "firmware");
+            return d;
+        }
+
+        void OpenFirmware()
+        {
+            ClosePanels();
+            if (fwForm != null && !fwForm.IsDisposed && fwForm.Visible) { fwForm.Activate(); return; }
+            fwForm = new FirmwareForm(this);
+            fwForm.StartPosition = FormStartPosition.Manual;
+            fwForm.Location = new Point(Left + (Width - fwForm.Width) / 2, Top + (Height - fwForm.Height) / 2);
+            fwForm.Show(this);
+        }
+
+        public bool InstallFirmware(string path, string target, Action<string> line, Action<bool> done)
+        {
+            if (proc != null && !proc.HasExited) return false;
+            if (target != null) SelectTarget(target);
+            settings.Firmware.Text = path;
+            fwLine = line;
+            fwDone = done;
+            Log(I18n.T("Flashing firmware takes a while. Keep the RCX pointed at the tower and do not move it."),
+                Ui.P.LogInfo, false);
+            if (Flash(path)) return true;
+            fwLine = null;
+            fwDone = null;
+            return false;
+        }
+
+        void BrowseFirmware()
+        {
+            using (OpenFileDialog d = FirmwareDialog())
             {
-                d.Title = I18n.T("Select firmware file");
-                d.Filter = I18n.T("RCX firmware (*.lgo, *.srec)") + "|*.lgo;*.srec|" +
-                           I18n.T("All files") + " (*.*)|*.*";
                 if (d.ShowDialog(this) == DialogResult.OK)
                 {
                     settings.Firmware.Text = d.FileName;
@@ -1117,12 +1167,17 @@ namespace BrickCode
             else
             {
                 string rcx = Path.ChangeExtension(filePath, ".rcx");
-                steps.Add(NqcStep("-O", rcx, filePath));
+                steps.Add(CompileStep(rcx, filePath));
                 steps.Add(ToolStep(App.DefaultTimeoutMs, "download", rcx, SlotText()));
                 if (run) steps.Add(ToolStep(30000, "run", SlotText()));
             }
 
             RunSteps(steps, run ? "Compiling and running…" : "Compiling and downloading…");
+        }
+
+        Step CompileStep(string rcx, string source)
+        {
+            return NqcStep("-O" + rcx, source);    // nqc wants them together
         }
 
         /// One brick action, routed to whichever tool can reach the tower.
@@ -1665,6 +1720,7 @@ namespace BrickCode
                             MarkError(ln);
                     }
                     Log(text, c, false);
+                    if (fwLine != null) fwLine(text);
                     DatalogRow row;
                     if (datalogCapture && Datalog.ParseLine(text, out row))
                     {
@@ -1700,6 +1756,10 @@ namespace BrickCode
 
                     queue = null;
                     SetBusy(false);
+                    Action<bool> done = fwDone;
+                    fwDone = null;
+                    fwLine = null;
+                    if (done != null) done(!cancelled && code == 0);
                     if (!silent)
                     {
                         if (cancelled)
@@ -1733,7 +1793,7 @@ namespace BrickCode
             bottom.Stop.Enabled = busy;
         }
 
-        void CancelRun()
+        public void CancelRun()
         {
             cancelled = true;
             watchdog.Stop();

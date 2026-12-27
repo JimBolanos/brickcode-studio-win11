@@ -4,6 +4,14 @@ Versions before 2.1.1 were released as
 [rcx-tower-gui](https://github.com/JimBolanos/rcx-tower-gui), under the name
 RCX Tower GUI. They are kept here for the record.
 
+## 2.9.1 — 2026-12-27
+
+- Fixed: with the USB tower, **Download** and **Run** did not compile the
+  program: `nqc` was given the name of the output file apart from `-O`.
+- Changed: the **Firmware…** tool opens the same window as on Mac and Linux, with
+  the files that come with the app, instead of a file browser. It shows the
+  progress and says when it is done.
+
 ## 2.9.0 — 2026-12-27
 
 - Added: **editor tabs**. **+** and **Open** open a new tab (an untouched

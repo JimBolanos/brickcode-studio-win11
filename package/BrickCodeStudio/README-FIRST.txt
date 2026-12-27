@@ -94,8 +94,8 @@ STEPS
      fluorescent lamp, with fresh batteries in the brick.
 
   6. If the RCX shows only a number and no running figure, it has no
-     firmware. In Settings -> Brick utilities, choose
-     firmware\firm0328.lgo and press "Send firmware".
+     firmware. Open Tools (wrench) -> "Firmware...",
+     keep firm0328.lgo and press "Install firmware".
      It takes 3 to 5 minutes. Do not move the RCX.
 
   7. Write your program and press F5.

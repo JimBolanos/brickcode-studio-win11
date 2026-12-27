@@ -156,6 +156,80 @@ namespace BrickCode
 
         /// + and Open add tabs, x asks before discarding, closing the window
         /// asks for every unsaved tab, tabs with files come back.
+        // The Firmware tool opens its own window, as on Mac and Linux, with the
+        // files that come with the app. Nothing here talks to a tower.
+        static void Firmware()
+        {
+            Call(form, "SelectTarget", "RCX2");
+            Settle();
+            Compiles();
+            System.Reflection.FieldInfo flash = typeof(MainForm).GetField("Flash", Any);
+            Check(flash != null, "there is a firmware window");
+            if (flash == null) return;
+            string sent = null;
+            flash.SetValue(form, new Func<string, bool>(delegate(string path) { sent = path; return true; }));
+
+            Call(form, "SideAction", "firmware");
+            Settle();
+            Form w = (Form)Field(form, "fwForm");
+            Check(w != null && w.Visible, "Firmware opens its window");
+            Check(Option(w, "fw-0").Checked && !Option(w, "fw-1").Checked, "firm0328 is offered first");
+
+            Click(Find(w, "fw-1"), "fw-1");
+            Check(Option(w, "fw-1").Checked && !Option(w, "fw-0").Checked, "one file at a time");
+            Click(Find(w, "fw-install"), "fw-install");
+            Check(sent != null && System.IO.File.Exists(sent) && sent.EndsWith("firm0309.lgo"),
+                  "it sends the file that comes with the app, without looking for it");
+            object settings = Field(form, "settings");
+            Check(((DropButton)Field(settings, "Target")).SelectedItem == "RCX", "and picks its target");
+
+            Call(w, "Line", "  [ 40%] chunk 50/125 (seq=50, 10000/24944)");
+            Check(Find(w, "fw-progress").Text.StartsWith("40%") && Find(w, "fw-progress").Text.Contains("125"),
+                  "the progress follows the tool");
+            w.Close();
+            Settle();
+            Check(w.Visible, "it does not close while sending");
+            Call(w, "Done", false);
+            Check(Find(w, "fw-title").Text == "Firmware stopped" && Find(w, "fw-again").Visible, "closing stops it, and it can be retried");
+            Click(Find(w, "fw-again"), "fw-again");
+            Click(Find(w, "fw-install"), "fw-install");
+            Call(w, "Done", false);
+            Check(Find(w, "fw-title").Text == "Firmware failed", "a failure says so");
+            Click(Find(w, "fw-again"), "fw-again");
+            Check(Find(w, "fw-install").Visible, "back to the files");
+            Click(Find(w, "fw-0"), "fw-0");
+            Click(Find(w, "fw-install"), "fw-install");
+            Call(w, "Done", true);
+            Check(Find(w, "fw-title").Text == "Firmware installed" && sent.EndsWith("firm0328.lgo"), "and then it is installed");
+            Call(form, "SideAction", "firmware");
+            Check((Form)Field(form, "fwForm") != w || w.Visible, "one window at a time");
+            ((Form)Field(form, "fwForm")).Close();
+            Settle();
+        }
+
+        static OptionRow Option(Form w, string name) { return (OptionRow)Find(w, name); }
+
+        // the real nqc takes the compile step as the app builds it
+        static void Compiles()
+        {
+            string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "bc-nqc-" + Guid.NewGuid().ToString("N"));
+            System.IO.Directory.CreateDirectory(dir);
+            string source = System.IO.Path.Combine(dir, "a.nqc"), rcx = System.IO.Path.Combine(dir, "a.rcx");
+            System.IO.File.WriteAllText(source, "task main() { OnFwd(OUT_A); }\n");
+            System.Reflection.MethodInfo make = typeof(MainForm).GetMethod("CompileStep", Any);
+            Check(make != null, "there is a compile step to check");
+            if (make == null) return;
+            object step = make.Invoke(form, new object[] { rcx, source });
+            string args = "";
+            foreach (string a in (System.Collections.Generic.List<string>)step.GetType().GetField("Args", Any).GetValue(step))
+                args += " \"" + a + "\"";
+            System.Diagnostics.ProcessStartInfo psi = new System.Diagnostics.ProcessStartInfo(
+                (string)step.GetType().GetField("Exe", Any).GetValue(step), args);
+            psi.UseShellExecute = false;
+            using (System.Diagnostics.Process nqc = System.Diagnostics.Process.Start(psi)) nqc.WaitForExit();
+            Check(System.IO.File.Exists(rcx), "nqc accepts the way the output file is named");
+        }
+
         static void Tabs()
         {
             typeof(MainForm).GetField("Ask", Any).SetValue(form,
@@ -411,6 +485,7 @@ namespace BrickCode
             Call(form, "ClosePanels");
 
             Tabs();
+            Firmware();
 
             Click("home-button");
             Check((string)Field(form, "screen") == "home", "the house goes to the dashboard");

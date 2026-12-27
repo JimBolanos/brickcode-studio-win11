@@ -61,6 +61,9 @@ No driver and no Python are needed for these: Zadig is only for the tower and,
 sometimes, the NXT. The full guide, one section per brick, is in the
 [user guide](https://github.com/JimBolanos/brickcode-studio-apple-linux/blob/main/docs/USER_GUIDE.en.md#12-pybricks-the-ev3-and-the-powered-up-hubs).
 
+> **New in 2.9.1:** **Download** and **Run** work again with the USB tower, and
+> **Firmware…** has its own window: no need to look for the file.
+>
 > **New in 2.9.0:** **editor tabs** that come back the next time you start, and
 > **Save text…** for the datalog, next to **Save CSV…**.
 >
@@ -270,6 +273,10 @@ is marked and scrolled into view. Three round buttons float over it:
 - **Settings** — target (`-T`), editor theme, language, firmware file, tower port,
   auto-shutoff, and a free `nqc` argument box with up/down history.
 
+**Firmware** — the RCX loses it when it is left without batteries. **Tools →
+Firmware…** offers the files that come with the app (`firm0328.lgo` for RCX 2.0,
+`firm0309.lgo` for RCX 1.0, or another one) and shows the progress.
+
 **Console** — everything `nqc` prints, under the command that produced it. It is open
 from the start; the `>_` button closes it.
 
@@ -397,6 +404,7 @@ install. The sources are under `src/`; the main ones:
 | `Panels.cs` | settings panel, Remote window, About window |
 | `Main.cs` | layout, actions and the nqc runner |
 | `Tabs.cs` | one editor per tab: open, close, bring back |
+| `Firmware.cs` | the RCX firmware window |
 | `Update.cs` | the check for a newer release (tests in `test\`) |
 
 The icon is drawn in code (`Bk.DrawLogo`), the same drawing as the Mac / Linux

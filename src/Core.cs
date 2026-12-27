@@ -35,7 +35,7 @@ namespace BrickCode
     static class App
     {
         public const string Name = "BrickCode Studio";
-        public const string Version = "2.6.2";
+        public const string Version = "2.6.3";
         public const string Author = "Jim Bolanos";
         public const string Github = "https://github.com/JimBolanos";
         public const string GithubShort = "github.com/JimBolanos";
@@ -236,8 +236,8 @@ namespace BrickCode
             A("EV3  —  Pybricks (Python) blocks", "EV3  —  bloques Pybricks (Python)");
             A("HOME", "INICIO");
             A("MIT License", "Licencia MIT");
-            A("Blockly 13.4.0, Apache 2.0.\nnqc by Dave Baum · nbc by John Hansen.\nPybricks protocol and mpy-cross by The Pybricks Authors, MIT.",
-              "Blockly 13.4.0, Apache 2.0.\nnqc de Dave Baum · nbc de John Hansen.\nProtocolo Pybricks y mpy-cross de The Pybricks Authors, MIT.");
+            A("Blockly 13.5.1, Apache 2.0.\nnqc by Dave Baum · nbc by John Hansen.\nPybricks protocol and mpy-cross by The Pybricks Authors, MIT.",
+              "Blockly 13.5.1, Apache 2.0.\nnqc de Dave Baum · nbc de John Hansen.\nProtocolo Pybricks y mpy-cross de The Pybricks Authors, MIT.");
             A("CODE", "CÓDIGO");
             A("BLOCKS", "BLOQUES");
             A("ABOUT", "ACERCA DE");

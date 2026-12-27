@@ -4,6 +4,10 @@ Versions before 2.1.1 were released as
 [rcx-tower-gui](https://github.com/JimBolanos/rcx-tower-gui), under the name
 RCX Tower GUI. They are kept here for the record.
 
+## 2.6.3 — 2026-12-27
+
+- Changed: the block editors use **Blockly 13.5.1** (was 13.4.0).
+
 ## 2.6.2 — 2026-12-26
 
 - Fixed: **My Blocks with inputs** lost them in every block editor, so the

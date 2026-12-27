@@ -61,6 +61,8 @@ No driver and no Python are needed for these: Zadig is only for the tower and,
 sometimes, the NXT. The full guide, one section per brick, is in the
 [user guide](https://github.com/JimBolanos/brickcode-studio-apple-linux/blob/main/docs/USER_GUIDE.en.md#12-pybricks-the-ev3-and-the-powered-up-hubs).
 
+> **New in 2.6.3:** the block editors now use Blockly 13.5.1.
+>
 > **New in 2.6.2:** **My Blocks with inputs** work again in every block editor,
 > and in the Pybricks editors a My Block can change a variable of the program.
 >

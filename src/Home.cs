@@ -744,7 +744,7 @@ namespace BrickCode
                 Dr.TextRight(g, "↗", Ui.F(10f), Ui.P.Muted, new Rectangle(r.Box.Right - 30, r.Box.Y, 22, r.Box.Height));
             }
 
-            string credits = T("Blockly 13.4.0, Apache 2.0.\nnqc by Dave Baum · nbc by John Hansen.\nPybricks protocol and mpy-cross by The Pybricks Authors, MIT.");
+            string credits = T("Blockly 13.5.1, Apache 2.0.\nnqc by Dave Baum · nbc by John Hansen.\nPybricks protocol and mpy-cross by The Pybricks Authors, MIT.");
             string notice = T("Not affiliated with or endorsed by the LEGO Group or by Pybricks. LEGO, MINDSTORMS, RCX, Scout, NXT and EV3 are trademarks of the LEGO Group.");
             int credH = TextH(g, credits, Ui.F(8.25f), wr - 40), noteH = TextH(g, notice, Ui.F(7.5f), wr - 40);
             Rectangle c6 = new Rectangle(xr, c5.Bottom + gap, wr, 80 + credH + 10 + noteH + 16);

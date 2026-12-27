@@ -61,6 +61,10 @@ No hace falta driver ni Python para esto: Zadig es solo para la torre y, a veces
 el NXT. La guía completa, con una sección por ladrillo, está en la
 [guía de usuario](https://github.com/JimBolanos/brickcode-studio-apple-linux/blob/main/docs/USER_GUIDE.es.md#12-pybricks-el-ev3-y-los-hubs-powered-up).
 
+> **Nuevo en la 2.6.2:** los **My Blocks con entradas** vuelven a funcionar en
+> todos los editores de bloques, y en los de Pybricks un My Block puede cambiar
+> una variable del programa.
+>
 > **Nuevo en la 2.6.1:** **Guardar registro…** escribe lo que grabó el RCX en un
 > archivo CSV, y el registro por la torre USB ya no muestra el contador de entradas
 > como si fuera un valor.

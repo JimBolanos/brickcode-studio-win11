@@ -1,4 +1,4 @@
-BrickCode Studio 2.6.1 - Windows edition
+BrickCode Studio 2.6.2 - Windows edition
 RCX, Scout, Spybot, NXT, EV3, BOOST, SPIKE Essential, Technic Hub,
 SPIKE Prime, Robot Inventor
 =====================================================================

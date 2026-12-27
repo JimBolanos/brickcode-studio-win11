@@ -4,7 +4,7 @@ Versions before 2.1.1 were released as
 [rcx-tower-gui](https://github.com/JimBolanos/rcx-tower-gui), under the name
 RCX Tower GUI. They are kept here for the record.
 
-## Unreleased
+## 2.6.2 — 2026-12-26
 
 - Fixed: **My Blocks with inputs** lost them in every block editor, so the
   program did not compile or stopped with an error. In the Pybricks editors, a

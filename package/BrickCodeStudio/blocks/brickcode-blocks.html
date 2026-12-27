@@ -4040,7 +4040,7 @@ return $.__chunk_javascript;
   nqc.forBlock["procedures_defnoreturn"] = function (b, g) {
     var name = ident(b.getFieldValue("NAME"));
     var args = [];
-    try { args = (b.getVars() || []).map(ident); } catch (e) { args = []; }
+    try { args = (b.arguments_ || []).map(ident); } catch (e) { args = []; }
     var sig = args.map(function (a) { return "int " + a; }).join(", ");
     extraTasks.push("void " + name + "(" + sig + ")\n{\n" +
                     g.statementToCode(b, "STACK") + "}\n");
@@ -4505,7 +4505,7 @@ return $.__chunk_javascript;
   // ---- My Blocks: NXC really can give a value back, unlike NQC ----
   nxc.forBlock["procedures_defreturn"] = function (b, g) {
     var name = ident(b.getFieldValue("NAME")), args = [];
-    try { args = (b.getVars() || []).map(ident); } catch (e) { args = []; }
+    try { args = (b.arguments_ || []).map(ident); } catch (e) { args = []; }
     var sig = args.map(function (a) { return "int " + a; }).join(", ");
     extraTasks.push("int " + name + "(" + sig + ")\n{\n" +
                     g.statementToCode(b, "STACK") +

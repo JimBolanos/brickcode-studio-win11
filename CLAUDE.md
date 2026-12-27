@@ -31,6 +31,17 @@ copy was refreshed by hand. Both scripts now guard against that: `build.bat`
 refreshes it, and `package.bat` refuses to zip an exe older than any file under
 `src\`. Do not work around that refusal — rebuild.
 
+## The code screen
+
+`Chrome.cs` (file tab, status bar, console) and `CodeScreen.cs` (top and bottom
+bars, the panels over the editor) follow the GTK edition. Buttons are lettered in
+`Orbitron-ExtraBold.ttf`, loaded from beside the exe; it has no middle dot, so use
+`•` in button text. The app icon is `Bk.DrawLogo` in `Bricks.cs`;
+`assets\brickcode.ico` is the same drawing.
+
+`test\UiTest.cs` drives the real window (build line in the file). Under mono the
+private font does not draw: copy it to `~/.fonts` for screenshots.
+
 ## The update check
 
 `src\Update.cs` asks GitHub for the latest release at startup and from About;

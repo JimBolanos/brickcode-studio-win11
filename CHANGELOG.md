@@ -4,6 +4,20 @@ Versions before 2.1.1 were released as
 [rcx-tower-gui](https://github.com/JimBolanos/rcx-tower-gui), under the name
 RCX Tower GUI. They are kept here for the record.
 
+## 2.8.0 — 2026-12-27
+
+- Changed: **a new code screen**, the same as on Mac and Linux. The editor fills
+  the window, with the dashboard's lettering and outlined buttons: a house back to
+  the dashboard, the file tab and **+** at the top, three round buttons over the
+  editor (brick status, tools, settings), and at the bottom **Code / Blocks**, the
+  program slot, **Download**, **Stop** and **Run**. The sidebar and the settings
+  drawer are gone; everything in them is behind those buttons.
+- Changed: the **Remote**, **VLL** and **NXT Explorer** windows wear the same
+  style, and **NXT Screen** uses the dashboard's drawing of the NXT.
+- Changed: **a new app icon**.
+- Changed: the block editors have the same toolbar style. The blocks and their
+  colours are unchanged.
+
 ## 2.7.0 — 2026-12-27
 
 - Added: **copy files from the NXT to the computer.** **Save to computer…** in

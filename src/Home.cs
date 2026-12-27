@@ -74,7 +74,7 @@ namespace BrickCode
             using (SolidBrush b = new SolidBrush(Ui.P.Bg))
                 g.FillRectangle(b, ClientRectangle);
 
-            Font f = Ui.B(9.75f);
+            Font f = Fonts.O(8.5f);
             int[] w = new int[4];
             int total = 0, gap = 14;
             for (int i = 0; i < 4; i++)
@@ -297,7 +297,7 @@ namespace BrickCode
                 g.FillRectangle(b, ClientRectangle);
 
             // masthead: the logo, then the wordmark
-            Font word = new Font("Segoe UI", 17f, FontStyle.Bold);
+            Font word = Fonts.New(16f);
             string title = Title;
             int tw = Dr.MeasureWidth(g, title, word) + title.Length * 3;
             int total = 38 + 14 + tw;
@@ -408,14 +408,14 @@ namespace BrickCode
                             new Rectangle(r.X + pad, r.Y + langY, r.Width - pad * 2, 18));
                 // Five to a row: on a narrow window a long name shrinks to fit.
                 string name = T(c.Name);
-                float nameSize = small ? 14f : 18f;
+                float nameSize = small ? 13f : 16f;
                 while (nameSize > 9f)
                 {
-                    using (Font probe = new Font("Segoe UI", nameSize, FontStyle.Bold))
+                    using (Font probe = Fonts.New(nameSize))
                         if (Dr.MeasureWidth(g, name, probe) + name.Length * 2 <= r.Width - pad * 2) break;
                     nameSize -= 1f;
                 }
-                using (Font nf = new Font("Segoe UI", nameSize, FontStyle.Bold))
+                using (Font nf = Fonts.New(nameSize))
                     DrawSpaced(g, name, nf, Color.White, r.X + pad, r.Y + nameY, 2f);
                 int footH = 34;
                 Rectangle foot = new Rectangle(r.X + pad, r.Bottom - footH - (small ? 6 : 12), r.Width - pad * 2, footH);
@@ -531,7 +531,7 @@ namespace BrickCode
             docs.Add(new Row { Dot = C("#F5C000"), Title = "Firmware",
                 Desc = "Sending firm0328.lgo to an RCX, and when you need to.", Url = GuideUrl("firmware") });
             docs.Add(new Row { Dot = C("#1CC8F0"), Title = "Tools, one by one",
-                Desc = "Every utility in the side bar, and what it does to the brick.",
+                Desc = "Every tool, and what it does to the brick.",
                 Url = GuideUrl("7-tools-one-by-one") });
             docs.Add(new Row { Dot = C("#1DB954"), Title = "Troubleshooting",
                 Desc = "The tower, the firmware, and what to try when nothing answers.",
@@ -635,7 +635,7 @@ namespace BrickCode
             if (scrollY > maxScroll) scrollY = maxScroll;
             g.TranslateTransform(0, -scrollY);
 
-            using (Font word = new Font("Segoe UI", 17f, FontStyle.Bold))
+            using (Font word = Fonts.New(16f))
             {
                 int tw = Dr.MeasureWidth(g, "BrickCode Studio", word) + 16 * 3;
                 DrawSpaced(g, "BrickCode Studio", word, Ui.P.Fg, (Width - tw) / 2, 14, 3f);

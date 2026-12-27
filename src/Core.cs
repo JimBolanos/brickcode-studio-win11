@@ -35,7 +35,7 @@ namespace BrickCode
     static class App
     {
         public const string Name = "BrickCode Studio";
-        public const string Version = "2.7.0";
+        public const string Version = "2.8.0";
         public const string Author = "Jim Bolanos";
         public const string Github = "https://github.com/JimBolanos";
         public const string GithubShort = "github.com/JimBolanos";
@@ -126,6 +126,11 @@ namespace BrickCode
 
         static I18n()
         {
+            A("Run program", "Ejecutar programa");
+            A("On the brick", "En el ladrillo");
+            A("NXT tools", "Herramientas NXT");
+            A("Firmware file", "Archivo de firmware");
+            A("Brick status", "Estado del ladrillo");
             A("untitled", "sin título");
             A("New", "Nuevo");
             A("Open…", "Abrir…");
@@ -269,7 +274,7 @@ namespace BrickCode
             A("Write a program, press F5, watch it run on the brick.", "Escribe un programa, pulsa F5 y míralo correr en el ladrillo.");
             A("Unzip, install the tower driver, run BrickCodeStudio.exe.", "Descomprime, instala el driver de la torre y ejecuta BrickCodeStudio.exe.");
             A("Sending firm0328.lgo to an RCX, and when you need to.", "Enviar firm0328.lgo a un RCX, y cuándo hace falta.");
-            A("Every utility in the side bar, and what it does to the brick.", "Cada utilidad de la barra lateral y qué le hace al ladrillo.");
+            A("Every tool, and what it does to the brick.", "Cada herramienta y qué le hace al ladrillo.");
             A("The tower, the firmware, and what to try when nothing answers.", "La torre, el firmware y qué probar cuando nada responde.");
             A("Drag blocks instead of typing. Programs keep their blocks.", "Arrastra bloques en vez de escribir. Los programas guardan sus bloques.");
             A("Links", "Enlaces");
@@ -442,7 +447,7 @@ namespace BrickCode
     {
         public bool Dark;
         public Color Bg, Card, Darker, Fg, Muted, EditorFg, Border, Field;
-        public Color Accent, Green, Yellow, Magenta, Red, Blue;
+        public Color Accent, Green, Yellow, Magenta, Red, Blue, Sel, Stop;
         public Color EditorBg, GutterBg, GutterFg;
         public Color SynKeyword, SynType, SynPreproc, SynNumber, SynString, SynComment;
         public Color LogOut, LogCmd, LogOk, LogErr, LogDim, LogInfo;
@@ -471,11 +476,12 @@ namespace BrickCode
                 p.EditorFg = C("#D8DEE9");
                 p.Border = C("#2B313D");
                 p.Field = C("#1A1E26");
-                p.Green = C("#22B573");
+                p.Green = C("#00B044");
                 p.Yellow = C("#F5A623");
                 p.Magenta = C("#8C5CF0");
                 p.Red = C("#F0609C");
-                p.Blue = C("#3B82F6");
+                p.Blue = C("#0085F3");
+                p.Stop = C("#FD4B52");
                 p.EditorBg = C("#13161C");
                 p.GutterBg = C("#0F1217");
                 p.GutterFg = C("#5A6280");
@@ -498,12 +504,14 @@ namespace BrickCode
                 p.Magenta = C("#8B5CF6");
                 p.Red = C("#F25C9B");
                 p.Blue = C("#3B82F6");
+                p.Stop = C("#F25C9B");
                 p.EditorBg = C("#FFFFFF");
                 p.GutterBg = C("#EEF1F7");
                 p.GutterFg = C("#9AA1B5");
                 p.SynNumber = C("#2E7D32");
                 p.SynString = C("#B25000");
             }
+            p.Sel = C("#C10085");
             p.SynKeyword = C("#569cd6");
             p.SynType = C("#4ec9b0");
             p.SynPreproc = C("#c586c0");
@@ -644,52 +652,12 @@ namespace BrickCode
     // -----------------------------------------------------------------------
     static class BrickIcon
     {
-        static void RR(Graphics g, double x, double y, double w, double h, double r,
-                       int cr, int cg, int cb)
-        {
-            Rectangle rect = new Rectangle((int)Math.Round(x), (int)Math.Round(y),
-                                           (int)Math.Round(w), (int)Math.Round(h));
-            using (GraphicsPath p = Dr.Round(rect, (int)Math.Round(r)))
-            using (SolidBrush b = new SolidBrush(Color.FromArgb(cr, cg, cb)))
-                g.FillPath(b, p);
-        }
-
         /// Draws the icon into a size x size box at (0,0) of the current transform.
         public static void Draw(Graphics g, float size)
         {
             GraphicsState st = g.Save();
             Dr.Quality(g);
-            g.ScaleTransform(size / 512f, size / 512f);
-
-            using (GraphicsPath outer = Dr.Round(new Rectangle(0, 0, 512, 512), 113))
-            using (LinearGradientBrush lg = new LinearGradientBrush(
-                       new Rectangle(0, 0, 512, 512),
-                       Color.FromArgb(28, 42, 74), Color.FromArgb(18, 26, 48),
-                       LinearGradientMode.Vertical))
-                g.FillPath(lg, outer);
-
-            RR(g, 66, 92, 380, 340, 44, 120, 126, 136);     // lower edge
-            RR(g, 66, 84, 380, 336, 44, 222, 226, 232);     // body
-            RR(g, 80, 92, 352, 20, 10, 244, 246, 250);      // top shine
-            RR(g, 112, 128, 288, 138, 16, 60, 64, 72);      // screen frame
-            RR(g, 122, 138, 268, 118, 10, 150, 176, 140);   // screen
-            RR(g, 196, 170, 22, 22, 3, 34, 52, 34);         // eyes
-            RR(g, 296, 170, 22, 22, 3, 34, 52, 34);
-            RR(g, 196, 214, 108, 12, 5, 34, 52, 34);        // smile
-            RR(g, 184, 200, 16, 14, 5, 34, 52, 34);
-            RR(g, 300, 200, 16, 14, 5, 34, 52, 34);
-            RR(g, 112, 292, 64, 48, 12, 70, 76, 88);        // arrow buttons
-            RR(g, 336, 292, 64, 48, 12, 70, 76, 88);
-            RR(g, 180, 362, 152, 30, 12, 70, 76, 88);       // back button
-
-            using (SolidBrush o = new SolidBrush(Color.FromArgb(250, 140, 20)))
-                g.FillEllipse(o, 256 - 46, 316 - 34, 92, 68);
-            using (SolidBrush y = new SolidBrush(Color.FromArgb(255, 176, 70)))
-                g.FillEllipse(y, 256 - 32, 310 - 18, 64, 36);
-
-            for (int k = 0; k < 4; k++)
-                RR(g, 112 + 64 * k, 404, 52, 20, 6, 40, 44, 52);
-
+            Bk.DrawLogo(new Cr(g, 0, 0), (int)size, (int)size);
             g.Restore(st);
         }
 

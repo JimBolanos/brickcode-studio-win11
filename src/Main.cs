@@ -62,15 +62,17 @@ namespace BrickCode
 
     class MainForm : Form
     {
-        // chrome
-        readonly ToolBar tb = new ToolBar();
-        readonly FileChip chip = new FileChip();
-        readonly FlatButton plusBtn = new FlatButton();
-        readonly DropButton langDd = new DropButton();
-        readonly FlatButton btnCancel = new FlatButton();
-        readonly FlatButton btnDownload = new FlatButton();
-        readonly FlatButton btnRun = new FlatButton();
-        readonly SideBar side = new SideBar();
+        // the code screen
+        readonly TopBar top = new TopBar();
+        readonly BottomBar bottom = new BottomBar();
+        readonly ConsoleHead head = new ConsoleHead();
+        readonly FlatButton brickBtn = new FlatButton();
+        readonly FlatButton toolsBtn = new FlatButton();
+        readonly FlatButton gearBtn = new FlatButton();
+        readonly BrickPanel brickPanel = new BrickPanel();
+        readonly ToolsPanel toolsPanel = new ToolsPanel();
+        readonly ToolTip tips = new ToolTip();
+        DropButton langDd;
         readonly StatusBarPanel status = new StatusBarPanel();
 
         // content
@@ -78,14 +80,12 @@ namespace BrickCode
         readonly CodeEditor editor = new CodeEditor();
         readonly SplitHandle splitter = new SplitHandle();
         readonly ConsolePanel console = new ConsolePanel();
-        // HOME and ABOUT are screens of their own; CODE is the editor with its side bar.
+        // HOME and ABOUT are screens of their own; CODE has its own bars.
         readonly NavBar nav = new NavBar();
         readonly HomePage home = new HomePage();
         readonly AboutPage aboutPage = new AboutPage();
         string screen = "home";
 
-        readonly FlatButton railGear = new FlatButton();
-        readonly FlatButton railTerm = new FlatButton();
         readonly SettingsPanel settings = new SettingsPanel();
 
         // state
@@ -93,7 +93,6 @@ namespace BrickCode
         bool dirty;
         bool dark;
         bool consoleVisible = true;
-        bool settingsVisible;
         int consoleH = 182;
         readonly List<string> cmdHistory = new List<string>();
         int cmdPos;
@@ -215,63 +214,81 @@ namespace BrickCode
         // -------------------------------------------------------------------
         void BuildUi()
         {
-            Controls.Add(tb);
-            tb.Controls.Add(chip);
-            tb.Controls.Add(plusBtn);
-            tb.Controls.Add(langDd);
-            tb.Controls.Add(btnCancel);
-            tb.Controls.Add(btnDownload);
-            tb.Controls.Add(btnRun);
+            langDd = settings.Lang;
+            Controls.Add(top);
+            top.Home.Click += delegate { ShowScreen("home"); };
+            top.Plus.Click += delegate { NewFile(); };
+            top.Chip.MenuRequested += delegate { ShowFileMenu(); };
+            top.ModeNqc.Click += delegate { if (IsNxt) SelectTarget("RCX2"); };
+            top.ModeNxc.Click += delegate { SelectTarget("NXT"); };
 
-            plusBtn.Text = "+";
-            plusBtn.FontSize = 13f;
-            plusBtn.Radius = 9;
-            plusBtn.Click += delegate { NewFile(); };
-
-            langDd.Items.Add("English");
-            langDd.Items.Add("Español");
-            langDd.Bold = true;
-            langDd.Radius = 10;
-            langDd.SelectionChanged += delegate
-            {
-                I18n.Spanish = langDd.SelectedIndex == 1;
-                ApplyTheme();
-                Relayout();
-            };
-
-            chip.MenuRequested += delegate { ShowFileMenu(); };
-
-            btnCancel.Click += delegate { CancelRun(); };
-            btnDownload.Click += delegate { Compile(false); };
-            btnRun.Click += delegate { Compile(true); };
-
-            Controls.Add(side);
-            side.Bricks.Add(new SideItem { Id = "tower", Label = "RCX tower", IsDot = true, DotLevel = 0 });
-            side.Bricks.Add(new SideItem { Id = "nxt", Label = "NXT", IsDot = true, DotLevel = 0 });
-            side.Bricks.Add(new SideItem { Id = "ev3", Label = "EV3 (Pybricks)", Swatch = Color.FromArgb(114, 67, 190) });
-            side.Settings = new SideItem { Id = "settings", Label = "Settings" };
-            side.ItemClicked += delegate(object s, SideEventArgs e) { SideAction(e.Id); };
+            Controls.Add(bottom);
+            bottom.Blocks.Click += delegate { OpenBlockEditor(); };
+            bottom.Download.Click += delegate { Compile(false); };
+            bottom.Stop.Click += delegate { CancelRun(); };
+            bottom.Run.Click += delegate { Compile(true); };
 
             Controls.Add(editorCard);
-            editorCard.Radius = 12;
+            editorCard.Radius = 0;
+            editorCard.DrawBorder = false;
             editorCard.Controls.Add(editor);
+            editor.Name = "editor";
 
             Controls.Add(splitter);
             splitter.Dragged += delegate(object s, int d)
             {
-                consoleH = Math.Max(60, Math.Min(ClientSize.Height - 300, consoleH - d));
+                consoleH = Math.Max(60, Math.Min(ClientSize.Height - 390, consoleH - d));
                 Relayout();
             };
 
+            Controls.Add(head);
             Controls.Add(console);
-            console.ClearBtn.Click += delegate { console.Log.Clear(); };
-            console.SaveBtn.Click += delegate { SaveDatalog(); };
+            head.Toggle.Click += delegate { consoleVisible = !consoleVisible; Relayout(); };
+            head.ClearBtn.Click += delegate { console.Log.Clear(); };
+            head.SaveBtn.Click += delegate { SaveDatalog(); };
 
-            Controls.Add(railGear);
-            Controls.Add(railTerm);
+            // the round buttons float over the editor, each with its panel
+            brickBtn.Name = "brick-button"; brickBtn.Icon = IconKind.Brick;
+            toolsBtn.Name = "tools-button"; toolsBtn.Icon = IconKind.Tools;
+            gearBtn.Name = "settings-button"; gearBtn.Icon = IconKind.Gear;
+            foreach (FlatButton b in new FlatButton[] { brickBtn, toolsBtn, gearBtn })
+            {
+                Controls.Add(b);
+                b.Size = new Size(46, 46);
+                using (System.Drawing.Drawing2D.GraphicsPath round = new System.Drawing.Drawing2D.GraphicsPath())
+                {
+                    round.AddEllipse(0, 0, 46, 46);
+                    b.Region = new Region(round);
+                }
+            }
+            brickBtn.Click += delegate { TogglePanel(brickPanel, brickBtn); };
+            toolsBtn.Click += delegate { TogglePanel(toolsPanel, toolsBtn); };
+            gearBtn.Click += delegate { TogglePanel(settings, gearBtn); };
+            Controls.Add(brickPanel);
+            Controls.Add(toolsPanel);
+            Controls.Add(settings);
+
+            brickPanel.Tower.Click += delegate { ClosePanels(); SideAction("tower"); };
+            brickPanel.Nxt.Click += delegate { ClosePanels(); SideAction("nxt"); };
+            toolsPanel.Picked += delegate(object s, SideEventArgs e)
+            {
+                string id = e.Id;
+                ClosePanels();
+                SideAction(id);
+            };
+
+            // a click anywhere else puts the panel away
+            MouseEventHandler away = delegate { ClosePanels(); };
+            top.MouseDown += away;
+            bottom.MouseDown += away;
+            head.MouseDown += away;
+            editor.Box.MouseDown += away;
+            console.Log.MouseDown += away;
+
             Controls.Add(home);
             Controls.Add(aboutPage);
             Controls.Add(nav);
+            nav.Name = "nav";
             nav.Picked += delegate(object s, SideEventArgs e) { NavClicked(e.Id); };
             home.Picked += delegate(object s, SideEventArgs e) { BrickPicked(e.Id); };
             home.LanguagePicked += delegate(int i) { langDd.Select(i, true); };
@@ -280,17 +297,13 @@ namespace BrickCode
                 if (e.Id == "update") UpdateClicked(); else NavClicked(e.Id);
             };
             home.UpdatePicked += UpdateClicked;
-            railGear.Glyph = "⚙";
-            railGear.GlyphFont = Ui.Sym(13f);
-            railGear.Radius = 12;
-            railGear.Click += delegate { settingsVisible = !settingsVisible; side.SettingsActive = settingsVisible; side.Invalidate(); Relayout(); };
-            railTerm.Glyph = ">_";
-            railTerm.GlyphFont = Ui.Mono(11f, FontStyle.Bold);
-            railTerm.Radius = 12;
-            railTerm.Click += delegate { consoleVisible = !consoleVisible; Relayout(); };
 
-            Controls.Add(settings);
-            settings.Visible = false;
+            langDd.SelectionChanged += delegate
+            {
+                I18n.Spanish = langDd.SelectedIndex == 1;
+                ApplyTheme();
+                Relayout();
+            };
             settings.Target.SelectionChanged += delegate { TargetChanged(); };
             settings.ThemeDd.SelectionChanged += delegate
             {
@@ -298,29 +311,16 @@ namespace BrickCode
                 ApplyTheme();
                 Relayout();
             };
-            settings.BtnRun.Click += delegate { Brick("run", null, 30000, "Running command…"); };
-            settings.BtnClear.Click += delegate { Brick("clear", null, 60000, "Running command…"); };
-            settings.BtnDatalog.Click += delegate { Brick("datalog", null, 60000, "Running command…"); };
-            settings.BtnNear.Click += delegate { Brick("near", null, 20000, "Running command…"); };
-            settings.BtnFar.Click += delegate { Brick("far", null, 20000, "Running command…"); };
             settings.BtnBrowse.Click += delegate { PickFirmware(); };
             settings.BtnSendFw.Click += delegate { SendFirmware(); };
             settings.BtnDetect.Click += delegate { DetectPort(); };
             settings.BtnMinus.Click += delegate { BumpShutoff(-1); };
             settings.BtnPlus.Click += delegate { BumpShutoff(1); };
             settings.BtnApply.Click += delegate { ApplyShutoff(); };
-            settings.BtnTestTools.Click += delegate { CheckTools(); };
-            settings.BtnTestBrick.Click += delegate { TestBrick(); };
-            settings.BtnNxtTest.Click += delegate { TestBrick(); };
-            settings.BtnNxtExplorer.Click += delegate { SideAction("explorer"); };
-            settings.BtnNxtScreen.Click += delegate { SideAction("screen"); };
-            settings.BtnNxtDatalog.Click += delegate { SideAction("nxtlog"); };
-            settings.BtnNxtStop.Click += delegate { Brick("clear", null, 15000, "Running command…"); };
-            settings.BtnRemote.Click += delegate { OpenRemote(); };
-            settings.BtnFirmwareDlg.Click += delegate { PickFirmware(); };
             settings.BtnCmdRun.Click += delegate { RunFreeCommand(); };
             settings.Cmd.Box.KeyDown += CmdKeyDown;
 
+            status.Name = "status";
             Controls.Add(status);
 
             editor.DirtyChanged += delegate
@@ -337,6 +337,43 @@ namespace BrickCode
                     CancelRun();
                 }
             };
+            SetBusy(false);
+        }
+
+        // -------------------------------------------------------------------
+        // Panels
+        // -------------------------------------------------------------------
+        void TogglePanel(PopPanel panel, FlatButton button)
+        {
+            bool show = !panel.Visible;
+            ClosePanels();
+            if (!show) return;
+            panel.Visible = true;
+            button.Selected = true;
+            PlacePanels();
+            panel.BringToFront();
+        }
+
+        void ClosePanels()
+        {
+            brickPanel.Visible = toolsPanel.Visible = settings.Visible = false;
+            foreach (FlatButton b in new FlatButton[] { brickBtn, toolsBtn, gearBtn })
+                b.Selected = false;
+        }
+
+        /// Beside its button, and clear of the bottom bar.
+        void PlacePanels()
+        {
+            brickPanel.Relayout();
+            settings.Relayout();
+            PopPanel[] panels = { brickPanel, toolsPanel, settings };
+            FlatButton[] buttons = { brickBtn, toolsBtn, gearBtn };
+            for (int i = 0; i < 3; i++)
+            {
+                int x = Math.Max(8, buttons[i].Left - 10 - panels[i].Width);
+                int y = Math.Min(buttons[i].Top, bottom.Top - 8 - panels[i].Height);
+                panels[i].Location = new Point(x, Math.Max(top.Bottom + 4, y));
+            }
         }
 
         // -------------------------------------------------------------------
@@ -347,113 +384,65 @@ namespace BrickCode
             Ui.P = Palette.Make(dark);
             BackColor = Ui.P.Bg;
 
-            tb.BackColor = Ui.P.Card;
-            side.BackColor = Ui.P.Bg;
+            top.BackColor = bottom.BackColor = head.BackColor = splitter.BackColor = Ui.P.Darker;
             status.BackColor = Ui.P.Bg;
-            splitter.BackColor = Ui.P.Bg;
             editorCard.FillColor = Ui.P.EditorBg;
-            console.FillColor = Ui.P.Card;
+            foreach (FlatButton b in new FlatButton[] { brickBtn, toolsBtn, gearBtn })
+                b.Under = Ui.P.EditorBg;
+            brickPanel.BackColor = toolsPanel.BackColor = Ui.P.Card;
 
-            plusBtn.Fill = Ui.P.Field;
-            plusBtn.FgColor = Ui.P.Fg;
-            plusBtn.BorderColor = Ui.P.Border;
+            bottom.Download.Tint = Ui.P.Blue;
+            bottom.Run.Tint = Ui.P.Green;
+            bottom.Code.Text = I18n.T("CODE");
+            bottom.Blocks.Text = I18n.T("BLOCKS");
 
-            btnCancel.Text = I18n.T("Cancel");
-            btnCancel.Fill = Ui.P.Field;
-            btnCancel.FgColor = Ui.P.Fg;
-            btnCancel.BorderColor = Ui.P.Border;
-
-            btnDownload.Text = I18n.T("Download");
-            btnDownload.Glyph = "⬇";
-            btnDownload.GlyphFont = Ui.Sym(9.5f);
-            btnDownload.Fill = Ui.P.Accent;
-            btnDownload.FgColor = Color.White;
-
-            btnRun.Text = I18n.T("Run  (F5)");
-            btnRun.Glyph = "▶";
-            btnRun.GlyphFont = Ui.Sym(9f);
-            btnRun.Fill = Ui.P.Green;
-            btnRun.FgColor = Color.White;
-
-            railGear.Fill = Ui.P.Field;
-            railGear.FgColor = Ui.P.Muted;
-            railGear.BorderColor = Ui.P.Border;
-            railTerm.Fill = Ui.P.Field;
-            railTerm.FgColor = Ui.P.Muted;
-            railTerm.BorderColor = Ui.P.Border;
+            tips.SetToolTip(top.Home, I18n.T("Home"));
+            tips.SetToolTip(top.Plus, I18n.T("New program"));
+            tips.SetToolTip(brickBtn, I18n.T("Brick status"));
+            tips.SetToolTip(toolsBtn, I18n.T("Tools"));
+            tips.SetToolTip(gearBtn, I18n.T("Settings"));
+            tips.SetToolTip(head.Toggle, I18n.T("Show / hide the console"));
+            tips.SetToolTip(bottom.Download, I18n.T("Download"));
+            tips.SetToolTip(bottom.Stop, I18n.T("Stop"));
+            tips.SetToolTip(bottom.Run, I18n.T("Run  (F5)"));
 
             nav.Labels = new string[] { I18n.T("HOME"), I18n.T("CODE"), I18n.T("BLOCKS"), I18n.T("ABOUT") };
             nav.Invalidate();
             home.Invalidate();
             aboutPage.Refresh2();
-            side.BricksTitle = I18n.T("Bricks");
-            side.ToolsTitle = I18n.T("Tools");
-            side.Bricks[0].Label = I18n.T("RCX tower");
-            side.Bricks[1].Label = I18n.T("NXT");
-            side.Bricks[2].Label = I18n.T("EV3 (Pybricks)");
-            side.Settings.Label = I18n.T("Settings");
-            side.Settings.Swatch = Ui.P.Muted;
 
-            tb.StatusText = I18n.T(brickKey);
-            console.Title = I18n.T("Console");
-            console.ClearBtn.Text = I18n.T("Clear");
-            console.SaveBtn.Text = I18n.T("Save datalog…");
+            brickPanel.Tower.Text = I18n.T("RCX tower");
+            brickPanel.Nxt.Text = I18n.T("NXT");
+            brickPanel.Status = I18n.T(brickKey);
+            head.ClearBtn.Text = I18n.T("Clear");
+            head.SaveBtn.Text = I18n.T("Save datalog…");
             console.ApplyTheme();
 
             if (string.IsNullOrEmpty(status.LeftText) || status.Level == 0)
-                status.LeftText = I18n.T("Ready.");
+                SetStatus(I18n.T("Ready."), 0);
 
             settings.ApplyTheme();
             settings.ThemeDd.Select(dark ? 1 : 0, false);
             editor.ApplyTheme();
             UpdateMode();
 
-            tb.Invalidate(true);
-            side.Invalidate();
-            status.Invalidate();
             Invalidate(true);
-        }
-
-        /// The tools that make sense for the brick that is selected.
-        void RebuildTools()
-        {
-            side.Tools.Clear();
-            if (IsNxt)
-            {
-                AddTool("explorer", "NXT Explorer", Ui.P.Magenta);
-                AddTool("screen", "NXT Screen", Ui.P.Yellow);
-                AddTool("nxtlog", "NXT datalog", Ui.P.Red);
-            }
-            else
-            {
-                AddTool("remote", "Remote", Ui.P.Yellow);
-                AddTool("datalog", "Datalog", Ui.P.Red);
-                AddTool("vll", "VLL", Ui.P.Magenta);
-                AddTool("firmware", "Firmware…", Ui.P.Muted);
-            }
-            AddTool("testbrick", "Test brick", Ui.P.Green);
-            AddTool("testtools", "Test tools", Ui.P.Blue);
-            side.Invalidate();
-        }
-
-        void AddTool(string id, string label, Color swatch)
-        {
-            side.Tools.Add(new SideItem { Id = id, Label = I18n.T(label), Swatch = swatch });
         }
 
         void UpdateMode()
         {
-            RebuildTools();
-            settings.NxtMode = IsNxt;
-            if (IsHandleCreated) Relayout();
-            settings.Invalidate(true);
-            tb.ModeText = IsNxt ? "NXC  ·  NXT" : "NQC  ·  RCX / Scout";
+            ClosePanels();
+            toolsPanel.Build(IsNxt);
+            settings.NxtMode = bottom.NxtMode = IsNxt;
+            top.ModeNqc.Selected = !IsNxt;
+            top.ModeNxc.Selected = IsNxt;
             status.RightText = IsNxt
                 ? I18n.T("NXC for the NXT  ·  compiled by nbc, sent over USB")
                 : I18n.T("NQC for the RCX, Scout and Spybot  ·  compiled and sent by nqc");
+            brickPanel.Note = status.RightText;
             status.Invalidate();
-            tb.Invalidate();
-            settings.CardTop.Invalidate();
+            if (IsHandleCreated) Relayout();
+            Invalidate(true);
         }
 
         /// Switching between the RCX and the NXT: an untouched sample program
@@ -466,26 +455,26 @@ namespace BrickCode
                 dirty = false;
             }
             UpdateChip();
-            side.Bricks[0].DotLevel = 0;
-            side.Bricks[1].DotLevel = 0;
+            brickPanel.Tower.Dot = brickPanel.Nxt.Dot = Color.Empty;
             // Choosing the NXT checks that it is there, so the dot is honest at once.
             if (IsNxt && IsHandleCreated && Visible)
                 BeginInvoke(new MethodInvoker(delegate { if (IsNxt) TestBrick(); }));
             brickKey = "No brick connected";
-            tb.StatusLevel = 0;
-            tb.StatusText = I18n.T(brickKey);
-            side.Invalidate();
+            brickBtn.Dot = Ui.P.Muted;
+            brickPanel.Status = I18n.T(brickKey);
             UpdateMode();
         }
 
         void UpdateChip()
         {
+            FileChip chip = top.Chip;
             chip.Badge = IsNxt ? "NXC" : "NQC";
             chip.FileName = filePath == null
                 ? I18n.T("untitled")
                 : Path.GetFileName(filePath);
             chip.Dirty = dirty;
             chip.Invalidate();
+            if (IsHandleCreated) top.Relayout();
             Text = chip.FileName + (dirty ? " •" : "") + "  -  " + App.Name;
         }
 
@@ -494,6 +483,9 @@ namespace BrickCode
             status.LeftText = text;
             status.Level = level;
             status.Invalidate();
+            head.StatusText = text;
+            head.Level = level;
+            head.Invalidate();
         }
 
         string brickKey = "No brick connected";
@@ -501,11 +493,12 @@ namespace BrickCode
         void SetBrick(int level, string text)
         {
             brickKey = text;
-            tb.StatusLevel = level;
-            tb.StatusText = I18n.T(text);
-            side.Bricks[IsNxt ? 1 : 0].DotLevel = level;
-            side.Invalidate();
-            Relayout();
+            Color light = level == 2 ? Ui.P.DotOk : level == 1 ? Ui.P.DotBusy : Ui.P.Muted;
+            brickBtn.Dot = light;
+            (IsNxt ? brickPanel.Nxt : brickPanel.Tower).Dot = light;
+            brickPanel.Status = I18n.T(text);
+            brickBtn.Invalidate();
+            brickPanel.Invalidate(true);
         }
 
         // -------------------------------------------------------------------
@@ -521,98 +514,54 @@ namespace BrickCode
         {
             if (ClientSize.Width < 50 || ClientSize.Height < 50) return;
             int W = ClientSize.Width, H = ClientSize.Height;
-            const int tbH = 60, sbW = 210, stH = 30, pad = 10, railW = 64, setW = 412, navH = 76;
+            const int topH = 62, bottomH = 84, headH = 46, stH = 30, navH = 76;
 
-            status.SetBounds(0, H - stH, W, stH);
-            nav.SetBounds(0, H - stH - navH, W, navH);
-            int bottom = H - stH - navH;
-
-            // HOME and ABOUT fill the whole window above the navigation.
+            // HOME and ABOUT keep the navigation and the status strip.
             bool code = screen == "code";
+            // behind the corners of the round buttons and the panels
+            BackColor = code ? Ui.P.EditorBg : Ui.P.Bg;
             home.Visible = screen == "home";
             aboutPage.Visible = screen == "about";
-            tb.Visible = code;
-            side.Visible = code;
-            editorCard.Visible = code;
-            railGear.Visible = code;
-            railTerm.Visible = code;
+            status.Visible = nav.Visible = !code;
+            top.Visible = bottom.Visible = head.Visible = editorCard.Visible = code;
+            brickBtn.Visible = toolsBtn.Visible = gearBtn.Visible = code;
+            console.Visible = splitter.Visible = code && consoleVisible;
             if (!code)
             {
-                settings.Visible = false;
-                splitter.Visible = false;
-                console.Visible = false;
-                home.SetBounds(0, 0, W, bottom);
-                aboutPage.SetBounds(0, 0, W, bottom);
+                ClosePanels();
+                status.SetBounds(0, H - stH, W, stH);
+                nav.SetBounds(0, H - stH - navH, W, navH);
+                home.SetBounds(0, 0, W, H - stH - navH);
+                aboutPage.SetBounds(0, 0, W, H - stH - navH);
                 return;
             }
 
-            tb.SetBounds(0, 0, W, tbH);
-            side.SetBounds(0, tbH, sbW, bottom - tbH);
+            top.SetBounds(0, 0, W, topH);
+            top.Relayout();
+            bottom.SetBounds(0, H - bottomH, W, bottomH);
+            bottom.Relayout();
 
-            LayoutToolbar(W, tbH);
+            // the editor keeps 200 pixels, the console takes what was asked
+            int ch = consoleVisible ? Math.Max(60, Math.Min(consoleH, bottom.Top - topH - headH - 200)) : 0;
+            head.SetBounds(0, bottom.Top - ch - headH, W, headH);
+            head.Relayout();
+            console.SetBounds(0, head.Bottom, W, ch);
+            int eh = head.Top - topH - (consoleVisible ? 5 : 0);
+            splitter.SetBounds(0, topH + eh, W, 5);
+            editorCard.SetBounds(0, topH, W, eh);
+            editor.SetBounds(8, 8, Math.Max(20, W - 12), Math.Max(20, eh - 16));
 
-            int cy0 = tbH, cy1 = bottom;
-            int sx = W;
-            if (settingsVisible)
+            // clear of the editor's scroll bar
+            FlatButton[] round = { brickBtn, toolsBtn, gearBtn };
+            for (int i = 0; i < 3; i++)
             {
-                sx = W - pad - setW;
-                settings.SetBounds(sx, cy0 + 4, setW, cy1 - cy0 - 10);
-                settings.Visible = true;
-                settings.Relayout();
+                round[i].Location = new Point(W - 26 - 46, topH + 12 + i * 54);
+                round[i].BringToFront();
             }
-            else settings.Visible = false;
-
-            int railX = sx - pad - railW;
-            railGear.SetBounds(railX, cy0 + 13, railW, 48);
-            railTerm.SetBounds(railX, cy0 + 69, railW, 48);
-
-            int ex0 = sbW + pad;
-            int ew = Math.Max(120, railX - pad - ex0);
-            int top = cy0 + 4;
-
-            int ch = consoleVisible ? Math.Min(consoleH, Math.Max(60, cy1 - top - 160)) : 0;
-            int sh = consoleVisible ? 12 : 0;
-            int eh = Math.Max(80, cy1 - pad - top - ch - sh);
-
-            editorCard.SetBounds(ex0, top, ew, eh);
-            editor.SetBounds(8, 8, Math.Max(20, ew - 16), Math.Max(20, eh - 16));
-
-            splitter.Visible = consoleVisible;
-            console.Visible = consoleVisible;
-            if (consoleVisible)
-            {
-                splitter.SetBounds(ex0, editorCard.Bottom, ew, sh);
-                console.SetBounds(ex0, splitter.Bottom, ew, ch);
-            }
-        }
-
-        void LayoutToolbar(int W, int tbH)
-        {
-            chip.SetBounds(62, 12, 176, 36);
-            plusBtn.SetBounds(248, 13, 34, 34);
-
-            int runW = 128, dlW = 132, cancelW = 80, gap = 8;
-            int x = W - 12 - runW;
-            btnRun.SetBounds(x, 12, runW, 36);
-            x -= gap + dlW;
-            btnDownload.SetBounds(x, 12, dlW, 36);
-            x -= gap + cancelW;
-            btnCancel.SetBounds(x, 12, cancelW, 36);
-
-            int modeW = 180, langW = 100;
-            int statusW;
-            using (Graphics g = CreateGraphics())
-                statusW = Dr.MeasureWidth(g, tb.StatusText, Ui.B(9.25f)) + 46;
-            int groupW = modeW + 12 + langW + 12 + statusW;
-            int leftEdge = plusBtn.Right + 16;
-            int rightEdge = btnCancel.Left - 16;
-            int gx = leftEdge + ((rightEdge - leftEdge) - groupW) / 2;
-            if (gx < leftEdge) gx = leftEdge;
-
-            tb.ModeRect = new Rectangle(gx, 14, modeW, 32);
-            langDd.SetBounds(gx + modeW + 12, 13, langW, 34);
-            tb.StatusRect = new Rectangle(gx + modeW + 12 + langW + 12, 13, statusW, 34);
-            tb.Invalidate();
+            PlacePanels();
+            brickPanel.BringToFront();
+            toolsPanel.BringToFront();
+            settings.BringToFront();
         }
 
         // -------------------------------------------------------------------
@@ -639,7 +588,7 @@ namespace BrickCode
             m.Items.Add(new ToolStripSeparator());
             AddItem(m, I18n.T("Home"), delegate { ShowScreen("home"); });
             AddItem(m, I18n.T("About"), delegate { ShowScreen("about"); });
-            m.Show(chip, new Point(0, chip.Height + 2));
+            m.Show(top.Chip, new Point(0, top.Chip.Height + 2));
         }
 
         /* The block editor is a single self-contained HTML page that ships
@@ -671,6 +620,7 @@ namespace BrickCode
         // -------------------------------------------------------------------
         void ShowScreen(string id)
         {
+            ClosePanels();
             screen = id;
             nav.Active = id;
             Relayout();
@@ -912,7 +862,8 @@ namespace BrickCode
         protected override void OnKeyDown(KeyEventArgs e)
         {
             base.OnKeyDown(e);
-            if (e.KeyCode == Keys.F5) { Compile(true); e.Handled = true; }
+            if (e.KeyCode == Keys.Escape) { ClosePanels(); e.Handled = true; }
+            else if (e.KeyCode == Keys.F5) { ClosePanels(); Compile(true); e.Handled = true; }
             else if (e.Control && e.KeyCode == Keys.S) { Save(e.Shift); e.Handled = true; }
             else if (e.Control && e.KeyCode == Keys.O) { OpenFile(); e.Handled = true; }
             else if (e.Control && e.KeyCode == Keys.N) { NewFile(); e.Handled = true; }
@@ -926,18 +877,12 @@ namespace BrickCode
         }
 
         // -------------------------------------------------------------------
-        // Side bar actions
+        // What the panels can do
         // -------------------------------------------------------------------
         void SideAction(string id)
         {
             switch (id)
             {
-                case "settings":
-                    settingsVisible = !settingsVisible;
-                    side.SettingsActive = settingsVisible;
-                    side.Invalidate();
-                    Relayout();
-                    break;
                 case "tower":
                     if (IsNxt) SelectTarget("RCX2");
                     DetectPort();
@@ -954,6 +899,11 @@ namespace BrickCode
                 case "nxtlog": NxtFetch.Start(this, this, "*.csv", LogNxt, null); break;
                 case "datalog": Brick("datalog", null, 60000, "Running command…"); break;
                 case "firmware": PickFirmware(); break;
+                case "run": Brick("run", null, 30000, "Running command…"); break;
+                case "clear": Brick("clear", null, 60000, "Running command…"); break;
+                case "stop": Brick("clear", null, 15000, "Running command…"); break;
+                case "near": Brick("near", null, 20000, "Running command…"); break;
+                case "far": Brick("far", null, 20000, "Running command…"); break;
                 case "testbrick": TestBrick(); break;
                 case "testtools": CheckTools(); break;
             }
@@ -997,13 +947,7 @@ namespace BrickCode
                 if (d.ShowDialog(this) == DialogResult.OK)
                 {
                     settings.Firmware.Text = d.FileName;
-                    if (!settingsVisible)
-                    {
-                        settingsVisible = true;
-                        side.SettingsActive = true;
-                        side.Invalidate();
-                        Relayout();
-                    }
+                    if (!settings.Visible) TogglePanel(settings, gearBtn);
                 }
             }
         }
@@ -1149,7 +1093,7 @@ namespace BrickCode
 
         string SlotText()
         {
-            string s = settings.Slot.SelectedItem;
+            string s = bottom.Slot.SelectedItem;
             return s.Length == 0 ? "1" : s;
         }
 
@@ -1604,7 +1548,7 @@ namespace BrickCode
             if (s.IsDatalog)
             {
                 datalog.Clear();
-                console.SaveBtn.Visible = false;
+                head.SaveBtn.Visible = false;
             }
 
             StringBuilder line = new StringBuilder("$ ");
@@ -1734,7 +1678,7 @@ namespace BrickCode
                     if (datalogCapture && Datalog.ParseLine(text, out row))
                     {
                         datalog.Add(row);
-                        console.SaveBtn.Visible = true;
+                        head.SaveBtn.Visible = true; head.Relayout();
                     }
                 });
             }
@@ -1793,9 +1737,9 @@ namespace BrickCode
 
         void SetBusy(bool busy)
         {
-            btnRun.Enabled = !busy;
-            btnDownload.Enabled = !busy;
-            btnCancel.Enabled = busy;
+            bottom.Run.Enabled = !busy;
+            bottom.Download.Enabled = !busy;
+            bottom.Stop.Enabled = busy;
         }
 
         void CancelRun()
@@ -1856,17 +1800,13 @@ namespace BrickCode
                             break;
                         case "slot":
                             if (int.TryParse(v, out n) && n >= 1 && n <= 5)
-                                settings.Slot.Select(n - 1, false);
+                                bottom.Slot.Select(n - 1, false);
                             break;
                         case "port": settings.Port.Text = v; break;
                         case "firmware": settings.Firmware.Text = v; break;
                         case "shutoff": settings.Shutoff.Text = v; break;
                         case "consoleH": if (int.TryParse(v, out n) && n > 60) consoleH = n; break;
                         case "console": consoleVisible = v == "1"; break;
-                        case "settings":
-                            settingsVisible = v == "1";
-                            side.SettingsActive = settingsVisible;
-                            break;
                         case "w": if (int.TryParse(v, out n) && n >= 1000) Width = n; break;
                         case "h": if (int.TryParse(v, out n) && n >= 660) Height = n; break;
                     }
@@ -1886,13 +1826,12 @@ namespace BrickCode
                 sb.AppendLine("dark=" + (dark ? "1" : "0"));
                 sb.AppendLine("lang=" + (I18n.Spanish ? "es" : "en"));
                 sb.AppendLine("target=" + settings.Target.SelectedItem);
-                sb.AppendLine("slot=" + settings.Slot.SelectedItem);
+                sb.AppendLine("slot=" + bottom.Slot.SelectedItem);
                 sb.AppendLine("port=" + settings.Port.Text);
                 sb.AppendLine("firmware=" + settings.Firmware.Text);
                 sb.AppendLine("shutoff=" + settings.Shutoff.Text);
                 sb.AppendLine("consoleH=" + consoleH.ToString(CultureInfo.InvariantCulture));
                 sb.AppendLine("console=" + (consoleVisible ? "1" : "0"));
-                sb.AppendLine("settings=" + (settingsVisible ? "1" : "0"));
                 sb.AppendLine("w=" + Width.ToString(CultureInfo.InvariantCulture));
                 sb.AppendLine("h=" + Height.ToString(CultureInfo.InvariantCulture));
                 File.WriteAllText(p, sb.ToString());

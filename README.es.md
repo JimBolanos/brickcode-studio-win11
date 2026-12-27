@@ -61,6 +61,9 @@ No hace falta driver ni Python para esto: Zadig es solo para la torre y, a veces
 el NXT. La guía completa, con una sección por ladrillo, está en la
 [guía de usuario](https://github.com/JimBolanos/brickcode-studio-apple-linux/blob/main/docs/USER_GUIDE.es.md#12-pybricks-el-ev3-y-los-hubs-powered-up).
 
+> **Nuevo en la 2.8.0:** una pantalla de código nueva con el estilo del Dashboard,
+> igual en todas las plataformas, y un icono nuevo.
+>
 > **Nuevo en la 2.7.0:** **Registro del NXT** guarda los archivos `.csv` que tu
 > programa grabó en el NXT, y **Guardar en el computador…** del Explorador NXT
 > guarda cualquier archivo. Se probó con un NXT simulado, todavía no con uno real.
@@ -249,25 +252,27 @@ donde eliges el ladrillo: RCX, Scout, Spybot, NXT y EV3 arriba; BOOST, Essential
 Technic, SPIKE e Inventor abajo. BLOQUES abre un menú pequeño para elegir el editor de bloques. Las
 demás partes de abajo pertenecen a CÓDIGO.
 
-**Barra superior** — la ficha del archivo (haz clic para Nuevo / Abrir / Guardar /
-Guardar como / los editores de bloques / Inicio / Acerca de), `+` para un programa nuevo, el modo `NQC · RCX / Scout`,
-el idioma, el estado del ladrillo, y **Cancelar**, **Descargar** y **Ejecutar (F5)**.
-
-**Barra lateral** — la torre RCX con su punto de estado, y las herramientas: Control
-remoto, Registro de datos, Firmware, Probar ladrillo, Probar herramientas. **Ajustes**,
-abajo, abre el panel de la derecha.
+**Barra superior** — la casita vuelve al Dashboard; la ficha del archivo (haz clic para
+Nuevo / Abrir / Guardar / Guardar como / los editores de bloques / Inicio / Acerca de);
+`+` para un programa nuevo; y `NQC · RCX / Scout` o `NXC · NXT`.
 
 **Editor** — resaltado de NQC y números de línea. Cuando `nqc` reporta un error, la
-línea queda marcada y el editor se desplaza hasta ella.
+línea queda marcada y el editor se desplaza hasta ella. Encima flotan tres botones
+redondos:
 
-**Consola** — todo lo que imprime `nqc`, debajo del comando que lo produjo.
+- **Estado del ladrillo** — si la torre RCX o el NXT están conectados.
+- **Herramientas** — Control remoto, VLL, Registro de datos, Firmware, Probar ladrillo,
+  Probar herramientas, y en el ladrillo Ejecutar programa, Borrar ladrillo, IR cerca e
+  IR lejos.
+- **Ajustes** — modelo (`-T`), tema del editor, idioma, archivo de firmware, puerto de
+  la torre, apagado automático, y una caja de argumentos libres para `nqc` con historial
+  con las flechas arriba/abajo.
 
-**Panel de ajustes** — modelo (`-T`), ranura de programa (`-pgm`), tema del editor,
-las utilidades del ladrillo, el puerto de la torre, el apagado automático, y una caja
-de argumentos libres para `nqc` con historial con las flechas arriba/abajo.
+**Consola** — todo lo que imprime `nqc`, debajo del comando que lo produjo. Empieza
+abierta; el botón `>_` la cierra.
 
-Con el NXT elegido, el editor escribe NXC y la barra lateral y el panel cambian a las
-herramientas del NXT (Probar ladrillo, Detener programa, Explorador NXT, Pantalla NXT, Registro del NXT):
+**Barra inferior del código** — **Código / Bloques**, la ranura de programa, y
+**Descargar**, **Detener** y **Ejecutar (F5)**.
 
 **Registro de datos** — púlsalo con el RCX frente a la torre y la consola muestra lo
 que tu programa grabó con `AddToDatalog`, un valor por línea (`Sensor 1: 45`).
@@ -277,6 +282,10 @@ temporizadores cuentan en décimas de segundo y el reloj en minutos. Se probó c
 torre simulada, todavía no con un RCX real.
 
 ![El registro de datos y el botón Guardar registro](docs/screenshot-datalog-es.png)
+
+Con el NXT elegido, el editor escribe NXC, **USB** toma el lugar de la ranura de
+programa, y las herramientas son las del NXT: Explorador NXT, Pantalla NXT, Registro
+del NXT, Detener programa, Probar ladrillo y Probar herramientas.
 
 ![Modo NXT](docs/screenshot-nxt-en.png)
 
@@ -322,7 +331,7 @@ copia limpia, así se ve exactamente qué se tocó.
 
 ## Idiomas
 
-Inglés y español, con **EN / ES** en INICIO o desde la barra superior — toda la
+Inglés y español, con **EN / ES** en INICIO o en Ajustes — toda la
 interfaz, los mensajes de la consola y los diálogos. Los editores de bloques están
 en inglés.
 
@@ -351,7 +360,8 @@ instalar. El código está en `src/`; los archivos principales:
 |---|---|
 | `Core.cs` | constantes, traducciones, paleta, ayudas de dibujo, el icono |
 | `Controls.cs` | botones, campos, desplegables, tarjetas, el editor, la consola |
-| `Chrome.cs` | barra superior, ficha del archivo, barra lateral, barra de estado |
+| `Chrome.cs` | ficha del archivo, barra de estado, consola |
+| `CodeScreen.cs` | las barras de la pantalla de código y los paneles sobre el editor |
 | `Panels.cs` | panel de ajustes, ventana del control remoto, Acerca de |
 | `Main.cs` | distribución, acciones y el lanzador de nqc |
 | `Update.cs` | la consulta de versiones nuevas (pruebas en `test\`) |

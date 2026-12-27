@@ -183,11 +183,11 @@ namespace BrickCode
             note.SetBounds(18, 356, 424, 36);
             Controls.Add(note);
 
-            Style(bRefresh, I18n.T("Refresh"), Ui.P.Blue, new Rectangle(18, 400, 100, 40));
-            Style(bRun, I18n.T("Run"), Ui.P.Green, new Rectangle(126, 400, 80, 40));
-            Style(bSend, I18n.T("Send file…"), Ui.P.Magenta, new Rectangle(214, 400, 120, 40));
-            Style(bDelete, I18n.T("Delete"), Ui.P.Red, new Rectangle(342, 400, 100, 40));
-            Style(bSave, I18n.T("Save to computer…"), Ui.P.Magenta, new Rectangle(18, 448, 424, 40));
+            Style(bRefresh, I18n.T("Refresh"), Color.Empty, new Rectangle(18, 400, 100, 40));
+            Style(bRun, I18n.T("Run"), Color.Empty, new Rectangle(126, 400, 80, 40));
+            Style(bSend, I18n.T("Send file…"), Color.Empty, new Rectangle(214, 400, 120, 40));
+            Style(bDelete, I18n.T("Delete"), Ui.P.Stop, new Rectangle(342, 400, 100, 40));
+            Style(bSave, I18n.T("Save to computer…"), Ui.P.Blue, new Rectangle(18, 448, 424, 40));
             bRefresh.Click += delegate { Reload(); };
             bSave.Click += delegate { SaveSelected(); };
             bRun.Click += delegate { RunSelected(); };
@@ -198,12 +198,10 @@ namespace BrickCode
             Shown += delegate { Reload(); };
         }
 
-        void Style(FlatButton b, string text, Color fill, Rectangle r)
+        void Style(FlatButton b, string text, Color tint, Rectangle r)
         {
             b.Text = text;
-            b.Fill = fill;
-            b.FgColor = Color.White;
-            b.Radius = 10;
+            b.Tint = tint;
             b.Bounds = r;
             Controls.Add(b);
         }
@@ -375,12 +373,39 @@ namespace BrickCode
     // -----------------------------------------------------------------------
     class NxtScreenForm : Form
     {
-        const int BrickW = 380, BrickH = 440, LcdX = 40, LcdY = 46, Zoom = 3;
-        static readonly Rectangle[] KeyBoxes =
+        // The keys in the units of the NXT drawing: left, enter, right, exit.
+        static readonly RectangleF[] Keys4 =
         {
-            new Rectangle(44, 284, 60, 56), new Rectangle(154, 278, 72, 66),
-            new Rectangle(276, 284, 60, 56), new Rectangle(160, 358, 60, 30)
+            new RectangleF(46, 150, 28, 26), new RectangleF(86, 146, 34, 34),
+            new RectangleF(132, 150, 28, 26), new RectangleF(88, 188, 30, 17)
         };
+
+        /// Where the drawing lands in a window of this size: scale and origin.
+        static double Fit(Size client, out double ox, out double oy)
+        {
+            int w = client.Width - 40, h = client.Height - 90;
+            double s = Math.Min(w / 210.0, h / 272.0) * 266.0 / 266.1;
+            ox = 20 + w / 2.0 - s * (3.8 + 202.2) / 2;
+            oy = 10 + h / 2.0 - s * 266.1 / 2;
+            return s;
+        }
+
+        /// The NXT button under a point, 1-4, or 0.
+        internal static int KeyAt(Size client, Point p)
+        {
+            double ox, oy, s = Fit(client, out ox, out oy);
+            float x = (float)((p.X - ox) / s), y = (float)((p.Y - oy) / s);
+            for (int i = 0; i < 4; i++)
+                if (RectangleF.Inflate(Keys4[i], 3, 3).Contains(x, y)) return i + 1;
+            return 0;
+        }
+
+        internal static Point KeyCentre(Size client, int i)
+        {
+            double ox, oy, s = Fit(client, out ox, out oy);
+            return new Point((int)(ox + s * (Keys4[i].X + Keys4[i].Width / 2)),
+                             (int)(oy + s * (Keys4[i].Y + Keys4[i].Height / 2)));
+        }
 
         readonly MainForm owner;
         readonly FlatButton bConnect = new FlatButton();
@@ -403,20 +428,18 @@ namespace BrickCode
             KeyPreview = true;
             SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer |
                      ControlStyles.UserPaint, true);
-            ClientSize = new Size(BrickW + 40, BrickH + 90);
+            ClientSize = new Size(460, 634);
             Icon = BrickIcon.WindowIcon();
 
             bConnect.Text = I18n.T("Connect");
-            bConnect.Fill = Ui.P.Blue;
-            bConnect.FgColor = Color.White;
-            bConnect.Radius = 10;
-            bConnect.Bounds = new Rectangle(20, BrickH + 30, 110, 36);
+            bConnect.Tint = Ui.P.Green;
+            bConnect.Bounds = new Rectangle(20, ClientSize.Height - 60, 130, 38);
             bConnect.Click += delegate { Connect(); };
             Controls.Add(bConnect);
 
             status.ForeColor = Ui.P.Muted;
             status.Font = Ui.F(8.75f);
-            status.SetBounds(140, BrickH + 24, BrickW - 120, 48);
+            status.SetBounds(162, ClientSize.Height - 66, ClientSize.Width - 180, 48);
             status.TextAlign = ContentAlignment.MiddleLeft;
             status.Text = I18n.T("Not connected");
             Controls.Add(status);
@@ -543,17 +566,11 @@ namespace BrickCode
             SendCmd("release " + b);
         }
 
-        Point Logical(Point p)
-        {
-            return new Point(p.X - 20, p.Y - 10);
-        }
-
         protected override void OnMouseDown(MouseEventArgs e)
         {
             base.OnMouseDown(e);
-            Point p = Logical(e.Location);
-            for (int i = 0; i < 4; i++)
-                if (KeyBoxes[i].Contains(p)) { Press(i + 1); return; }
+            int b = KeyAt(ClientSize, e.Location);
+            if (b != 0) Press(b);
         }
 
         protected override void OnMouseUp(MouseEventArgs e)
@@ -584,94 +601,41 @@ namespace BrickCode
             base.OnKeyUp(e);
         }
 
-        static GraphicsPath Rounded(float x, float y, float w, float h, float r)
-        {
-            GraphicsPath gp = new GraphicsPath();
-            gp.AddArc(x, y, 2 * r, 2 * r, 180, 90);
-            gp.AddArc(x + w - 2 * r, y, 2 * r, 2 * r, 270, 90);
-            gp.AddArc(x + w - 2 * r, y + h - 2 * r, 2 * r, 2 * r, 0, 90);
-            gp.AddArc(x, y + h - 2 * r, 2 * r, 2 * r, 90, 90);
-            gp.CloseFigure();
-            return gp;
-        }
-
         protected override void OnPaint(PaintEventArgs e)
         {
             base.OnPaint(e);
             Graphics g = e.Graphics;
-            g.SmoothingMode = SmoothingMode.AntiAlias;
-            g.TranslateTransform(20, 10);
+            double ox, oy, k = Fit(ClientSize, out ox, out oy);
 
-            // body
-            using (GraphicsPath body = Rounded(1, 1, BrickW - 2, BrickH - 2, 24))
-            {
-                using (LinearGradientBrush lb = new LinearGradientBrush(new Rectangle(0, 0, BrickW, BrickH),
-                    Color.FromArgb(245, 245, 245), Color.FromArgb(220, 220, 220), 90f))
-                    g.FillPath(lb, body);
-                using (Pen pen = new Pen(Color.FromArgb(178, 178, 178), 1.5f))
-                    g.DrawPath(pen, body);
-            }
-            using (GraphicsPath strip = Rounded(2, 2, BrickW - 4, 30, 22))
-            using (SolidBrush sb = new SolidBrush(Color.FromArgb(204, 204, 204)))
-            {
-                g.FillPath(sb, strip);
-                g.FillRectangle(sb, 2, 17, BrickW - 4, 15);
-            }
-            using (Font f = new Font("Segoe UI", 8.5f, FontStyle.Bold))
-            using (SolidBrush tb = new SolidBrush(Color.FromArgb(107, 107, 107)))
-            {
-                string[] ports = { "A", "B", "C" };
-                for (int i = 0; i < 3; i++) g.DrawString(ports[i], f, tb, 70 + i * 60, 8);
-                g.DrawString("USB", f, tb, 300, 8);
-            }
+            // the brick as the dashboard draws it, at full size
+            int w = ClientSize.Width - 40, h = ClientSize.Height - 90;
+            int vw = (int)(w / Bk.BkScale), vh = (int)(h / Bk.BkScale);
+            Bk.DrawNxt(new Cr(g, 20 + (w - vw) / 2.0, 10 + (h - vh) / 2.0), vw, vh);
 
-            // LCD
-            using (GraphicsPath bezel = Rounded(LcdX - 8, LcdY - 8, 100 * Zoom + 16, 64 * Zoom + 16, 8))
-            using (SolidBrush bb = new SolidBrush(Color.FromArgb(38, 38, 38)))
-                g.FillPath(bb, bezel);
-            using (SolidBrush lcd = new SolidBrush(Color.FromArgb(199, 214, 184)))
-                g.FillRectangle(lcd, LcdX, LcdY, 100 * Zoom, 64 * Zoom);
+            // the 100 x 64 display, centred on the drawing's screen
+            int z = Math.Max(1, (int)(k * 1.05));
+            int lx = (int)(ox + 103 * k) - 50 * z, ly = (int)(oy + 82 * k) - 32 * z;
             g.SmoothingMode = SmoothingMode.None;
             using (SolidBrush ink = new SolidBrush(Color.FromArgb(13, 20, 13)))
-            {
                 for (int y = 0; y < 64; y++)
                     for (int x = 0; x < 100; x++)
                         if (((pixels[(y / 8) * 100 + x] >> (y % 8)) & 1) != 0)
-                            g.FillRectangle(ink, LcdX + x * Zoom, LcdY + y * Zoom, Zoom, Zoom);
-            }
+                            g.FillRectangle(ink, lx + x * z, ly + y * z, z, z);
             g.SmoothingMode = SmoothingMode.AntiAlias;
 
-            // keys
-            for (int i = 0; i < 4; i++)
+            if (held == 0) return;                      // darken the pressed key
+            RectangleF key = Keys4[held - 1];
+            float px = (float)(ox + k * key.X), py = (float)(oy + k * key.Y);
+            float pw = (float)(k * key.Width), ph = (float)(k * key.Height);
+            using (SolidBrush shade = new SolidBrush(Color.FromArgb(70, 0, 0, 0)))
             {
-                Rectangle k = KeyBoxes[i];
-                double dim = held == i + 1 ? 0.8 : 1.0;
-                if (i == 1)
+                if (held == 1 || held == 3)             // the arrows point outward
                 {
-                    using (GraphicsPath gp = Rounded(k.X, k.Y, k.Width, k.Height, 12))
-                    using (SolidBrush ob = new SolidBrush(Color.FromArgb((int)(245 * dim), (int)(138 * dim), (int)(31 * dim))))
-                        g.FillPath(ob, gp);
+                    float tip = held == 1 ? px : px + pw, back = held == 1 ? px + pw : px;
+                    g.FillPolygon(shade, new PointF[] { new PointF(tip, py + ph / 2),
+                                                        new PointF(back, py), new PointF(back, py + ph) });
                 }
-                else if (i == 3)
-                {
-                    using (GraphicsPath gp = Rounded(k.X, k.Y, k.Width, k.Height, 8))
-                    using (SolidBrush xb = new SolidBrush(Color.FromArgb((int)(173 * dim), (int)(173 * dim), (int)(173 * dim))))
-                        g.FillPath(xb, gp);
-                }
-                else
-                {
-                    PointF[] tri = i == 0
-                        ? new PointF[] { new PointF(k.X + 3, k.Y + k.Height / 2f), new PointF(k.Right - 3, k.Y + 3), new PointF(k.Right - 3, k.Bottom - 3) }
-                        : new PointF[] { new PointF(k.Right - 3, k.Y + k.Height / 2f), new PointF(k.X + 3, k.Y + 3), new PointF(k.X + 3, k.Bottom - 3) };
-                    Color c = Color.FromArgb((int)(196 * dim), (int)(196 * dim), (int)(196 * dim));
-                    using (SolidBrush ab = new SolidBrush(c))
-                    using (Pen ap = new Pen(c, 6f))
-                    {
-                        ap.LineJoin = LineJoin.Round;
-                        g.FillPolygon(ab, tri);
-                        g.DrawPolygon(ap, tri);
-                    }
-                }
+                else g.FillRectangle(shade, px, py, pw, ph);
             }
         }
     }
@@ -713,16 +677,14 @@ namespace BrickCode
             beep.SetBounds(16, 104, 200, 16);
             Controls.Add(beep);
             for (int i = 0; i < 5; i++)
-                Add(new Rectangle(28 + i * 56, 128, 48, 38), (i + 1).ToString(), Ui.P.Yellow, 4 + i);
+                Add(new Rectangle(28 + i * 56, 128, 48, 38), (i + 1).ToString(), Color.Empty, 4 + i);
         }
 
         void Add(Rectangle r, string text, Color fill, int code)
         {
             FlatButton b = new FlatButton();
             b.Text = text;
-            b.Fill = fill;
-            b.FgColor = Color.White;
-            b.Radius = 9;
+            b.Tint = fill;
             b.Bounds = r;
             b.Click += delegate { owner.RunVll(code); };
             Controls.Add(b);

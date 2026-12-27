@@ -7,6 +7,8 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
+using System.Drawing.Text;
+using System.IO;
 using System.Runtime.InteropServices;
 using System.Text.RegularExpressions;
 using System.Windows.Forms;
@@ -59,22 +61,68 @@ namespace BrickCode
     }
 
     // -----------------------------------------------------------------------
-    // Flat rounded button
+    // Orbitron, the lettering of the dashboard. It sits beside the exe; without
+    // it everything falls back to Segoe UI bold.
+    // -----------------------------------------------------------------------
+    static class Fonts
+    {
+        static readonly PrivateFontCollection own = new PrivateFontCollection();
+        static readonly Dictionary<float, Font> cache = new Dictionary<float, Font>();
+        static FontFamily family;
+
+        static Fonts()
+        {
+            try
+            {
+                string file = Path.Combine(Path.GetDirectoryName(Application.ExecutablePath),
+                                           "Orbitron-ExtraBold.ttf");
+                if (!File.Exists(file)) return;
+                own.AddFontFile(file);
+                if (own.Families.Length > 0) family = own.Families[0];
+            }
+            catch (Exception) { }
+        }
+
+        public static bool HasOrbitron { get { return family != null; } }
+
+        /// A font of its own, for the caller to dispose.
+        public static Font New(float size)
+        {
+            if (family == null) return new Font("Segoe UI", size, FontStyle.Bold);
+            FontStyle st = family.IsStyleAvailable(FontStyle.Regular) ? FontStyle.Regular : FontStyle.Bold;
+            return new Font(family, size, st, GraphicsUnit.Point);
+        }
+
+        /// A shared font: never dispose it.
+        public static Font O(float size)
+        {
+            if (family == null) return Ui.B(size);
+            Font f;
+            if (cache.TryGetValue(size, out f)) return f;
+            f = New(size);
+            cache[size] = f;
+            return f;
+        }
+    }
+
+    enum IconKind { None, Home, Brick, Tools, Gear, Console, Download, Stop, Play, Plus }
+
+    // -----------------------------------------------------------------------
+    // Outlined pill button. Grey unless it has a Tint (blue Download, green
+    // Run, red Stop); magenta when selected.
     // -----------------------------------------------------------------------
     class FlatButton : Control
     {
-        public Color Fill = Color.Gray;
-        public Color FgColor = Color.White;
-        public Color BorderColor = Color.Empty;
-        public int Radius = 10;
-        public bool Bold = true;
-        public float FontSize = 9.75f;
-        public string Glyph = null;          // drawn before the text
-        public Font GlyphFont = null;
-        public int GlyphGap = 7;
-        public ContentAlignment Align = ContentAlignment.MiddleCenter;
+        public Color Tint = Color.Empty;
+        public Color Under = Color.Empty;    // behind the pill; the parent's colour if empty
+        public Color Dot = Color.Empty;      // a status light
+        bool selected;
+        public bool Selected { get { return selected; } set { selected = value; Invalidate(); } }
+        public bool Bare;                    // no outline until selected
+        public IconKind Icon = IconKind.None;
+        public float FontSize = 8.25f;
 
-        bool hover, down;
+        bool hover;
 
         public FlatButton()
         {
@@ -86,56 +134,111 @@ namespace BrickCode
         }
 
         protected override void OnMouseEnter(EventArgs e) { hover = true; Invalidate(); base.OnMouseEnter(e); }
-        protected override void OnMouseLeave(EventArgs e) { hover = false; down = false; Invalidate(); base.OnMouseLeave(e); }
-        protected override void OnMouseDown(MouseEventArgs e) { down = true; Invalidate(); base.OnMouseDown(e); }
-        protected override void OnMouseUp(MouseEventArgs e) { down = false; Invalidate(); base.OnMouseUp(e); }
+        protected override void OnMouseLeave(EventArgs e) { hover = false; Invalidate(); base.OnMouseLeave(e); }
         protected override void OnEnabledChanged(EventArgs e) { Invalidate(); base.OnEnabledChanged(e); }
         protected override void OnTextChanged(EventArgs e) { base.OnTextChanged(e); Invalidate(); }
+
+        /// The width the label needs, outline and air included.
+        public int LabelWidth(Graphics g)
+        {
+            return Dr.MeasureWidth(g, Text.ToUpper(), Fonts.O(FontSize)) + 30;
+        }
 
         protected override void OnPaint(PaintEventArgs e)
         {
             Graphics g = e.Graphics;
             Dr.Quality(g);
-            Rectangle r = new Rectangle(0, 0, Width, Height);
+            Color under = Under != Color.Empty ? Under : Parent != null ? Parent.BackColor : Ui.P.Bg;
+            using (SolidBrush b = new SolidBrush(under))
+                g.FillRectangle(b, ClientRectangle);
 
-            Color fill = Fill;
+            Rectangle r = new Rectangle(1, 1, Width - 3, Height - 3);
+            Color line = Selected ? Ui.P.Sel : Tint != Color.Empty ? Tint : Palette.Mix(under, Ui.P.Muted, 0.55);
+            Color ink = Tint != Color.Empty ? Tint : Bare && !Selected ? Ui.P.Muted : Ui.P.Fg;
             if (!Enabled)
-                fill = Palette.Mix(fill, Ui.P.Bg, 0.55);
-            else if (down)
-                fill = Palette.Darken(fill, 0.88);
-            else if (hover)
-                fill = Palette.Mix(fill, Ui.P.Dark ? Color.White : Color.Black, 0.10);
-
-            Dr.Fill(g, r, Radius, fill);
-            if (BorderColor != Color.Empty)
-                Dr.Border(g, r, Radius, BorderColor);
-
-            Color fg = Enabled ? FgColor : Palette.Mix(FgColor, fill, 0.55);
-            Font f = Bold ? Ui.B(FontSize) : Ui.F(FontSize);
-
-            string text = Text == null ? "" : Text;
-            if (!string.IsNullOrEmpty(Glyph))
             {
-                Font gf = GlyphFont != null ? GlyphFont : Ui.Sym(FontSize);
-                int gw = Dr.MeasureWidth(g, Glyph, gf);
-                int tw = Dr.MeasureWidth(g, text, f);
-                int total = gw + (text.Length > 0 ? GlyphGap + tw : 0);
-                int x = (Width - total) / 2;
-                if (Align == ContentAlignment.MiddleLeft) x = 12;
-                Dr.TextLeft(g, Glyph, gf, fg, new Rectangle(x, 0, gw + 4, Height));
-                if (text.Length > 0)
-                    Dr.TextLeft(g, text, f, fg,
-                        new Rectangle(x + gw + GlyphGap, 0, tw + 6, Height));
+                line = Palette.Mix(under, line, 0.45);
+                ink = Palette.Mix(under, ink, 0.45);
             }
-            else if (Align == ContentAlignment.MiddleLeft)
-                Dr.TextLeft(g, text, f, fg, new Rectangle(12, 0, Width - 18, Height));
+            using (GraphicsPath p = Dr.Round(r, r.Height / 2))
+            {
+                if (hover && Enabled)
+                    using (SolidBrush b = new SolidBrush(Palette.Mix(under, Ui.P.Muted, 0.18)))
+                        g.FillPath(b, p);
+                if (!Bare || Selected)
+                    using (Pen pen = new Pen(line, 2f))
+                        g.DrawPath(pen, p);
+            }
+
+            if (Icon != IconKind.None) DrawIcon(g, ink);
+            else if (Text == "▲" || Text == "▼")
+                Dr.TextCenter(g, Text, Ui.Sym(10f), ink, ClientRectangle);
             else
-                Dr.TextCenter(g, text, f, fg, r);
+                Dr.TextCenter(g, Text.ToUpper(), Fonts.O(FontSize), ink, ClientRectangle);
+
+            if (Dot != Color.Empty) Dr.Dot(g, Width - 8, 8, 9, Dot);
+        }
+
+        /// The same little drawings as the Mac / Linux edition, on a 24 x 24 grid.
+        void DrawIcon(Graphics g, Color c)
+        {
+            Cr cr = new Cr(g, (Width - 22) / 2.0, (Height - 22) / 2.0);
+            cr.Scale(22 / 24.0, 22 / 24.0);
+            cr.SetSourceRgb(c.R / 255.0, c.G / 255.0, c.B / 255.0);
+            cr.SetLineWidth(1.8);
+            cr.SetCapRound();
+            cr.SetJoinRound();
+            cr.NewPath();
+            switch (Icon)
+            {
+                case IconKind.Home:
+                    cr.MoveTo(3, 11); cr.LineTo(12, 4); cr.LineTo(21, 11);
+                    cr.MoveTo(5, 10); cr.LineTo(5, 20); cr.LineTo(10, 20); cr.LineTo(10, 14);
+                    cr.LineTo(14, 14); cr.LineTo(14, 20); cr.LineTo(19, 20); cr.LineTo(19, 10);
+                    break;
+                case IconKind.Brick:
+                    cr.Rectangle(6, 3, 12, 18);
+                    cr.Rectangle(9, 6, 6, 5);
+                    cr.NewSubPath(); cr.Arc(12, 16, 1.6, 0, 2 * Math.PI);
+                    break;
+                case IconKind.Tools:
+                    cr.NewSubPath(); cr.Arc(15.5, 8.5, 4.5, -0.1, 4.8);
+                    cr.MoveTo(12.5, 11.5); cr.LineTo(5, 19);
+                    break;
+                case IconKind.Gear:
+                    cr.NewSubPath(); cr.Arc(12, 12, 4, 0, 2 * Math.PI);
+                    for (int i = 0; i < 8; i++)
+                    {
+                        double a = i * Math.PI / 4;
+                        cr.MoveTo(12 + 6.5 * Math.Cos(a), 12 + 6.5 * Math.Sin(a));
+                        cr.LineTo(12 + 9 * Math.Cos(a), 12 + 9 * Math.Sin(a));
+                    }
+                    break;
+                case IconKind.Console:
+                    cr.Rectangle(3, 4, 18, 16);
+                    cr.MoveTo(7, 9); cr.LineTo(10, 12); cr.LineTo(7, 15);
+                    cr.MoveTo(12, 15); cr.LineTo(17, 15);
+                    break;
+                case IconKind.Download:
+                    cr.MoveTo(12, 4); cr.LineTo(12, 15);
+                    cr.MoveTo(7, 11); cr.LineTo(12, 16); cr.LineTo(17, 11);
+                    cr.MoveTo(5, 20); cr.LineTo(19, 20);
+                    break;
+                case IconKind.Plus:
+                    cr.MoveTo(12, 6); cr.LineTo(12, 18);
+                    cr.MoveTo(6, 12); cr.LineTo(18, 12);
+                    break;
+                case IconKind.Stop:
+                    cr.Rectangle(7, 7, 10, 10); cr.Fill();
+                    return;
+                case IconKind.Play:
+                    cr.MoveTo(8, 5); cr.LineTo(19, 12); cr.LineTo(8, 19); cr.ClosePath(); cr.Fill();
+                    return;
+            }
+            cr.Stroke();
         }
     }
 
-    // -----------------------------------------------------------------------
-    // Text field with a rounded border and a placeholder
     // -----------------------------------------------------------------------
     class EntryBox : Control
     {
@@ -233,9 +336,7 @@ namespace BrickCode
         public List<string> Items = new List<string>();
         public int SelectedIndex = 0;
         public int Radius = 9;
-        public bool Bold = false;
-        public float FontSize = 9.75f;
-        public bool Flat = false;        // no border, used in the toolbar
+        public float FontSize = 8.25f;
         public event EventHandler SelectionChanged;
 
         bool hover;
@@ -301,15 +402,20 @@ namespace BrickCode
         {
             Graphics g = e.Graphics;
             Dr.Quality(g);
-            Rectangle r = new Rectangle(0, 0, Width, Height);
-            Color fill = Ui.P.Field;
-            if (hover) fill = Palette.Mix(fill, Ui.P.Dark ? Color.White : Color.Black, 0.07);
-            Dr.Fill(g, r, Radius, fill);
-            if (!Flat) Dr.Border(g, r, Radius, Ui.P.Border);
+            Color under = Parent != null ? Parent.BackColor : Ui.P.Bg;
+            using (SolidBrush b = new SolidBrush(under))
+                g.FillRectangle(b, ClientRectangle);
+            using (GraphicsPath p = Dr.Round(new Rectangle(1, 1, Width - 3, Height - 3), (Height - 3) / 2))
+            {
+                if (hover)
+                    using (SolidBrush b = new SolidBrush(Palette.Mix(under, Ui.P.Muted, 0.18)))
+                        g.FillPath(b, p);
+                using (Pen pen = new Pen(Palette.Mix(under, Ui.P.Muted, 0.55), 2f))
+                    g.DrawPath(pen, p);
+            }
 
-            Dr.TextLeft(g, SelectedItem, Bold ? Ui.B(FontSize) : Ui.F(FontSize), Ui.P.Fg,
-                        new Rectangle(11, 0, Width - 34, Height));
-            DrawCaret(g, new Rectangle(Width - 24, 0, 14, Height), Ui.P.Muted);
+            Dr.TextLeft(g, SelectedItem, Fonts.O(FontSize), Ui.P.Fg, new Rectangle(14, 0, Width - 36, Height));
+            DrawCaret(g, new Rectangle(Width - 26, 0, 14, Height), Ui.P.Muted);
         }
 
         public static void DrawCaret(Graphics g, Rectangle box, Color c)

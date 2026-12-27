@@ -133,35 +133,43 @@ namespace BrickCode
         cr.Translate((w - 512 * s) / 2, (h - 512 * s) / 2);
         cr.Scale(s, s);
 
-        CrPattern g = cr.LinearPattern(0, 0, 0, 512);
-        g.Stop(0, 0x1C / 255.0, 0x2A / 255.0, 0x4A / 255.0);
-        g.Stop(1, 0x12 / 255.0, 0x1A / 255.0, 0x30 / 255.0);
-        Bk.Rrect(cr, 0, 0, 512, 512, 112.64);
-        cr.SetSource(g);
+        Bk.Fill(cr, "#14161B", 8, 8, 496, 496, 112);     // the tile
+        Bk.Rrect(cr, 76, 76, 360, 360, 64);              // turquoise frame
+        cr.Hex("#14C8B4");
+        cr.SetLineWidth(20);
+        cr.Stroke();
+
+        Bk.Fill(cr, "#F4F6F8", 124, 124, 264, 164, 30);  // the face
+        Bk.Fill(cr, "#14161B", 188, 168, 28, 34, 9);
+        Bk.Fill(cr, "#14161B", 296, 168, 28, 34, 9);
+        cr.NewPath();                                    // smile
+        cr.MoveTo(198, 232);
+        cr.CurveTo(236.7, 260, 275.3, 260, 314, 232);
+        cr.SetLineWidth(18);
+        cr.SetCapRound();
+        cr.Stroke();
+
+        cr.NewPath();                                    // ring, square, play
+        cr.Arc(164, 362, 34, 0, 2 * Math.PI);
+        cr.Hex("#0085F3");
+        cr.SetLineWidth(16);
+        cr.Stroke();
+        Bk.Fill(cr, "#14C8B4", 222, 328, 68, 68, 18);
+        cr.NewPath();
+        cr.MoveTo(332, 328);
+        cr.LineTo(386, 362);
+        cr.LineTo(332, 396);
+        cr.ClosePath();
+        cr.Hex("#00B044");
         cr.Fill();
-        Bk.Fill(cr, "#787E88", 66, 92, 380, 340, 44);
-        Bk.Fill(cr, "#DEE2E8", 66, 84, 380, 336, 44);
-        Bk.Fill(cr, "#F4F6FA", 80, 92, 352, 20, 10);
-        Bk.Fill(cr, "#3C4048", 112, 128, 288, 138, 16);
-        Bk.Fill(cr, "#96B08C", 122, 138, 268, 118, 10);
-
-        Bk.Fill(cr, "#223422", 196, 170, 22, 22, 3);
-        Bk.Fill(cr, "#223422", 296, 170, 22, 22, 3);
-        Bk.Fill(cr, "#223422", 196, 214, 108, 12, 5);
-        Bk.Fill(cr, "#223422", 184, 200, 16, 14, 5);
-        Bk.Fill(cr, "#223422", 300, 200, 16, 14, 5);
-
-        Bk.Fill(cr, "#464C58", 112, 292, 64, 48, 12);
-        Bk.Fill(cr, "#464C58", 336, 292, 64, 48, 12);
-        Bk.Fill(cr, "#464C58", 180, 362, 152, 30, 12);
-
-        Bk.Ellipse(cr, "#FA8C14", 256, 316, 46, 34);
-        Bk.Ellipse(cr, "#FFB046", 256, 310, 32, 18);
-
-        Bk.Fill(cr, "#282C34", 112, 404, 52, 20, 6);
-        Bk.Fill(cr, "#282C34", 176, 404, 52, 20, 6);
-        Bk.Fill(cr, "#282C34", 240, 404, 52, 20, 6);
-        Bk.Fill(cr, "#282C34", 304, 404, 52, 20, 6);
+        cr.NewPath();                                    // round its corners
+        cr.MoveTo(332, 328);
+        cr.LineTo(386, 362);
+        cr.LineTo(332, 396);
+        cr.ClosePath();
+        cr.SetLineWidth(12);
+        cr.SetJoinRound();
+        cr.Stroke();
 
         cr.Restore();
     }

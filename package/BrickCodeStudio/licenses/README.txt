@@ -6,6 +6,11 @@ BrickCodeStudio.exe
   (c) 2026 Jim Bolanos - https://github.com/JimBolanos
   -> BrickCodeStudio-LICENSE-MIT.txt
 
+Orbitron-ExtraBold.ttf
+  Orbitron, by The Orbitron Project Authors. SIL Open Font License 1.1.
+  Bundled unchanged; the lettering of the app.
+  -> Orbitron-OFL.txt
+
 nqc.exe
   NQC 3.1 r6, the Not Quite C compiler, by Dave Baum and contributors.
   Mozilla Public License 1.0. Source: https://github.com/jverne/nqc

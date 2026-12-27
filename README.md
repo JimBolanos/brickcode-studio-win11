@@ -61,6 +61,9 @@ No driver and no Python are needed for these: Zadig is only for the tower and,
 sometimes, the NXT. The full guide, one section per brick, is in the
 [user guide](https://github.com/JimBolanos/brickcode-studio-apple-linux/blob/main/docs/USER_GUIDE.en.md#12-pybricks-the-ev3-and-the-powered-up-hubs).
 
+> **New in 2.8.0:** a new code screen in the dashboard's style, the same on every
+> platform, and a new app icon.
+>
 > **New in 2.7.0:** **NXT datalog** saves the `.csv` files your program
 > recorded on the NXT, and **Save to computer…** in the NXT Explorer saves any
 > file. Tried with a simulated NXT, not yet with a real one.
@@ -248,17 +251,24 @@ SPIKE and Inventor below.
 BLOCKS opens a small menu asking which block editor you want. The other three parts
 below belong to CODE.
 
-**Top bar** — the file chip (click it for New / Open / Save / Save as / the block
-editors / Home / About), `+` for a new program, the `NQC · RCX / Scout` mode, the language, the brick status,
-and **Cancel**, **Download** and **Run (F5)**.
-
-**Left sidebar** — the RCX tower with its status dot, and the tools: Remote, Datalog,
-Firmware, Test brick, Test tools. **Settings** at the bottom opens the panel on the right.
+**Top bar** — the house goes back to the dashboard; the file tab (click it for New /
+Open / Save / Save as / the block editors / Home / About); `+` for a new program; and
+`NQC · RCX / Scout` or `NXC · NXT`.
 
 **Editor** — NQC highlighting and line numbers. When `nqc` reports an error, the line
-is marked and scrolled into view.
+is marked and scrolled into view. Three round buttons float over it:
 
-**Console** — everything `nqc` prints, under the command that produced it.
+- **Brick status** — whether the RCX tower or the NXT is connected.
+- **Tools** — Remote, VLL, Datalog, Firmware, Test brick, Test tools, and on the brick
+  Run program, Clear brick, IR near and IR far.
+- **Settings** — target (`-T`), editor theme, language, firmware file, tower port,
+  auto-shutoff, and a free `nqc` argument box with up/down history.
+
+**Console** — everything `nqc` prints, under the command that produced it. It is open
+from the start; the `>_` button closes it.
+
+**Bottom bar** — **Code / Blocks**, the program slot, and **Download**, **Stop** and
+**Run (F5)**.
 
 **Datalog** — press it with the RCX in front of the tower and the console lists what
 your program recorded with `AddToDatalog`, one value per line (`Sensor 1: 45`). Then
@@ -269,12 +279,9 @@ not yet with a real RCX.
 
 ![The datalog and the Save datalog button](docs/screenshot-datalog-en.png)
 
-**Settings panel** — target (`-T`), program slot (`-pgm`), editor theme, the brick
-utilities, the tower port, auto-shutoff, and a free `nqc` argument box with
-up/down history.
-
-With the NXT picked, the editor writes NXC and the sidebar and panel switch to the NXT
-tools (Test brick, Stop program, NXT Explorer, NXT Screen, NXT datalog):
+With the NXT picked, the editor writes NXC, **USB** takes the place of the program
+slot, and the tools are the NXT's: NXT Explorer, NXT Screen, NXT datalog, Stop
+program, Test brick and Test tools.
 
 ![NXT mode](docs/screenshot-nxt-en.png)
 
@@ -320,7 +327,7 @@ a fresh copy, so you can see exactly what was touched.
 
 ## Languages
 
-English and Spanish, switched with **EN / ES** on HOME or from the top bar — the
+English and Spanish, switched with **EN / ES** on HOME or in Settings — the
 whole interface, the console messages and the dialogs. The block editors are in
 English.
 
@@ -348,13 +355,14 @@ install. The sources are under `src/`; the main ones:
 |---|---|
 | `Core.cs` | constants, translations, palette, drawing helpers, the app icon |
 | `Controls.cs` | buttons, fields, drop-downs, cards, the editor, the console |
-| `Chrome.cs` | toolbar, file chip, sidebar, status bar |
+| `Chrome.cs` | file tab, status bar, console |
+| `CodeScreen.cs` | the bars of the code screen and the panels over the editor |
 | `Panels.cs` | settings panel, Remote window, About window |
 | `Main.cs` | layout, actions and the nqc runner |
 | `Update.cs` | the check for a newer release (tests in `test\`) |
 
-The icon is drawn in code with GDI+, ported from the cairo original, so it is the
-same brick at every size.
+The icon is drawn in code (`Bk.DrawLogo`), the same drawing as the Mac / Linux
+edition, so it is sharp at every size.
 
 `build.bat` also refreshes `package\BrickCodeStudio\BrickCodeStudio.exe`, the copy
 inside the ready-to-run folder. 2.1.2 shipped with that copy a build behind its own

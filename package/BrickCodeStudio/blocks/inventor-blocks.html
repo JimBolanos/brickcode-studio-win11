@@ -5567,7 +5567,7 @@ else if (typeof exports === 'object')
   function defFn(b, g, hasReturn) {
     var name = ident(b.getFieldValue("NAME") || "do_something");
     var args = [], i;
-    var vars = b.getVars ? b.getVars() : [];
+    var vars = b.arguments_ || [];
     for (i = 0; i < vars.length; i++) args.push(ident(vars[i]));
     var inner = g.statementToCode(b, "STACK");
     if (hasReturn) {
@@ -5575,6 +5575,15 @@ else if (typeof exports === 'object')
       if (r) inner += py.INDENT + "return " + r + "\n";
     }
     if (!inner) inner = py.INDENT + "pass\n";
+    /* a variable of the program that this block changes: without "global",
+       Python takes it for a new one that only lives in here */
+    var globals = [];
+    b.getDescendants(false).forEach(function (d) {
+      if (d.type !== "variables_set" && d.type !== "math_change") return;
+      var v = ident(d.getField("VAR").getText());
+      if (args.indexOf(v) < 0 && globals.indexOf(v) < 0) globals.push(v);
+    });
+    if (globals.length) inner = py.INDENT + "global " + globals.join(", ") + "\n" + inner;
     funcs.push("def " + name + "(" + args.join(", ") + "):\n" + inner);
     return null;      /* the definition is hoisted, nothing inline */
   }

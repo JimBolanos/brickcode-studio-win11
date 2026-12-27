@@ -4,6 +4,12 @@ Versions before 2.1.1 were released as
 [rcx-tower-gui](https://github.com/JimBolanos/rcx-tower-gui), under the name
 RCX Tower GUI. They are kept here for the record.
 
+## Unreleased
+
+- Fixed: **My Blocks with inputs** lost them in every block editor, so the
+  program did not compile or stopped with an error. In the Pybricks editors, a
+  My Block can also change a variable of the program again.
+
 ## 2.6.1 — 2026-12-26
 
 - **Save the RCX datalog.** After **Datalog**, a **Save datalog…** button by

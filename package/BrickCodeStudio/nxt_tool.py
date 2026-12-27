@@ -19,6 +19,7 @@ Usage:
     python nxt_tool.py beep                 - A short beep (is the link alive?)
     python nxt_tool.py files                - Files on the NXT, one "name<TAB>size" per line
     python nxt_tool.py delete NAME          - Delete a file on the NXT
+    python nxt_tool.py fetch NAME FOLDER    - Copy files from the NXT ("*.csv" works)
     python nxt_tool.py screen               - Stream the NXT display (for the app):
                                               prints "FRAME <1600 hex digits>" twice a second;
                                               reads "press N" / "release N" (1 left, 2 enter,
@@ -38,6 +39,7 @@ EP_OUT     = 0x01
 EP_IN      = 0x82
 TIMEOUT_MS = 2000
 NAME_LEN   = 20            # file names are packed in 20 bytes
+READ_CHUNK = 58            # data bytes per SYS_READ (64 less its header)
 CHUNK      = 60            # data bytes per SYS_WRITE (64-byte USB packet)
 
 CMD_DIRECT_REPLY = 0x00
@@ -51,6 +53,7 @@ DIRECT_GET_BATTERY      = 0x0B
 
 SYS_OPEN_READ    = 0x80
 SYS_OPEN_WRITE   = 0x81
+SYS_READ         = 0x82
 SYS_WRITE        = 0x83
 SYS_CLOSE        = 0x84
 SYS_DELETE       = 0x85
@@ -68,6 +71,8 @@ DISPLAY_NORMAL   = 119          # start of the normal screen inside the display 
 SCREEN_BYTES     = 800          # 8 rows of 100 bytes, bit i = line row*8+i
 SCREEN_CHUNK     = 50
 UI_OFF_BUTTON    = 28
+
+FILE_NOT_FOUND   = 0x87
 
 STATUS = {
     0x00: "success",
@@ -184,6 +189,12 @@ def pack_name(name):
     return raw + b"\x00" * (NAME_LEN - len(raw))
 
 
+def local_name(name):
+    """A name from the brick, made safe for a file on this computer."""
+    safe = "".join("_" if c in '<>:"/\\|?*' or c < " " else c for c in name)
+    return safe if safe.strip(". ") else "file"
+
+
 def nxt_file_name(path):
     """At most 15 characters plus .rxe (the NXT limit). Never cut the extension."""
     base = os.path.basename(path)
@@ -255,16 +266,66 @@ class NXT:
             return False
         return True
 
-    def list_files(self):
+    def list_files(self, pattern="*.*"):
+        """(name, size) of the files that match, or None if the NXT did not
+        answer. One handle per search, closed at the end."""
         files = []
-        r = self.system(SYS_FIND_FIRST, pack_name("*.*"))
+        r = self.system(SYS_FIND_FIRST, pack_name(pattern))
+        if r is None:
+            return None
+        if r[2] != 0:
+            return files if r[2] == FILE_NOT_FOUND else None
+        handle = r[3]
         while r and r[2] == 0 and len(r) >= 28:
-            handle = r[3]
             name = r[4:24].split(b"\x00")[0].decode("latin-1")
             size = r[24] | (r[25] << 8) | (r[26] << 16) | (r[27] << 24)
             files.append((name, size))
             r = self.system(SYS_FIND_NEXT, bytes([handle]))
-        return files
+        self.system(SYS_CLOSE, bytes([handle]), quiet_fail=True)
+        return files if r else None
+
+    def read_file(self, name):
+        """The file's bytes, or None (the reason is printed)."""
+        r = self.system(SYS_OPEN_READ, pack_name(name))
+        if r is None or r[2] != 0 or len(r) < 8:
+            why = "the NXT did not answer" if r is None else status_text(r[2])
+            print("  [FAIL] Could not read %s: %s" % (name, why))
+            return None
+        handle = r[3]
+        size = int.from_bytes(r[4:8], "little")
+        data = bytearray()
+        while len(data) < size:
+            want = min(READ_CHUNK, size - len(data))
+            r = self.system(SYS_READ, bytes([handle]) + want.to_bytes(2, "little"))
+            if r is None or r[2] != 0 or len(r) < 6 + want:
+                break
+            data += r[6:6 + want]
+        self.system(SYS_CLOSE, bytes([handle]), quiet_fail=True)
+        if len(data) != size:
+            print("  [FAIL] Lost the NXT while reading %s." % name)
+            return None
+        return bytes(data)
+
+    def fetch(self, pattern, folder):
+        """Copy the files that match into `folder`, printing "name<TAB>size"."""
+        files = self.list_files(pattern)
+        if files is None:
+            print("  [FAIL] The NXT did not answer.")
+            return False
+        if not files and not pattern.startswith("*"):
+            print("  [FAIL] %s is not on the NXT." % pattern)
+            return False
+        ok = True
+        for name, _ in files:
+            data = self.read_file(name)
+            if data is None:
+                ok = False
+                continue
+            safe = local_name(name)
+            with open(os.path.join(folder, safe), "wb") as f:
+                f.write(data)
+            print("%s\t%d" % (safe, len(data)))
+        return ok
 
     def delete(self, name):
         r = self.system(SYS_DELETE, pack_name(name))
@@ -422,12 +483,15 @@ def main(argv=None, transport=None):
         return 1
     cmd = argv[1].lower()
     if cmd not in ("probe", "info", "upload", "run", "stop", "list", "beep",
-                   "files", "delete", "screen"):
+                   "files", "delete", "screen", "fetch"):
         print("Unknown: %s" % cmd)
         print(__doc__)
         return 1
     if cmd == "upload" and len(argv) < 3:
         print("Usage: nxt_tool.py upload <file.rxe> [run]")
+        return 1
+    if cmd == "fetch" and len(argv) < 4:
+        print("Usage: nxt_tool.py fetch <name or *.csv> <folder>")
         return 1
     if cmd == "delete" and len(argv) < 3:
         print("Usage: nxt_tool.py delete <name>")
@@ -454,17 +518,19 @@ def main(argv=None, transport=None):
             nxt.stop()
             print("  [OK] Stopped.")
         elif cmd == "list":
-            files = nxt.list_files()
+            files = nxt.list_files() or []
             for n, s in files:
                 print("  %-24s %8d bytes" % (n, s))
             print("  %d file(s)." % len(files))
         elif cmd == "files":
-            for n, sz in nxt.list_files():
+            for n, sz in nxt.list_files() or []:
                 print("%s\t%d" % (n, sz))
         elif cmd == "delete":
             ok = nxt.delete(argv[2])
             if ok:
                 print("  [OK] Deleted %s." % argv[2])
+        elif cmd == "fetch":
+            ok = nxt.fetch(argv[2], argv[3])
         elif cmd == "screen":
             return cmd_screen(nxt)
         elif cmd == "run":

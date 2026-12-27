@@ -1,0 +1,27 @@
+// Records the light sensor (port 3) every half second for 10 seconds into
+// datalog.csv on the NXT. Then press "NXT datalog" to save it on the computer.
+#define SAMPLES 20
+
+task main()
+{
+    byte handle;
+    unsigned int size = 1024, written;
+    string line = "sample,light";              // nbc splits a literal at its comma
+
+    SetSensorLight(IN_3);
+    DeleteFile("datalog.csv");                 // start a new file each run
+    CreateFile("datalog.csv", size, handle);
+    WriteLnString(handle, line, written);
+
+    for (int i = 1; i <= SAMPLES; i++) {
+        int light = Sensor(IN_3);
+        line = NumToStr(i) + "," + NumToStr(light);
+        WriteLnString(handle, line, written);
+        NumOut(0, LCD_LINE1, light);
+        Wait(500);
+    }
+
+    CloseFile(handle);                         // without this the file is not kept whole
+    PlayTone(880, 200);
+    Wait(300);
+}

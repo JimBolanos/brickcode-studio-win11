@@ -61,6 +61,10 @@ No hace falta driver ni Python para esto: Zadig es solo para la torre y, a veces
 el NXT. La guía completa, con una sección por ladrillo, está en la
 [guía de usuario](https://github.com/JimBolanos/brickcode-studio-apple-linux/blob/main/docs/USER_GUIDE.es.md#12-pybricks-el-ev3-y-los-hubs-powered-up).
 
+> **Nuevo en la 2.7.0:** **Registro del NXT** guarda los archivos `.csv` que tu
+> programa grabó en el NXT, y **Guardar en el computador…** del Explorador NXT
+> guarda cualquier archivo. Se probó con un NXT simulado, todavía no con uno real.
+>
 > **Nuevo en la 2.6.3:** los editores de bloques usan ahora Blockly 13.5.1.
 >
 > **Nuevo en la 2.6.2:** los **My Blocks con entradas** vuelven a funcionar en
@@ -263,7 +267,7 @@ las utilidades del ladrillo, el puerto de la torre, el apagado automático, y un
 de argumentos libres para `nqc` con historial con las flechas arriba/abajo.
 
 Con el NXT elegido, el editor escribe NXC y la barra lateral y el panel cambian a las
-herramientas del NXT (Probar ladrillo, Detener programa, Explorador NXT, Pantalla NXT):
+herramientas del NXT (Probar ladrillo, Detener programa, Explorador NXT, Pantalla NXT, Registro del NXT):
 
 **Registro de datos** — púlsalo con el RCX frente a la torre y la consola muestra lo
 que tu programa grabó con `AddToDatalog`, un valor por línea (`Sensor 1: 45`).

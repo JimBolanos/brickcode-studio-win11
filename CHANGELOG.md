@@ -4,6 +4,14 @@ Versions before 2.1.1 were released as
 [rcx-tower-gui](https://github.com/JimBolanos/rcx-tower-gui), under the name
 RCX Tower GUI. They are kept here for the record.
 
+## 2.7.0 — 2026-12-27
+
+- Added: **copy files from the NXT to the computer.** **Save to computer…** in
+  the NXT Explorer, and a new **NXT datalog** button that saves every `.csv` your
+  program recorded. Over USB. Tried with a simulated NXT, not yet a real one.
+- Added: example `examples\datalog.nxc`.
+- Fixed: the NXT file list left its search open on the brick.
+
 ## 2.6.3 — 2026-12-27
 
 - Changed: the block editors use **Blockly 13.5.1** (was 13.4.0).

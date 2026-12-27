@@ -314,6 +314,7 @@ namespace BrickCode
             settings.BtnNxtTest.Click += delegate { TestBrick(); };
             settings.BtnNxtExplorer.Click += delegate { SideAction("explorer"); };
             settings.BtnNxtScreen.Click += delegate { SideAction("screen"); };
+            settings.BtnNxtDatalog.Click += delegate { SideAction("nxtlog"); };
             settings.BtnNxtStop.Click += delegate { Brick("clear", null, 15000, "Running command…"); };
             settings.BtnRemote.Click += delegate { OpenRemote(); };
             settings.BtnFirmwareDlg.Click += delegate { PickFirmware(); };
@@ -421,6 +422,7 @@ namespace BrickCode
             {
                 AddTool("explorer", "NXT Explorer", Ui.P.Magenta);
                 AddTool("screen", "NXT Screen", Ui.P.Yellow);
+                AddTool("nxtlog", "NXT datalog", Ui.P.Red);
             }
             else
             {
@@ -949,6 +951,7 @@ namespace BrickCode
                 case "vll": new VllForm(this).Show(this); break;
                 case "explorer": new NxtExplorerForm(this).Show(this); break;
                 case "screen": new NxtScreenForm(this).Show(this); break;
+                case "nxtlog": NxtFetch.Start(this, this, "*.csv", LogNxt, null); break;
                 case "datalog": Brick("datalog", null, 60000, "Running command…"); break;
                 case "firmware": PickFirmware(); break;
                 case "testbrick": TestBrick(); break;
@@ -1505,6 +1508,11 @@ namespace BrickCode
             psi.RedirectStandardInput = redirectIn;
             psi.WorkingDirectory = AppDir;
             return psi;
+        }
+
+        public void LogNxt(string text, bool good)
+        {
+            Log(text, good ? Ui.P.LogOk : Ui.P.LogErr, true);
         }
 
         public void LogError(string text)

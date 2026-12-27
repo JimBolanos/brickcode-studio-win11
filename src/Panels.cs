@@ -71,6 +71,7 @@ namespace BrickCode
         public readonly FlatButton BtnNxtExplorer = new FlatButton();
         public readonly FlatButton BtnNxtScreen = new FlatButton();
         public readonly FlatButton BtnNxtStop = new FlatButton();
+        public readonly FlatButton BtnNxtDatalog = new FlatButton();
         public bool NxtMode;
 
         public SettingsPanel()
@@ -82,6 +83,7 @@ namespace BrickCode
             CardNxt.Controls.Add(BtnNxtExplorer);
             CardNxt.Controls.Add(BtnNxtScreen);
             CardNxt.Controls.Add(BtnNxtStop);
+            CardNxt.Controls.Add(BtnNxtDatalog);
             CardNxt.Painter = PaintNxt;
             Controls.Add(CardCmd);
 
@@ -163,7 +165,7 @@ namespace BrickCode
             Dr.TextLeft(g, I18n.T("NXT utilities"), Ui.B(9.75f), Ui.P.Fg,
                         new Rectangle(16, 8, c.Width - 24, 20));
             Dr.TextLeft(g, I18n.T("USB cable: no tower, no port to set."), Ui.F(8.25f), Ui.P.Muted,
-                        new Rectangle(16, 132, c.Width - 24, 32));
+                        new Rectangle(16, 180, c.Width - 24, 32));
         }
 
         void PaintCmd(Graphics g, PaintCard c)
@@ -194,9 +196,9 @@ namespace BrickCode
                 colored[i].Radius = 10;
             }
 
-            FlatButton[] nxtBtns = { BtnNxtTest, BtnNxtExplorer, BtnNxtScreen, BtnNxtStop };
-            Color[] nxtFill = { Ui.P.Green, Ui.P.Magenta, Ui.P.Yellow, Ui.P.Red };
-            string[] nxtText = { "Test brick", "NXT Explorer", "NXT Screen", "Stop program" };
+            FlatButton[] nxtBtns = { BtnNxtTest, BtnNxtExplorer, BtnNxtScreen, BtnNxtStop, BtnNxtDatalog };
+            Color[] nxtFill = { Ui.P.Green, Ui.P.Magenta, Ui.P.Yellow, Ui.P.Red, Ui.P.Blue };
+            string[] nxtText = { "Test brick", "NXT Explorer", "NXT Screen", "Stop program", "NXT datalog" };
             for (int i = 0; i < nxtBtns.Length; i++)
             {
                 nxtBtns[i].Fill = nxtFill[i];
@@ -290,11 +292,12 @@ namespace BrickCode
             if (NxtMode)
             {
                 int g2 = 8, c2 = (iw - g2) / 2;
-                CardNxt.SetBounds(pad, y, cardW, 176);
+                CardNxt.SetBounds(pad, y, cardW, 176 + 40 + g2);
                 BtnNxtTest.SetBounds(16, 34, c2, 40);
                 BtnNxtStop.SetBounds(16 + c2 + g2, 34, c2, 40);
                 BtnNxtExplorer.SetBounds(16, 34 + 40 + g2, c2, 40);
                 BtnNxtScreen.SetBounds(16 + c2 + g2, 34 + 40 + g2, c2, 40);
+                BtnNxtDatalog.SetBounds(16, 34 + 2 * (40 + g2), c2, 40);
                 return;
             }
 

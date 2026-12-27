@@ -61,6 +61,10 @@ No driver and no Python are needed for these: Zadig is only for the tower and,
 sometimes, the NXT. The full guide, one section per brick, is in the
 [user guide](https://github.com/JimBolanos/brickcode-studio-apple-linux/blob/main/docs/USER_GUIDE.en.md#12-pybricks-the-ev3-and-the-powered-up-hubs).
 
+> **New in 2.7.0:** **NXT datalog** saves the `.csv` files your program
+> recorded on the NXT, and **Save to computer…** in the NXT Explorer saves any
+> file. Tried with a simulated NXT, not yet with a real one.
+>
 > **New in 2.6.3:** the block editors now use Blockly 13.5.1.
 >
 > **New in 2.6.2:** **My Blocks with inputs** work again in every block editor,
@@ -270,7 +274,7 @@ utilities, the tower port, auto-shutoff, and a free `nqc` argument box with
 up/down history.
 
 With the NXT picked, the editor writes NXC and the sidebar and panel switch to the NXT
-tools (Test brick, Stop program, NXT Explorer, NXT Screen):
+tools (Test brick, Stop program, NXT Explorer, NXT Screen, NXT datalog):
 
 ![NXT mode](docs/screenshot-nxt-en.png)
 

@@ -35,7 +35,7 @@ namespace BrickCode
     static class App
     {
         public const string Name = "BrickCode Studio";
-        public const string Version = "2.6.3";
+        public const string Version = "2.7.0";
         public const string Author = "Jim Bolanos";
         public const string Github = "https://github.com/JimBolanos";
         public const string GithubShort = "github.com/JimBolanos";
@@ -285,6 +285,12 @@ namespace BrickCode
             A("Stop program", "Parar programa");
             A("NXT Explorer", "Explorador NXT");
             A("NXT Screen", "Pantalla NXT");
+            A("NXT datalog", "Registro del NXT");
+            A("Save to computer…", "Guardar en el computador…");
+            A("Save from the NXT", "Guardar desde el NXT");
+            A("Choose a folder for the NXT files", "Elige una carpeta para los archivos del NXT");
+            A("Saved from the NXT: {0} ({1} bytes)", "Guardado desde el NXT: {0} ({1} bytes)");
+            A("There are no .csv files on the NXT.", "No hay archivos .csv en el NXT.");
             A("VLL", "VLL");
             A("VLL (Micro Scout)", "VLL (Micro Scout)");
             A("Not connected", "No conectado");

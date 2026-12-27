@@ -1,4 +1,4 @@
-BrickCode Studio 2.6.3 - edicion para Windows
+BrickCode Studio 2.7.0 - edicion para Windows
 RCX, Scout, Spybot, NXT, EV3, BOOST, SPIKE Essential, Technic Hub,
 SPIKE Prime, Robot Inventor
 =====================================================================
@@ -143,7 +143,10 @@ USAR UN NXT
 
   Herramientas del NXT (barra lateral, o Ajustes):
     Explorador NXT  nombre, firmware, bateria y los archivos del NXT;
-                    enviar, ejecutar y borrar programas.
+                    enviar, ejecutar y borrar programas, y guardar un
+                    archivo en el PC.
+    Registro del NXT  guarda los .csv que tu programa grabo en el NXT
+                    (ver examples\datalog.nxc).
     Pantalla NXT    la pantalla del NXT en vivo, con sus cuatro botones
                     (raton, o las flechas, Enter y Esc). Usa el enlace USB:
                     cierrala antes de compilar, y cierra tambien el Explorador.

@@ -61,6 +61,73 @@ namespace BrickCode
     }
 
     // -----------------------------------------------------------------------
+    // Files from the NXT: nxt_tool.py copies them to a temporary folder, the
+    // USB cable is free again, and then the person says where they go.
+    // -----------------------------------------------------------------------
+    static class NxtFetch
+    {
+        /// pattern: a file name, or "*.csv". `say` gets each line to show.
+        public static bool Start(MainForm main, IWin32Window window, string pattern,
+                                 Action<string, bool> say, Action finished)
+        {
+            string temp = Path.Combine(Path.GetTempPath(),
+                                       "brickcode-nxt-" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(temp);
+            bool started = ToolRun.Start(main, new string[] { "fetch", pattern, temp },
+                delegate(List<string> lines, int code)
+                {
+                    try
+                    {
+                        if (code != 0) say(string.Join(" ", lines.ToArray()).Trim(), false);
+                        string[] files = Directory.GetFiles(temp);
+                        if (files.Length == 0 && code == 0)
+                            say(I18n.T("There are no .csv files on the NXT."), true);
+                        else if (files.Length > 0)
+                            Save(window, files, say);
+                    }
+                    catch (Exception ex) { say(ex.Message, false); }
+                    finally
+                    {
+                        try { Directory.Delete(temp, true); } catch (IOException) { }
+                        if (finished != null) finished();
+                    }
+                });
+            if (!started) Directory.Delete(temp);
+            return started;
+        }
+
+        static void Save(IWin32Window window, string[] files, Action<string, bool> say)
+        {
+            Form f = window as Form;
+            if (f != null && f.IsDisposed) return;
+            if (files.Length == 1)
+            {
+                using (SaveFileDialog d = new SaveFileDialog())
+                {
+                    d.Title = I18n.T("Save from the NXT");
+                    d.FileName = Path.GetFileName(files[0]);
+                    d.DefaultExt = Path.GetExtension(files[0]).TrimStart('.');
+                    if (d.ShowDialog(window) == DialogResult.OK) Copy(files[0], d.FileName, say);
+                }
+                return;
+            }
+            using (FolderBrowserDialog d = new FolderBrowserDialog())
+            {
+                d.Description = I18n.T("Choose a folder for the NXT files");
+                if (d.ShowDialog(window) != DialogResult.OK) return;
+                for (int i = 0; i < files.Length; i++)
+                    Copy(files[i], NxtFiles.FreePath(d.SelectedPath, Path.GetFileName(files[i])), say);
+            }
+        }
+
+        static void Copy(string from, string to, Action<string, bool> say)
+        {
+            File.Copy(from, to, true);    // the save dialog has already asked
+            say(I18n.T("Saved from the NXT: {0} ({1} bytes)", to, new FileInfo(to).Length), true);
+        }
+    }
+
+    // -----------------------------------------------------------------------
     // NXT Explorer: name, firmware, battery and the files on the brick.
     // -----------------------------------------------------------------------
     class NxtExplorerForm : Form
@@ -73,6 +140,7 @@ namespace BrickCode
         readonly FlatButton bRun = new FlatButton();
         readonly FlatButton bSend = new FlatButton();
         readonly FlatButton bDelete = new FlatButton();
+        readonly FlatButton bSave = new FlatButton();
         bool busy;
 
         public NxtExplorerForm(MainForm main)
@@ -86,7 +154,7 @@ namespace BrickCode
             BackColor = Ui.P.Bg;
             ForeColor = Ui.P.Fg;
             Font = Ui.F(9.75f);
-            ClientSize = new Size(460, 470);
+            ClientSize = new Size(460, 518);
             Icon = BrickIcon.WindowIcon();
 
             head.Font = Ui.B(10f);
@@ -119,7 +187,9 @@ namespace BrickCode
             Style(bRun, I18n.T("Run"), Ui.P.Green, new Rectangle(126, 400, 80, 40));
             Style(bSend, I18n.T("Send file…"), Ui.P.Magenta, new Rectangle(214, 400, 120, 40));
             Style(bDelete, I18n.T("Delete"), Ui.P.Red, new Rectangle(342, 400, 100, 40));
+            Style(bSave, I18n.T("Save to computer…"), Ui.P.Magenta, new Rectangle(18, 448, 424, 40));
             bRefresh.Click += delegate { Reload(); };
+            bSave.Click += delegate { SaveSelected(); };
             bRun.Click += delegate { RunSelected(); };
             bSend.Click += delegate { SendFile(); };
             bDelete.Click += delegate { DeleteSelected(); };
@@ -151,6 +221,7 @@ namespace BrickCode
             bSend.Enabled = !busy;
             bRun.Enabled = !busy && rxe;
             bDelete.Enabled = !busy && n != null;
+            bSave.Enabled = !busy && n != null;
         }
 
         void SetBusy(bool b, string text)
@@ -228,6 +299,22 @@ namespace BrickCode
                 }
                 SetBusy(false, code != 0 ? Errors(lines) : count + " " + I18n.T("file(s)."));
             });
+            if (!ok) SetBusy(false, null);
+        }
+
+        void SaveSelected()
+        {
+            string n = Selected();
+            if (n == null || busy) return;
+            SetBusy(true, I18n.T("Reading the NXT…"));
+            string last = "";
+            bool ok = NxtFetch.Start(owner, this, n,
+                delegate(string text, bool good)
+                {
+                    last = text;
+                    owner.LogNxt(text, good);
+                },
+                delegate { if (!IsDisposed) SetBusy(false, last); });
             if (!ok) SetBusy(false, null);
         }
 

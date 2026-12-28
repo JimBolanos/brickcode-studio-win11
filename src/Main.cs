@@ -263,6 +263,13 @@ namespace BrickCode
             Controls.Add(console);
             head.Toggle.Click += delegate { consoleVisible = !consoleVisible; Relayout(); };
             head.ClearBtn.Click += delegate { console.Log.Clear(); };
+            head.DatalogBtn.Click += delegate
+            {
+                // the data has to be seen
+                consoleVisible = true;
+                Relayout();
+                SideAction("datalog");
+            };
             head.SaveBtn.Click += delegate { SaveDatalog(false); };
             head.SaveTextBtn.Click += delegate { SaveDatalog(true); };
 
@@ -428,6 +435,7 @@ namespace BrickCode
             brickPanel.Nxt.Text = I18n.T("NXT");
             brickPanel.Status = I18n.T(brickKey);
             head.ClearBtn.Text = I18n.T("Clear");
+            head.DatalogBtn.Text = "Datalog";
             head.SaveBtn.Text = I18n.T("Save CSV…");
             head.SaveTextBtn.Text = I18n.T("Save text…");
             console.ApplyTheme();
@@ -447,6 +455,8 @@ namespace BrickCode
         {
             ClosePanels();
             toolsPanel.Build(IsNxt);
+            string target = settings.Target.SelectedItem;
+            head.ShowDatalog(target == "RCX2" || target == "RCX");    // only they record one
             settings.NxtMode = bottom.NxtMode = IsNxt;
             top.ModeNqc.Selected = !IsNxt;
             top.ModeNxc.Selected = IsNxt;

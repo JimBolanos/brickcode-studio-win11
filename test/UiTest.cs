@@ -207,6 +207,48 @@ namespace BrickCode
             Settle();
         }
 
+        static bool Running()
+        {
+            System.Diagnostics.Process p = (System.Diagnostics.Process)Field(form, "proc");
+            return p != null && !p.HasExited;
+        }
+
+        static void Idle()
+        {
+            for (int i = 0; i < 25; i++) { Settle(); if (!Running()) break; }
+            Settle();
+        }
+
+        // Datalog is also in the console bar, beside Clear
+        static void DatalogButton()
+        {
+            Call(form, "SelectTarget", "RCX2");
+            Idle();
+            Check(Shown("datalog-read"), "Datalog in the console bar for the RCX");
+            Click("console-toggle");
+            Click("datalog-read");
+            Check(Shown("console"), "the Datalog button opens the console");
+            Idle();
+            Control log = (Control)Field(W("console"), "Log");
+            Check(log.Text.Contains("rcx_tool.py datalog"), "and downloads the datalog");
+            if (Shown("save-text"))
+            {
+                Check(W("datalog-read").Right <= W("save-csv").Left && W("save-text").Right <= W("console-head").Width,
+                      "Datalog, Save CSV, Save text and Clear side by side");
+            }
+            foreach (string other in new string[] { "Scout", "Spy", "NXT" })
+            {
+                Call(form, "SelectTarget", other);
+                Idle();
+                Check(!Shown("datalog-read"), "no datalog button for " + other);
+            }
+            Call(form, "SelectTarget", "RCX");
+            Idle();
+            Check(Shown("datalog-read"), "the RCX 1.0 has it too");
+            Call(form, "SelectTarget", "RCX2");
+            Idle();
+        }
+
         static OptionRow Option(Form w, string name) { return (OptionRow)Find(w, name); }
 
         // the real nqc takes the compile step as the app builds it
@@ -486,6 +528,7 @@ namespace BrickCode
 
             Tabs();
             Firmware();
+            DatalogButton();
 
             Click("home-button");
             Check((string)Field(form, "screen") == "home", "the house goes to the dashboard");

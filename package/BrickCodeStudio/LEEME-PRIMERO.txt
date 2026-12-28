@@ -20,8 +20,9 @@ controlador de la torre sigue instalado.
 Cada programa tiene su pestana: + o Abrir agregan una, x la cierra. Las que
 tienen archivo vuelven la proxima vez.
 
-Despues de "Registro de datos", dos botones sobre la consola guardan el
-registro del RCX: "Guardar CSV..." para hojas de calculo y "Guardar texto..."
+"Datalog", junto a "Limpiar" sobre la consola (tambien en Herramientas), lee
+el registro del RCX. Despues, dos botones al lado lo guardan:
+"Guardar CSV..." para hojas de calculo y "Guardar texto..."
 en lineas simples, el formato de nqc -datalog_full y BricxCC.
 
 

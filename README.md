@@ -61,6 +61,9 @@ No driver and no Python are needed for these: Zadig is only for the tower and,
 sometimes, the NXT. The full guide, one section per brick, is in the
 [user guide](https://github.com/JimBolanos/brickcode-studio-apple-linux/blob/main/docs/USER_GUIDE.en.md#12-pybricks-the-ev3-and-the-powered-up-hubs).
 
+> **New in 2.10.0:** **Datalog** is also a button in the console bar, with the
+> Save buttons beside it.
+>
 > **New in 2.9.1:** **Download** and **Run** work again with the USB tower, and
 > **Firmware…** has its own window: no need to look for the file.
 >
@@ -283,13 +286,14 @@ from the start; the `>_` button closes it.
 **Bottom bar** — **Code / Blocks**, the program slot, and **Download**, **Stop** and
 **Run (F5)**.
 
-**Datalog** — press it with the RCX in front of the tower and the console lists what
+**Datalog** — with the RCX chosen it is a button next to **Clear**, and also in Tools.
+Press it with the RCX in front of the tower and the console lists what
 your program recorded with `AddToDatalog`, one value per line (`Sensor 1: 45`). Then
-**Save CSV…**, next to **Clear**, writes it to a CSV file
+**Save CSV…**, which appears beside it, writes it to a CSV file
 (`entry,source,number,value`) that Excel, LibreOffice or Google Sheets open, and
 **Save text…** writes plain lines, the format of `nqc -datalog_full` and BricxCC.
-Timers count in tenths of a second and the watch in minutes. Tried with a simulated tower,
-not yet with a real RCX.
+Timers count in tenths of a second and the watch in minutes. Tried on Windows with a
+real RCX and the USB tower.
 
 ![The datalog and the buttons that save it](docs/screenshot-datalog-en.png)
 

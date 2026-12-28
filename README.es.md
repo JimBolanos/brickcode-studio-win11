@@ -61,6 +61,9 @@ No hace falta driver ni Python para esto: Zadig es solo para la torre y, a veces
 el NXT. La guía completa, con una sección por ladrillo, está en la
 [guía de usuario](https://github.com/JimBolanos/brickcode-studio-apple-linux/blob/main/docs/USER_GUIDE.es.md#12-pybricks-el-ev3-y-los-hubs-powered-up).
 
+> **Nuevo en la 2.10.0:** **Datalog** es también un botón en la barra de la consola,
+> con los botones para guardar al lado.
+>
 > **Nuevo en la 2.9.1:** **Descargar** y **Ejecutar** vuelven a funcionar con la torre
 > USB, y **Firmware…** tiene su propia ventana: no hay que buscar el archivo.
 >
@@ -287,13 +290,14 @@ abierta; el botón `>_` la cierra.
 **Barra inferior del código** — **Código / Bloques**, la ranura de programa, y
 **Descargar**, **Detener** y **Ejecutar (F5)**.
 
-**Registro de datos** — púlsalo con el RCX frente a la torre y la consola muestra lo
+**Registro de datos** — con el RCX elegido es el botón **Datalog**, junto a **Limpiar**,
+y también está en Herramientas. Púlsalo con el RCX frente a la torre y la consola muestra lo
 que tu programa grabó con `AddToDatalog`, un valor por línea (`Sensor 1: 45`).
-Después, **Guardar CSV…**, junto a **Limpiar**, lo escribe en un archivo CSV
+Después, **Guardar CSV…**, que aparece al lado, lo escribe en un archivo CSV
 (`entry,source,number,value`) que abren Excel, LibreOffice o Google Sheets, y
 **Guardar texto…** escribe líneas simples, el formato de `nqc -datalog_full` y BricxCC.
-Los temporizadores cuentan en décimas de segundo y el reloj en minutos. Se probó con una
-torre simulada, todavía no con un RCX real.
+Los temporizadores cuentan en décimas de segundo y el reloj en minutos. Probado en Windows
+con un RCX real y la torre USB.
 
 ![El registro de datos y los botones para guardarlo](docs/screenshot-datalog-es.png)
 

@@ -19,7 +19,8 @@ the tower driver stays installed.
 Each program has its own tab: + or Open add one, x closes it. The tabs that
 have a file come back the next time you start.
 
-After "Datalog", two buttons above the console save the RCX datalog:
+"Datalog", next to "Clear" above the console (also in Tools), reads the RCX
+datalog. Then two buttons beside it save it:
 "Save CSV..." for spreadsheets, and "Save text..." for plain lines, the format
 of nqc -datalog_full and BricxCC.
 

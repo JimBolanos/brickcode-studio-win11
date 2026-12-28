@@ -128,26 +128,30 @@ namespace BrickCode
 
     // -----------------------------------------------------------------------
     // The strip over the console: status on the left, the tab that opens and
-    // closes it in the middle, the datalog buttons and Clear on the right.
+    // closes it in the middle, Datalog, its Save buttons and Clear on the right.
     // -----------------------------------------------------------------------
     class ConsoleHead : DblPanel
     {
         public readonly FlatButton Toggle = new FlatButton();
         public readonly FlatButton ClearBtn = new FlatButton();
+        public readonly FlatButton DatalogBtn = new FlatButton();    // RCX only
         public readonly FlatButton SaveBtn = new FlatButton();       // datalog downloaded:
         public readonly FlatButton SaveTextBtn = new FlatButton();   // CSV or text
         public string StatusText = "Ready.";
         public int Level;              // 0 ok, 1 busy, 2 error
+        bool saving;                   // Visible is false while the strip is hidden
 
         public ConsoleHead()
         {
             Name = "console-head";
             Toggle.Name = "console-toggle";
             Toggle.Icon = IconKind.Console;
+            DatalogBtn.Name = "datalog-read";
             SaveBtn.Name = "save-csv";
             SaveTextBtn.Name = "save-text";
             SaveBtn.Visible = SaveTextBtn.Visible = false;
             Controls.Add(Toggle);
+            Controls.Add(DatalogBtn);
             Controls.Add(SaveBtn);
             Controls.Add(SaveTextBtn);
             Controls.Add(ClearBtn);
@@ -163,14 +167,28 @@ namespace BrickCode
                 ClearBtn.SetBounds(Width - 16 - clear, y, clear, 30);
                 SaveTextBtn.SetBounds(Width - 24 - clear - text, y, text, 30);
                 SaveBtn.SetBounds(SaveTextBtn.Left - 8 - save, y, save, 30);
+                int log = Math.Max(72, DatalogBtn.LabelWidth(g));
+                DatalogBtn.SetBounds((saving ? SaveBtn.Left : ClearBtn.Left) - 8 - log, y, log, 30);
             }
             Toggle.SetBounds((Width - 70) / 2, y - 1, 70, 32);
         }
 
         public void ShowSave(bool show)
         {
-            SaveBtn.Visible = SaveTextBtn.Visible = show;
-            if (show) Relayout();
+            saving = SaveBtn.Visible = SaveTextBtn.Visible = show;
+            MoveButtons();
+        }
+
+        public void ShowDatalog(bool show)
+        {
+            DatalogBtn.Visible = show;
+            MoveButtons();
+        }
+
+        // Measuring needs a window; before there is one, the form's own layout comes later
+        void MoveButtons()
+        {
+            if (IsHandleCreated) Relayout();
         }
 
         protected override void OnPaint(PaintEventArgs e)

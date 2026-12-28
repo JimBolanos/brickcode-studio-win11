@@ -4,6 +4,12 @@ Versions before 2.1.1 were released as
 [rcx-tower-gui](https://github.com/JimBolanos/rcx-tower-gui), under the name
 RCX Tower GUI. They are kept here for the record.
 
+## 2.10.0 — 2026-12-27
+
+- Added: a **Datalog** button in the console bar, next to **Clear**, when the RCX
+  is chosen. It downloads the data log and opens the console; **Save CSV…** and
+  **Save text…** appear beside it. **Datalog** in Tools still works.
+
 ## 2.9.1 — 2026-12-27
 
 - Fixed: with the USB tower, **Download** and **Run** did not compile the

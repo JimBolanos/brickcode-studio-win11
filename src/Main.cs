@@ -474,6 +474,7 @@ namespace BrickCode
         void TargetChanged()
         {
             if (!IsNxt) rcxTarget = settings.Target.SelectedItem;
+            LeaveForeignFile();
             if (filePath == null && !dirty)
             {
                 editor.Code = SampleCode;
@@ -1694,6 +1695,25 @@ namespace BrickCode
             return n;
         }
 
+        /// The tools say "Operation not supported" when the device has no driver.
+        /// On ARM Zadig does not work, so there is a script instead. On a PC
+        /// nxt_tool's own advice is the right one for the NXT.
+        static string DriverHint(string line, string arch, bool nxt)
+        {
+            if (!line.StartsWith("[ERROR] Operation not supported", StringComparison.Ordinal)) return null;
+            if (arch == "ARM64")
+                return "No USB driver yet: run driver\\arm-driver.bat, then plug the device in again.";
+            return nxt ? null : "The tower has no driver yet: see driver\\README-driver.txt.";
+        }
+
+        /// The processor of the computer, also when this program is emulated.
+        static string MachineArch()
+        {
+            return Microsoft.Win32.Registry.GetValue(
+                @"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Session Manager\Environment",
+                "PROCESSOR_ARCHITECTURE", "") as string ?? "";
+        }
+
         void Post(string text, bool isErr)
         {
             if (IsDisposed || !IsHandleCreated) return;
@@ -1730,6 +1750,8 @@ namespace BrickCode
                             MarkError(ln);
                     }
                     Log(text, c, false);
+                    string hint = DriverHint(text, MachineArch(), IsNxt);
+                    if (hint != null) Log(I18n.T(hint), Ui.P.LogInfo, false);
                     if (fwLine != null) fwLine(text);
                     DatalogRow row;
                     if (datalogCapture && Datalog.ParseLine(text, out row))

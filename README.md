@@ -61,6 +61,10 @@ No driver and no Python are needed for these: Zadig is only for the tower and,
 sometimes, the NXT. The full guide, one section per brick, is in the
 [user guide](https://github.com/JimBolanos/brickcode-studio-apple-linux/blob/main/docs/USER_GUIDE.en.md#12-pybricks-the-ev3-and-the-powered-up-hubs).
 
+> **New in 2.10.1:** the USB tower and the NXT on **Windows on ARM**, with one script
+> (`driver\arm-driver.bat`), and a fix for the file left open when changing
+> between the RCX and the NXT.
+>
 > **New in 2.10.0:** **Datalog** is also a button in the console bar, with the
 > Save buttons beside it.
 >
@@ -116,11 +120,23 @@ BrickCode Studio is not affiliated with or endorsed by Pybricks.
 
 ---
 
-> **Not tested yet on Windows ARM.** This build has been run on Windows 11 on an
-> ordinary x64 PC. It has not been tried on Windows on ARM (Snapdragon laptops,
-> Surface Pro X and the like). It may run through Windows' x64 emulation, but the
-> libusb DLL and the USB drivers below (libusbK, WinUSB) are the likeliest places for
-> it to go wrong there. If you try it, please tell us how it went.
+## Windows on ARM
+
+Tried on **Windows 11 ARM in a UTM virtual machine**: with the USB tower and an
+RCX (brick test, download and run), and with an NXT by USB (brick info, compile,
+upload and run). It has not been tried on a physical ARM PC (Snapdragon laptops
+and the like), nor with the NXT's file and screen tools, the data log or
+Bluetooth hubs. If you try them, please tell us how it went.
+
+Two things are different there:
+
+1. **Python:** install **Windows installer (64-bit)** from
+   [python.org](https://www.python.org/downloads/windows/), not the ARM64 one.
+   The libusb in this folder is x64 and cannot load in an ARM64 Python.
+2. **USB driver:** Zadig does not work on ARM. Plug in the tower or the NXT and
+   double-click `driver\arm-driver.bat`. It gives them the WinUSB driver
+   built into Windows. Manual steps, if it fails, are in
+   [`driver/README-driver.txt`](package/BrickCodeStudio/driver/README-driver.txt).
 
 ---
 
@@ -173,7 +189,7 @@ Press **Test brick** in the app to check all of this before blaming the software
 Take the whole folder in [`package/BrickCodeStudio`](package/BrickCodeStudio) — it
 has everything: the editor, `nqc.exe`, the RCX firmware files, pyusb, libusb and
 the driver installer. The only thing you add is **Python 3 from the Microsoft
-Store**.
+Store** (on ARM, see [Windows on ARM](#windows-on-arm)).
 
 1. Plug in the USB IR tower.
 2. Install the tower driver: `driver\zadig-2.9.exe`, following

@@ -400,6 +400,57 @@ namespace BrickCode
         }
 
         [STAThread]
+        static void Pick(string target) { Call(form, "SelectTarget", target); Settle(); }
+
+        // Picking the NXT with a saved .nqc in front must not hand that file
+        // to nbc, nor the other way round.
+        static void ForeignFile()
+        {
+            string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "bc-brick-" + Guid.NewGuid().ToString("N"));
+            System.IO.Directory.CreateDirectory(dir);
+            string rcx = System.IO.Path.Combine(dir, "robot.nqc"), nxt = System.IO.Path.Combine(dir, "rover.nxc");
+            System.IO.File.WriteAllText(rcx, OnDisk);
+            System.IO.File.WriteAllText(nxt, Other);
+
+            Pick("RCX2");
+            while (Count(form) > 1 || Dirty || FileNow != null) { answers.Enqueue(DialogResult.No); CloseTab(0); }
+            answers.Clear();
+
+            Open(rcx);
+            Pick("NXT");
+            Check(Nxt && FileNow == null && Count(form) == 2, "NXT with a .nqc in front opens an NXC tab: " + FileNow);
+            Select(0);
+            Check(!Nxt && FileNow == rcx && Code == OnDisk, "the .nqc tab stays NQC");
+            Pick("NXT");
+            Check(Nxt && FileNow == null && Count(form) == 2, "and reuses the NXC tab it has");
+            Pick("RCX2");
+            Check(!Nxt && FileNow == null && Count(form) == 2 && Front == 1, "an untitled tab just changes language");
+            Open(nxt);
+            Pick("RCX2");
+            Check(!Nxt && FileNow != nxt, "RCX with a .nxc in front leaves it: " + FileNow);
+            while (Count(form) > 1 || Dirty || FileNow != null) { answers.Enqueue(DialogResult.No); CloseTab(0); }
+            answers.Clear();
+            System.IO.Directory.Delete(dir, true);
+        }
+
+        // "Operation not supported" means the tower has no driver: say what to do.
+        static void TowerHint()
+        {
+            MethodInfo hint = typeof(MainForm).GetMethod("DriverHint", BindingFlags.Static | BindingFlags.NonPublic);
+            Check(hint != null, "there is a driver hint");
+            if (hint == null) return;
+            const string error = "[ERROR] Operation not supported or unimplemented on this platform";
+            Check(((string)hint.Invoke(null, new object[] { error, "ARM64", false })).Contains("arm-driver.bat"), "ARM gets the script");
+            Check(((string)hint.Invoke(null, new object[] { error, "ARM64", true })).Contains("arm-driver.bat"), "also for the NXT");
+            Check(hint.Invoke(null, new object[] { error, "AMD64", true }) == null, "on a PC the NXT keeps its own message");
+            Check(((string)hint.Invoke(null, new object[] { error, "AMD64", false })).Contains("README-driver.txt"), "a PC gets the Zadig steps");
+            Check(hint.Invoke(null, new object[] { "[ERROR] LEGO USB Tower not found!", "ARM64", false }) == null, "no hint for other errors");
+            Pick("RCX2");
+            Call(form, "Post", error, false);
+            Settle();
+            Check(((Control)Field(W("console"), "Log")).Text.Contains("README-driver.txt"), "the hint reaches the console");
+        }
+
         static int Main()
         {
             Application.EnableVisualStyles();
@@ -527,6 +578,8 @@ namespace BrickCode
             Call(form, "ClosePanels");
 
             Tabs();
+            ForeignFile();
+            TowerHint();
             Firmware();
             DatalogButton();
 

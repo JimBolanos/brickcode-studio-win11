@@ -61,6 +61,10 @@ No hace falta driver ni Python para esto: Zadig es solo para la torre y, a veces
 el NXT. La guía completa, con una sección por ladrillo, está en la
 [guía de usuario](https://github.com/JimBolanos/brickcode-studio-apple-linux/blob/main/docs/USER_GUIDE.es.md#12-pybricks-el-ev3-y-los-hubs-powered-up).
 
+> **Nuevo en la 2.10.1:** la torre USB y el NXT en **Windows en ARM**, con un script
+> (`driver\arm-driver.bat`), y corregido el archivo que se quedaba abierto al
+> cambiar entre el RCX y el NXT.
+>
 > **Nuevo en la 2.10.0:** **Datalog** es también un botón en la barra de la consola,
 > con los botones para guardar al lado.
 >
@@ -118,11 +122,24 @@ tiene afiliación ni respaldo de Pybricks.
 
 ---
 
-> **Aún no probado en Windows ARM.** Esta versión se ha usado en Windows 11 sobre un PC
-> x64 normal. No se ha probado en Windows para ARM (portátiles Snapdragon, Surface
-> Pro X y similares). Puede que funcione con la emulación x64 de Windows, pero la DLL
-> de libusb y los drivers USB de abajo (libusbK, WinUSB) son lo más probable que
-> falle ahí. Si lo pruebas, cuéntanos cómo te fue.
+## Windows en ARM
+
+Probado en **Windows 11 ARM en una máquina virtual UTM**: con la torre USB y un
+RCX (probar el ladrillo, descargar y ejecutar), y con un NXT por USB (datos del
+ladrillo, compilar, subir y ejecutar). No se ha probado en un PC ARM físico
+(portátiles Snapdragon y similares), ni con las herramientas de archivos y
+pantalla del NXT, el registro de datos o los hubs Bluetooth. Si los pruebas,
+cuéntanos cómo te fue.
+
+Allí cambian dos cosas:
+
+1. **Python:** instala **Windows installer (64-bit)** de
+   [python.org](https://www.python.org/downloads/windows/), no el ARM64.
+   El libusb de esta carpeta es x64 y no carga en un Python ARM64.
+2. **Driver USB:** Zadig no funciona en ARM. Conecta la torre o el NXT y haz doble
+   clic en `driver\arm-driver.bat`. Les pone el driver WinUSB que
+   Windows ya trae. Si falla, los pasos a mano están en
+   [`driver/LEEME-driver.txt`](package/BrickCodeStudio/driver/LEEME-driver.txt).
 
 ---
 
@@ -175,7 +192,7 @@ software.
 
 Llévate la carpeta [`package/BrickCodeStudio`](package/BrickCodeStudio) completa — ahí
 está todo: el editor, `nqc.exe`, los firmwares del RCX, pyusb, libusb y el instalador
-del driver. Lo único que pones tú es **Python 3 desde la Microsoft Store**.
+del driver. Lo único que pones tú es **Python 3 desde la Microsoft Store** (en ARM, mira [Windows en ARM](#windows-en-arm)).
 
 1. Conecta la torre USB infrarroja.
 2. Instala el driver de la torre: `driver\zadig-2.9.exe`, siguiendo

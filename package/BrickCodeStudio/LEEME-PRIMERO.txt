@@ -59,15 +59,20 @@ QUE NECESITAS ANTES
   2) Python 3, desde la Microsoft Store (busca "Python 3.13" o mas
      nuevo). Es lo unico que no se puede meter aqui dentro. Todo lo
      demas ya viene: nqc, los firmwares, las librerias y el driver.
+     En Windows en ARM lee antes WINDOWS EN ARM, mas abajo.
 
 
-AUN NO PROBADO EN WINDOWS ARM
------------------------------
+WINDOWS EN ARM
+--------------
 
-  Esta version se ha usado en Windows 11 sobre un PC x64 normal. No se ha
-  probado en Windows para ARM (portatiles Snapdragon, Surface Pro X...).
-  Puede funcionar con la emulacion x64 de Windows, pero libusb-1.0.dll y
-  los drivers USB (libusbK, WinUSB) son lo mas probable que falle ahi.
+  Probado en Windows 11 ARM en una maquina virtual UTM, con la torre USB y
+  un RCX, y con un NXT por USB. No se ha probado en un PC ARM fisico. Alli
+  cambian dos cosas:
+
+  * Python: baja "Windows installer (64-bit)" de python.org, no el ARM64
+    ni el de la Microsoft Store.
+  * Driver USB: no uses Zadig. Doble clic en  driver\arm-driver.bat
+    (paso 2 de abajo). Mira  driver\LEEME-driver.txt
 
 
 PASOS
@@ -78,6 +83,7 @@ PASOS
   2. Instala el driver de la torre:
      abre la carpeta  driver\  y sigue  driver\LEEME-driver.txt
      (es Zadig, tarda un minuto).
+     En Windows en ARM: en su lugar, doble clic en driver\arm-driver.bat.
 
   3. Doble clic en  BrickCodeStudio.exe
 
@@ -203,7 +209,7 @@ QUE HAY EN CADA CARPETA
   usb\                  pyusb, ya incluido (no hace falta pip)
   libusb-1.0.dll        la libreria USB que usa rcx_tool
   firmware\             firm0309 (RCX 1.0), firm0328 (RCX 2.0), firm0332
-  driver\               Zadig y las instrucciones del driver
+  driver\               Zadig, arm-driver.bat (ARM) y las instrucciones
   examples\             programas NQC de ejemplo
   licenses\             las licencias de cada pieza
 

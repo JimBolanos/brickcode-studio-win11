@@ -42,6 +42,25 @@ namespace BrickCode
             return string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
         }
 
+        /// What a program on disk is written for: its extension says so.
+        static bool? NxtFile(string path)
+        {
+            string ext = path == null ? "" : Path.GetExtension(path).ToLowerInvariant();
+            if (ext == ".nxc") return true;
+            if (ext == ".nqc") return false;
+            return null;
+        }
+
+        /// The brick changed under a program of the other one, which its
+        /// compiler cannot take: bring a tab of this language forward, or open one.
+        void LeaveForeignFile()
+        {
+            if (NxtFile(filePath) != !IsNxt) return;
+            for (int i = 0; i < tabs.Count; i++)
+                if (i != front && (NxtFile(tabs[i].File) ?? tabs[i].Nxt) == IsNxt) { SelectTab(i); return; }
+            NewFile();
+        }
+
         CodeEditor NewEditor()
         {
             CodeEditor e = new CodeEditor();
@@ -75,7 +94,7 @@ namespace BrickCode
             Tab left = tabs[front];
             left.File = filePath;
             left.Dirty = dirty;
-            left.Nxt = IsNxt;
+            left.Nxt = NxtFile(filePath) ?? IsNxt;
 
             Tab t = tabs[i];
             front = i;

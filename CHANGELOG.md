@@ -4,6 +4,15 @@ Versions before 2.1.1 were released as
 [rcx-tower-gui](https://github.com/JimBolanos/rcx-tower-gui), under the name
 RCX Tower GUI. They are kept here for the record.
 
+## 2.10.1 — 2026-12-27
+
+- Added: **Windows on ARM** support for the USB tower and the NXT:
+  `driver\arm-driver.bat` installs the WinUSB driver built into Windows (Zadig
+  does not work there), and the console says to run it when there is no driver.
+  Tried on Windows 11 ARM in a UTM virtual machine with an RCX and an NXT.
+- Fixed: after changing between the RCX and the NXT, the file of the other
+  language stayed open and did not compile (`Unexpected file type specified`).
+
 ## 2.10.0 — 2026-12-27
 
 - Added: a **Datalog** button in the console bar, next to **Clear**, when the RCX

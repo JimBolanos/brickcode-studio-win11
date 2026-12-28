@@ -155,7 +155,7 @@ class UsbTransport:
         if self.dev is None:
             raise RuntimeError(
                 "NXT not found over USB. Is it on and plugged in? "
-                "On Windows it needs the libusbK driver (see driver\\README-driver.txt).")
+                "On Windows it needs a USB driver (see driver\\README-driver.txt).")
         try:
             if self.dev.is_kernel_driver_active(0):
                 self.dev.detach_kernel_driver(0)

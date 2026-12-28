@@ -95,6 +95,14 @@ swap an NXT-G user's driver for libusbK.
 nbc.exe is MPL 1.1 (John Hansen, BricxCC), bundled unchanged; see
 `licenses\nbc-LICENSE-MPL-1.1.txt`.
 
+## Windows on ARM
+
+Zadig does not work there. `driver\arm-driver.bat` (with `.ps1` and `.cs`)
+gives the tower (`0694:0001`) and the NXT (`0694:0002`) the WinUSB driver of
+Windows and writes the `DeviceInterfaceGUIDs` that libusb looks for. Python
+must be the x64 one, because the bundled libusb is x64. Tried on Windows 11 ARM
+in a UTM virtual machine, not on a physical ARM PC.
+
 ## The USB tower
 
 `nqc` opens the tower as `\\.\LEGOTOWER1`, LEGO's own driver, which was never

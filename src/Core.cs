@@ -35,7 +35,7 @@ namespace BrickCode
     static class App
     {
         public const string Name = "BrickCode Studio";
-        public const string Version = "2.10.0";
+        public const string Version = "2.10.1";
         public const string Author = "Jim Bolanos";
         public const string Github = "https://github.com/JimBolanos";
         public const string GithubShort = "github.com/JimBolanos";
@@ -372,6 +372,10 @@ namespace BrickCode
             A("Point the Scout's light at the Micro Scout.", "Apunta la luz del Scout al Micro Scout.");
             A("Beep", "Pitido");
             A("Sending VLL code…", "Enviando código VLL…");
+            A("No USB driver yet: run driver\\arm-driver.bat, then plug the device in again.",
+              "Todavía no hay driver USB: ejecuta driver\\arm-driver.bat y vuelve a conectar el aparato.");
+            A("The tower has no driver yet: see driver\\README-driver.txt.",
+              "La torre todavía no tiene driver: mira driver\\LEEME-driver.txt.");
             A("Python or the USB tool is missing. Press Test tools.", "Falta python o la herramienta USB. Pulsa Probar herramientas.");
             A("Version {0}", "Versión {0}");
             A("NQC editor  ·  Windows", "Editor NQC  ·  Windows");

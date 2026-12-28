@@ -12,6 +12,37 @@ the tower to libusbK, which is signed, using Zadig.
 You only do this once.
 
 
+WINDOWS ON ARM (instead of the steps below)
+-------------------------------------------
+
+  Zadig does not work on ARM. Use the script in this folder:
+
+  1. Plug the USB tower in (or the NXT, switched on).
+  2. Double-click  arm-driver.bat  and accept the administrator question.
+  3. When it says it is ready, unplug it and plug it in again.
+
+  It gives the tower and the NXT the WinUSB driver that Windows already has. In a
+  virtual machine you may get a "USB device disconnected" message while
+  it does so: accept it and connect the tower to the machine again.
+
+  Python must be the "Windows installer (64-bit)" from python.org,
+  not the ARM64 one.
+
+  If the script fails, do it by hand:
+
+  a. Device Manager: right-click "LEGO USB Tower" > Update driver >
+     Browse my computer > Let me pick from a list > Universal Serial
+     Bus devices > WinUsb Device > Next > Yes.
+  b. In PowerShell, run as administrator, paste this one line:
+
+Get-PnpDevice -PresentOnly -InstanceId 'USB\VID_0694&PID_0001*' | ForEach-Object { New-ItemProperty "HKLM:\SYSTEM\CurrentControlSet\Enum\$($_.InstanceId)\Device Parameters" -Name DeviceInterfaceGUIDs -PropertyType MultiString -Value '{7C5B1F0E-9B3A-4D7E-9C2D-0694000180A1}' -Force }
+
+  c. Unplug the tower and plug it in again.
+
+  For the NXT it is the same: pick the NXT in step a, and write PID_0002
+  instead of PID_0001 in the line of step b.
+
+
 STEPS
 -----
 

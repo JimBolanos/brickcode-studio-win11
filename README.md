@@ -142,8 +142,9 @@ BrickCode Studio is not affiliated with or endorsed by Pybricks.
 
 **Watch** shows what is on each port, live, with the ports where they are on the
 brick: the RCX and the NXT from **Tools**, the hubs and the WeDo 2.0 from their
-block editors. These pictures use simulated bricks; it has not been tried on real
-bricks from Windows yet.
+block editors. It has been tried on Windows with real bricks: the NXT, the RCX,
+the WeDo 2.0 and the Pybricks editors, though not every hub. These pictures use
+simulated bricks.
 
 <p>
 <img src="docs/screenshot-watch-nxt-en.png" width="56%" alt="Watch on the NXT">
@@ -356,7 +357,7 @@ live: the motors and the sensors, where they are on the brick. The brick cannot
 tell which sensor is plugged in, so say it in the list of its port; **as it is**
 reads with whatever is already set. It reads the RCX through the USB tower (not a
 serial one, and not the Scout or the Spybot) and the NXT over its cable, while no
-program runs on the NXT. It has not been tried on real bricks yet.
+program runs on the NXT. Tried on Windows with a real NXT and a real RCX.
 
 ![NXT mode](docs/screenshot-nxt-en.png)
 

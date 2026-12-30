@@ -8,10 +8,10 @@ RCX Tower GUI. They are kept here for the record.
 
 - Added: **Watch** in Tools, for the **RCX** (USB tower) and the **NXT** (USB
   cable): what is on each port, live, with the ports where they are on the brick.
-  Each sensor port has a list to say which sensor it is. Tried with pretend
-  bricks only, not with real ones yet.
+  Each sensor port has a list to say which sensor it is. Tried on Windows
+  with a real NXT and a real RCX.
 - Added: **Watch** in the Pybricks and WeDo block editors: motors and sensors on
-  the hub's ports while no program runs.
+  the hub's ports while no program runs. Tried on Windows with real hardware.
 - Changed: new drawings of the RCX and the NXT.
 
 ## 2.11.0 — 2026-12-30

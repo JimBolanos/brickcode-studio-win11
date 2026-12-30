@@ -144,8 +144,9 @@ tiene afiliación ni respaldo de Pybricks.
 
 **Watch** muestra en vivo lo que hay en cada puerto, con los puertos donde están en
 el ladrillo: el RCX y el NXT desde **Herramientas**, los hubs y el WeDo 2.0 desde sus
-editores de bloques. Estas imágenes usan ladrillos simulados; desde Windows todavía
-no se ha probado con ladrillos reales.
+editores de bloques. Se ha probado en Windows con ladrillos reales: el NXT, el RCX,
+el WeDo 2.0 y los editores Pybricks, aunque no con todos los hubs. Estas imágenes
+usan ladrillos simulados.
 
 <p>
 <img src="docs/screenshot-watch-nxt-en.png" width="56%" alt="Watch en el NXT">
@@ -345,8 +346,8 @@ abierta; el botón `>_` la cierra.
 en cada puerto: motores y sensores, donde están en el ladrillo. El ladrillo no sabe qué
 sensor tiene conectado, así que se elige en la lista de su puerto; **como está** lee con
 lo que ya esté puesto. Lee el RCX por la torre USB (no por una serial, y no el Scout ni
-el Spybot) y el NXT por su cable, mientras no corra un programa en el NXT. Todavía no se
-ha probado con ladrillos reales.
+el Spybot) y el NXT por su cable, mientras no corra un programa en el NXT. Probado en
+Windows con un NXT y un RCX reales.
 
 **Registro de datos** — con el RCX elegido es el botón **Datalog**, junto a **Limpiar**,
 y también está en Herramientas. Púlsalo con el RCX frente a la torre y la consola muestra lo

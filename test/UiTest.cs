@@ -451,6 +451,60 @@ namespace BrickCode
             Check(((Control)Field(W("console"), "Log")).Text.Contains("README-driver.txt"), "the hint reaches the console");
         }
 
+        // What the Watch window shows for what the tools print. The lines go straight
+        // in, and are checked before anything from a real tool process can arrive.
+        static void WatchNxt()
+        {
+            WatchForm w = Tool("NXT Watch") as WatchForm;
+            Check(w != null, "NXT Watch opens");
+            if (w == null) return;
+            Check(!form.Enabled, "the app waits while Watch has the brick");
+            w.OnLine("DATA 7900 0 0 90 75 32 -30 0 0 0 1 100 1 -1 0 1023 0 -1 5 500 64 -1 11 0 0 23");
+            Check(w.ValueOf("A") == "90°" && w.DetailOf("A") == "stopped", "NXT motor A: degrees");
+            Check(w.ValueOf("B") == "-30°" && w.DetailOf("B") == "power 75", "NXT motor B: power");
+            Check(w.ValueOf("1") == "Pressed", "NXT touch");
+            Check(w.ValueOf("2") == "—" && w.DetailOf("2") == "choose the sensor", "NXT empty port");
+            Check(w.ValueOf("3") == "64 %" && w.DetailOf("3") == "light", "NXT light");
+            Check(w.ValueOf("4") == "23 cm", "NXT ultrasonic");
+            Check(w.Footer == "Battery 7.9 V" && w.Status == "● live" && !w.CanStop, "NXT battery, live");
+            w.OnLine("RUNNING");
+            Check(w.CanStop && w.Status.StartsWith("A program is running"), "a running program offers Stop");
+            w.OnLine("NOBRICK");
+            Check(w.Status.StartsWith("NXT not found") && !w.CanStop, "no NXT is said");
+            w.Close();
+            Settle();
+            Check(form.Enabled, "the app is back after Watch");
+        }
+
+        static void WatchRcx()
+        {
+            WatchForm w = Tool("Watch") as WatchForm;
+            Check(w != null, "RCX Watch opens");
+            if (w == null) return;
+            w.OnLine("DATA 1 1 48 3 -5 0 143 0 64 8200");
+            Check(w.ValueOf("1") == "Pressed", "RCX touch");
+            Check(w.ValueOf("2") == "48 %" && w.DetailOf("2") == "light", "RCX light");
+            Check(w.ValueOf("3") == "-5" && w.DetailOf("3") == "choose the sensor", "RCX sensor not set");
+            Check(w.ValueOf("A") == "On" && w.DetailOf("A") == "forward · power 7", "RCX motor on");
+            Check(w.ValueOf("B") == "Float" && w.ValueOf("C") == "Off", "RCX motors floating and off");
+            Check(w.Footer == "Battery 8.2 V", "RCX battery");
+            w.OnLine("DATA 215 2 17 4 0 0 0 0 0 8200");
+            Check(w.ValueOf("1") == "21.5°" && w.ValueOf("2") == "17", "RCX temperature and rotation");
+            w.OnLine("NOREPLY");
+            Check(w.Status.StartsWith("The RCX does not answer"), "a silent RCX is said");
+            w.OnLine("[ERROR] LEGO USB Tower not found!");
+            Check(w.Status == "LEGO USB Tower not found!", "no tower is said");
+            w.Close();
+            Settle();
+
+            Pick("Scout");
+            Click("tools-button");
+            Click(Button(W("tools-panel"), "Watch"), "Watch");
+            Check(Application.OpenForms.Count == 1, "no Watch for the Scout");
+            Call(form, "ClosePanels");
+            Pick("RCX2");
+        }
+
         static int Main()
         {
             Application.EnableVisualStyles();
@@ -496,7 +550,7 @@ namespace BrickCode
 
             Click("tools-button");
             Check(Shown("tools-panel"), "tools panel opens");
-            Has("tools-panel", "Remote", "VLL", "Datalog", "Firmware…", "Test brick", "Test tools",
+            Has("tools-panel", "Remote", "VLL", "Watch", "Datalog", "Firmware…", "Test brick", "Test tools",
                 "Run program", "Clear brick", "IR near", "IR far");
             Click("settings-button");
             Check(Shown("settings-panel") && !Shown("tools-panel"), "one panel at a time");
@@ -518,6 +572,7 @@ namespace BrickCode
             }
             Form vll = Tool("VLL");
             if (vll != null) { vll.Close(); Settle(); }
+            WatchRcx();
 
             // NXC
             int repainted = 0;
@@ -527,8 +582,8 @@ namespace BrickCode
             Check(((DropButton)Field(Field(form, "settings"), "Target")).SelectedItem == "NXT", "NXC picks the NXT");
             Check(!Shown("slot"), "no program slot on the NXT");
             Click("tools-button");
-            Has("tools-panel", "NXT Explorer", "NXT Screen", "NXT datalog", "Stop program",
-                "Test brick", "Test tools");
+            Has("tools-panel", "NXT Explorer", "NXT Screen", "NXT Watch", "NXT datalog",
+                "Stop program", "Test brick", "Test tools");
             Check(Button(W("tools-panel"), "Remote") == null || !Button(W("tools-panel"), "Remote").Visible,
                   "no RCX tools on the NXT");
             Call(form, "ClosePanels");
@@ -543,6 +598,7 @@ namespace BrickCode
                 screen.Close();
                 Settle();
             }
+            WatchNxt();
             Form explorer = Tool("NXT Explorer");
             if (explorer != null)
             {

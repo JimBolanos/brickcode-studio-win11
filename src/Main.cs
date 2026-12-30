@@ -906,6 +906,7 @@ namespace BrickCode
                 case "vll": new VllForm(this).Show(this); break;
                 case "explorer": new NxtExplorerForm(this).Show(this); break;
                 case "screen": new NxtScreenForm(this).Show(this); break;
+                case "watch": OpenWatch(); break;
                 case "nxtlog": NxtFetch.Start(this, this, "*.csv", LogNxt, null); break;
                 case "datalog": Brick("datalog", null, 60000, "Running command…"); break;
                 case "firmware": OpenFirmware(); break;
@@ -916,6 +917,22 @@ namespace BrickCode
                 case "far": Brick("far", null, 20000, "Running command…"); break;
                 case "testbrick": TestBrick(); break;
                 case "testtools": CheckTools(); break;
+            }
+        }
+
+        // Modal like the Mac / Linux one: while Watch is open the brick is its.
+        void OpenWatch()
+        {
+            ClosePanels();
+            if (proc != null && !proc.HasExited)
+                LogError(I18n.T("Wait for the current command to finish."));
+            else if (!IsNxt && ((DropButton)settings.Target).SelectedIndex > 1)
+                LogError(I18n.T("Watch reads the RCX. It does not read the Scout or the Spybot yet."));
+            else
+            {
+                WatchForm f = new WatchForm(this, IsNxt);
+                Enabled = false;
+                f.Show(this);
             }
         }
 
@@ -1139,7 +1156,7 @@ namespace BrickCode
         //     10/11 has no LEGO driver, so it goes through rcx_tool.py over
         //     libusbK. nqc cannot open \\.\LEGOTOWER1 there.
         // -------------------------------------------------------------------
-        bool SerialTower()
+        internal bool SerialTower()
         {
             string p = settings.Port.Text.Trim();
             return p.Length > 0 &&

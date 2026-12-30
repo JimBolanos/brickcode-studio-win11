@@ -87,7 +87,10 @@ separate files instead of a URL fragment.
 
 ## The NXT
 
-`nxt_tool.py` has `info`, `beep`, `upload [run]`, `run`, `stop`, `list`.
+`nxt_tool.py` has `info`, `beep`, `upload [run]`, `run`, `stop`, `list`, `screen`,
+`watch`. `src/Watch.cs` draws what `nxt_tool.py watch` / `rcx_tool.py watch` print
+(the line format is in their help); `python test/watch_tool_test.py` checks both
+against pretend bricks.
 `Compile(run)` in `Main.cs` chains `NbcStep` (nbc.exe, `-O=out.rxe`) and
 `NxtStep` (upload, optional run). nbc prints `# Status` noise, which `Post()`
 filters, and errors as `File "x" ; line N` / `# Error: ...`, which it parses

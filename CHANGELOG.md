@@ -4,6 +4,16 @@ Versions before 2.1.1 were released as
 [rcx-tower-gui](https://github.com/JimBolanos/rcx-tower-gui), under the name
 RCX Tower GUI. They are kept here for the record.
 
+## Unreleased
+
+- Added: **Watch** in Tools, for the **RCX** (USB tower) and the **NXT** (USB
+  cable): what is on each port, live, with the ports where they are on the brick.
+  Each sensor port has a list to say which sensor it is. Tried with pretend
+  bricks only, not with real ones yet.
+- Added: **Watch** in the Pybricks and WeDo block editors: motors and sensors on
+  the hub's ports while no program runs.
+- Changed: new drawings of the RCX and the NXT.
+
 ## 2.11.0 — 2026-12-30
 
 - Added: a **WeDo 2.0** card and block editor. The page runs the program on the

@@ -244,15 +244,16 @@ namespace BrickCode
             while (Controls.Count > 0) Controls[0].Dispose();
             titles.Clear();
             if (nxt)
-                Column(0, "NXT tools", "explorer:NXT Explorer", "screen:NXT Screen", "nxtlog:NXT datalog",
+                Column(0, "NXT tools", "explorer:NXT Explorer", "screen:NXT Screen", "watch:NXT Watch",
+                       "nxtlog:NXT datalog",
                        "stop:Stop program", "testbrick:Test brick", "testtools:Test tools");
             else
             {
-                Column(0, "Tools", "remote:Remote", "vll:VLL", "datalog:Datalog", "firmware:Firmware…",
+                Column(0, "Tools", "remote:Remote", "vll:VLL", "watch:Watch", "datalog:Datalog", "firmware:Firmware…",
                        "testbrick:Test brick", "testtools:Test tools");
                 Column(1, "On the brick", "run:Run program", "clear:Clear brick", "near:IR near", "far:IR far");
             }
-            Fit(16 + titles.Count * (ColW + 16), 40 + 6 * (RowH + 8) + 8);
+            Fit(16 + titles.Count * (ColW + 16), 40 + 7 * (RowH + 8) + 8);
             Invalidate();
         }
 

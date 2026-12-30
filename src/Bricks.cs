@@ -175,74 +175,106 @@ namespace BrickCode
     }
 
     /* ------------------------------------------------------------------ RCX */
+    /* A stud seen almost from above: its side, its face and a little shine. */
+    static void Stud(Cr cr, string side, string face, string shine, double x, double y) {
+        Bk.Dot(cr, side, x, y + 7, 27);
+        Bk.Dot(cr, face, x, y, 27);
+        Bk.Hex(cr, shine);
+        cr.SetLineWidth(4);
+        cr.NewPath();
+        cr.Arc(x, y, 21, Math.PI * 0.95, Math.PI * 1.75);
+        cr.Stroke();
+    }
+
+    /* Laid out in the pixels of the photograph it was measured on: six studs
+     * across, inputs above the screen and outputs below it. */
     public static void DrawRcx(Cr cr, int w, int h) {
         cr.Save();
-        Bk.BeginN(cr, w, h, 6, 204, 1.9, 266);
+        Bk.BeginN(cr, w, h, 32, 728, 68, 1075);
 
-        Bk.Fill(cr, "#C9A510", 6, 6, 198, 260, 13);      /* the edge below */
-        Bk.Fill(cr, "#F4C81B", 6, 2, 198, 260, 13);      /* the yellow face */
-        Bk.Fill(cr, "#1D1D1F", 74, 2, 62, 17, 4);        /* dark block on top */
+        Bk.Fill(cr, "#B8930C", 52, 84, 656, 991, 22);    /* the edge below */
+        Bk.Fill(cr, "#B8930C", 32, 822, 696, 253, 16);
+        Bk.Fill(cr, "#F4C81B", 52, 74, 656, 990, 22);    /* the yellow face */
+        Bk.Fill(cr, "#D9AE12", 42, 392, 676, 246, 8);    /* the middle panel */
+        Bk.Fill(cr, "#F7CE24", 42, 396, 676, 236, 8);
+        Bk.Fill(cr, "#D9AE12", 32, 810, 696, 254, 16);   /* the wider foot */
+        Bk.Fill(cr, "#F4C81B", 32, 816, 696, 248, 16);
 
-        /* Three ports, not a grid. The brick has three inputs and three
-         * outputs; the old drawing showed eight pads above and sixteen below,
-         * which matched nothing on it and left the numbers labelling air. */
-        Bk.Fill(cr, "#9A9A9A", 30, 26, 150, 46, 7);      /* inputs 1 2 3 */
-        for (int port = 0; port < 3; port++)
-            for (int row = 0; row < 2; row++)
-                for (int col = 0; col < 2; col++)
-                    Bk.Fill(cr, "#C2C2C2", 34 + port * 54 + col * 18,
-                            32 + row * 19, 16, 15, 2.5);
+        Bk.Fill(cr, "#161618", 135, 68, 206, 38, 10);    /* the infrared window */
+        Bk.Fill(cr, "#161618", 419, 68, 209, 38, 10);
+        Bk.Fill(cr, "#0C0C0D", 338, 68, 84, 74, 18);
+        Bk.Fill(cr, "#4A4C50", 396, 80, 8, 46, 4);
 
-        Bk.Text(cr, "#1D1D1F", 27,  86, 11, true, false, "View");
-        Bk.Text(cr, "#1D1D1F", 155, 86, 11, true, false, "Prgm");
-        Bk.Text(cr, "#1D1D1F", 72,  87, 14, true, true,  "1");
-        Bk.Text(cr, "#1D1D1F", 105, 87, 14, true, true,  "2");
-        Bk.Text(cr, "#1D1D1F", 138, 87, 14, true, true,  "3");
+        for (int i = 0; i < 6; i++)
+            Stud(cr, "#B8930C", "#F9D431", "#FFE98A", 170 + i * 84, 178);
 
-        /* The screen. The old drawing left it out entirely, which is why the
-         * middle read as a gap with the labels floating in it. */
-        Bk.Fill(cr, "#7E8780", 60, 90, 90, 46, 10);
-        Bk.Fill(cr, "#C5CCC0", 62, 92, 86, 42, 9);
-        Bk.Dot(cr, "#3F4637", 105, 106, 3.1);            /* the running figure */
-        Bk.Hex(cr, "#3F4637");
-        cr.SetLineWidth(2.6);
+        for (int side = 0; side < 2; side++) {           /* slots on the sides */
+            Bk.Fill(cr, "#8F7209", 66 + side * 596, 276, 32, 64, 7);
+            Bk.Fill(cr, "#8F7209", 66 + side * 596, 686, 32, 64, 7);
+        }
+
+        for (int port = 0; port < 3; port++) {
+            Bk.Fill(cr, "#666967", 129 + port * 168, 222, 166, 166, 6);   /* 1 2 3 */
+            Bk.Fill(cr, "#18191B", 129 + port * 168, 640, 166, 166, 6);   /* A B C */
+        }
+        for (int i = 0; i < 6; i++)
+            for (int row = 0; row < 2; row++) {
+                Stud(cr, "#424442", "#7B7E7C", "#A9ACAA", 170 + i * 84, 262 + row * 82);
+                Stud(cr, "#050506", "#28292C", "#60636A", 170 + i * 84, 680 + row * 82);
+            }
+
+        for (int port = 0; port < 3; port++) {
+            string[] ins = { "1", "2", "3" };
+            string[] outs = { "A", "B", "C" };
+            Bk.Text(cr, "#141416", 246 + port * 134, 440, 46, true, true, ins[port]);
+            Bk.Text(cr, "#141416", 246 + port * 134, 622, 46, true, true, outs[port]);
+        }
+
+        Bk.Text(cr, "#141416", 122, 422, 32, true, true, "View");
+        Bk.Text(cr, "#141416", 638, 422, 32, true, true, "Prgm");
+        Bk.Text(cr, "#141416", 122, 535, 30, true, true, "On-Off");
+        Bk.Text(cr, "#141416", 638, 535, 32, true, true, "Run");
+        string[] edge = { "#000000", "#7D807D", "#8E1B17", "#0E6A31" };
+        string[] face = { "#29292C", "#C3C6C2", "#D7332D", "#1C9C4B" };
+        for (int i = 0; i < 4; i++) {
+            Bk.Fill(cr, edge[i], 80 + i % 2 * 514, 442 + i / 2 * 114, 86, 46, 13);
+            Bk.Fill(cr, face[i], 80 + i % 2 * 514, 434 + i / 2 * 114, 86, 46, 13);
+        }
+
+        Bk.Hex(cr, "#3A3F37");                           /* the screen */
+        cr.NewPath();
+        cr.MoveTo(208, 462);
+        cr.CurveTo(300, 446, 460, 446, 552, 462);
+        cr.LineTo(552, 562);
+        cr.CurveTo(460, 578, 300, 578, 208, 562);
+        cr.ClosePath();
+        cr.Fill();
+        Bk.Fill(cr, "#AEB9A8", 222, 466, 316, 92, 12);
+        Bk.Dot(cr, "#2F3629", 428, 486, 9);              /* the running figure */
+        Bk.Hex(cr, "#2F3629");
+        cr.SetLineWidth(8);
         cr.SetCapRound();
         cr.NewPath();
-        cr.MoveTo(105, 111); cr.LineTo(105, 120);
-        cr.MoveTo(105, 113); cr.LineTo( 99, 117);
-        cr.MoveTo(105, 113); cr.LineTo(112, 115);
-        cr.MoveTo(105, 120); cr.LineTo( 99, 126);
-        cr.MoveTo(105, 120); cr.LineTo(111, 125);
+        cr.MoveTo(428, 499); cr.LineTo(428, 524);
+        cr.MoveTo(428, 505); cr.LineTo(411, 517);
+        cr.MoveTo(428, 505); cr.LineTo(448, 511);
+        cr.MoveTo(428, 524); cr.LineTo(412, 544);
+        cr.MoveTo(428, 524); cr.LineTo(446, 542);
         cr.Stroke();
-        cr.NewPath();
+        Bk.Fill(cr, "#2F3629", 488, 482, 12, 62, 3);     /* the program number */
 
-        /* a size smaller than the rest: at 11 it ran under the screen */
-        Bk.Text(cr, "#1D1D1F", 22,  116, 10, true, false, "On-Off");
-        Bk.Text(cr, "#1D1D1F", 160, 116, 11, true, false, "Run");
-        Bk.Text(cr, "#1D1D1F", 72,  150, 14, true, true,  "A");
-        Bk.Text(cr, "#1D1D1F", 105, 150, 14, true, true,  "B");
-        Bk.Text(cr, "#1D1D1F", 138, 150, 14, true, true,  "C");
+        for (int i = 0; i < 6; i++)                      /* the studs of the foot */
+            for (int row = 0; row < 3; row++)
+                if (row == 0 || i < 2 || i > 3)
+                    Stud(cr, "#B8930C", "#F9D431", "#FFE98A",
+                            170 + i * 84, 852 + row * 88);
+        Bk.Fill(cr, "#D9AE12", 318, 906, 124, 116, 10);  /* plain: no logo */
+        Bk.Fill(cr, "#F7CE24", 322, 908, 116, 108, 8);
 
-        Bk.Fill(cr, "#2B2B2D", 22,  90,  30, 15, 3);     /* View  */
-        Bk.Fill(cr, "#2B2B2D", 158, 90,  30, 15, 3);     /* Prgm  */
-        Bk.Fill(cr, "#D4302B", 22,  120, 30, 16, 3);     /* On-Off */
-        Bk.Fill(cr, "#189A48", 158, 120, 30, 16, 3);     /* Run   */
-
-        /* Outputs: three ports again, and the same height as the inputs. The
-         * old one was nearly twice as tall; on the brick they match, and the
-         * plain yellow that leaves below is on the real one too. */
-        Bk.Fill(cr, "#4A4A4C", 30, 156, 150, 46, 7);     /* outputs A B C */
-        for (int port = 0; port < 3; port++)
-            for (int row = 0; row < 2; row++)
-                for (int col = 0; col < 2; col++)
-                    Bk.Fill(cr, "#161618", 34 + port * 54 + col * 18,
-                            162 + row * 19, 16, 15, 2.5);
-
-        Bk.Text(cr, "#1D1D1F", 20, 252, 12, true, false, "RCX 2.0");
         cr.Save();
-        cr.Translate(190, 214);
+        cr.Translate(66, 940);
         cr.Rotate(Math.PI / 2);
-        Bk.Text(cr, "#1D1D1F", 0, 0, 11, true, false, "123456");
+        Bk.Text(cr, "#141416", 0, 0, 46, true, true, "RCX");
         cr.Restore();
 
         cr.Restore();
@@ -333,44 +365,82 @@ namespace BrickCode
     }
 
     /* ------------------------------------------------------------------ NXT */
+    /* Laid out in the pixels of the photograph it was measured on. The NXT
+     * Screen window puts the live LCD and the keys on this drawing, so it uses
+     * these numbers too. */
+    public const double NxtX0 = 128, NxtX1 = 763, NxtY0 = 131, NxtY1 = 1095;
+
+    /* an arrow key with soft corners; tip is the pointed end, base the flat one */
+    static void NxtArrow(Cr cr, double tip, double flat) {
+        cr.NewPath();
+        cr.MoveTo(tip, 682);
+        cr.LineTo(flat, 636);
+        cr.LineTo(flat, 728);
+        cr.ClosePath();
+    }
+
     public static void DrawNxt(Cr cr, int w, int h) {
         cr.Save();
-        Bk.BeginN(cr, w, h, 3.8, 202.2, 0, 266.1);
+        Bk.BeginN(cr, w, h, NxtX0, NxtX1, NxtY0, NxtY1);
 
-        Bk.Fill(cr, "#86888C", 20, 0, 166, 26, 5);       /* A B C and USB */
-        Bk.Text(cr, "#2E3034", 42,  16, 9, true, false, "A");
-        Bk.Text(cr, "#2E3034", 78,  16, 9, true, false, "B");
-        Bk.Text(cr, "#2E3034", 114, 16, 9, true, false, "C");
-        Bk.Fill(cr, "#B9BBBF", 140, 4, 38, 18, 3);
-        Bk.Text(cr, "#2E3034", 147, 17, 8, true, false, "USB");
+        Bk.Fill(cr, "#66696E", 178, 131, 530, 90, 16);   /* A B C and USB */
+        Bk.Fill(cr, "#54575C", 574, 140, 4, 52, 2);
+        Bk.Fill(cr, "#66696E", 150, 990, 585, 105, 18);  /* 1 2 3 4 */
+        {
+            string[] outs = { "A", "B", "C" }, ins = { "1", "2", "3", "4" };
+            for (int i = 0; i < 3; i++)
+                Bk.Text(cr, "#E4E6E9", 262 + i * 124, 178, 40, true, true, outs[i]);
+            Bk.Text(cr, "#E4E6E9", 640, 176, 32, true, true, "USB");
+            for (int i = 0; i < 4; i++)
+                Bk.Text(cr, "#E4E6E9", 240 + i * 137, 1076, 40, true, true, ins[i]);
+        }
 
-        Bk.Fill(cr, "#BEC1C6", 12, 22, 182, 222, 16);
-        Bk.Fill(cr, "#EFF1F3", 12, 18, 182, 222, 16);
-        Bk.Fill(cr, "#DCDEE2", 4,   62, 14, 52, 6);      /* the side ridges */
-        Bk.Fill(cr, "#DCDEE2", 188, 62, 14, 52, 6);
+        for (int edge = 1; edge >= 0; edge--) {          /* shade, then white */
+            string c = edge == 1 ? "#B7BBC0" : "#EDEFF1";
+            double d = edge == 1 ? 8 : 0;
+            Bk.Fill(cr, c, 156, 192 + d, 572, 833, 30);
+            Bk.Fill(cr, c, 141, 288 + d, 40, 192, 18);   /* the side ridges */
+            Bk.Fill(cr, c, 128, 694 + d, 48, 212, 20);
+            Bk.Fill(cr, c, 704, 294 + d, 43, 192, 18);
+            Bk.Fill(cr, c, 716, 694 + d, 47, 212, 20);
+        }
 
-        Bk.Fill(cr, "#9DA0A5", 42, 36, 122, 92, 5);      /* the screen */
-        Bk.Fill(cr, "#A8BE9C", 47, 41, 112, 82, 3);
+        Bk.Fill(cr, "#D3D6DA", 244, 274, 408, 280, 22);  /* the screen */
+        Bk.Fill(cr, "#34393A", 256, 286, 384, 256, 14);
+        Bk.Fill(cr, "#9DBA8C", 266, 296, 364, 236, 8);
 
-        for (int i = 0; i < 4; i++)                      /* speaker grille */
-            Bk.Fill(cr, "#6E7278", 168, 112 + i * 8, 18, 3.4, 1.7);
+        for (int i = 0; i < 4; i++)                      /* speaker slots */
+            Bk.Fill(cr, "#4C5055", 700, 572 + i * 34, 30, 11, 5);
 
-        Bk.Fill(cr, "#C9CBCF", 101, 130, 4, 18, 0);
-        Bk.Fill(cr, "#EF8019", 86, 146, 34, 34, 5);      /* enter */
-        Bk.Hex(cr, "#C3C6CB");                           /* the arrows, outward */
-        cr.MoveTo(46, 163); cr.LineTo(74, 150);
-        cr.LineTo(74, 176); cr.ClosePath(); cr.Fill();
-        cr.MoveTo(160, 163); cr.LineTo(132, 150);
-        cr.LineTo(132, 176); cr.ClosePath(); cr.Fill();
-        Bk.Fill(cr, "#8E9196", 88, 188, 30, 17, 5);      /* back */
+        Bk.Fill(cr, "#CED1D5", 444, 554, 7, 74, 3);
+        Bk.Fill(cr, "#D0D3D7", 388, 624, 117, 216, 22);  /* the well of the keys */
+        Bk.Fill(cr, "#E4E6E9", 393, 629, 107, 206, 18);
+        Bk.Fill(cr, "#B95E0C", 401, 640, 91, 93, 12);    /* enter */
+        Bk.Fill(cr, "#EF8019", 401, 636, 91, 90, 12);
+        Bk.Fill(cr, "#60646A", 400, 767, 91, 62, 14);    /* back */
+        Bk.Fill(cr, "#8E9196", 400, 767, 91, 56, 14);
 
-        Bk.Text(cr, "#5E6166", 103, 232, 23, true, true, "nxt");
+        cr.SetJoinRound();  /* the arrows, outward */
+        for (int i = 0; i < 2; i++) {
+            double tip = i == 1 ? 606 : 285, flat = i == 1 ? 535 : 356;
+            NxtArrow(cr, tip, flat);
+            Bk.Hex(cr, "#70747A");
+            cr.SetLineWidth(18);
+            cr.Stroke();
+            NxtArrow(cr, tip, flat);
+            Bk.Hex(cr, "#C3C6CB");
+            cr.Fill();
+            NxtArrow(cr, tip, flat);
+            cr.SetLineWidth(8);
+            cr.Stroke();
+        }
 
-        Bk.Fill(cr, "#86888C", 20, 240, 166, 26, 5);     /* 1 2 3 4 */
-        Bk.Text(cr, "#2E3034", 40,  257, 9, true, false, "1");
-        Bk.Text(cr, "#2E3034", 76,  257, 9, true, false, "2");
-        Bk.Text(cr, "#2E3034", 112, 257, 9, true, false, "3");
-        Bk.Text(cr, "#2E3034", 148, 257, 9, true, false, "4");
+        Bk.Fill(cr, "#D3D6DA", 404, 866, 85, 89, 6);     /* plain: no logo */
+        Bk.Fill(cr, "#E9EBED", 408, 870, 77, 81, 4);
+
+        Bk.Text(cr, "#54575C", 232, 1002, 62, true, true, "N");
+        Bk.Text(cr, "#54575C", 289, 1002, 62, true, true, "X");
+        Bk.Text(cr, "#54575C", 344, 1002, 62, true, true, "T");
 
         cr.Restore();
     }

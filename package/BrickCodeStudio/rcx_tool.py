@@ -22,6 +22,10 @@ Usage:
     python rcx_tool.py near | far        - Set the IR range
     python rcx_tool.py sleep MINUTES     - Auto-shutoff (0 = never)
     python rcx_tool.py battery           - Battery level
+    python rcx_tool.py watch             - Stream the ports (for the app): "DATA
+                                           (value type) x3, motor status x3,
+                                           battery" or "NOREPLY"; reads "type PORT
+                                           TYPE MODE" (port 0-2) and "quit" on stdin
     python rcx_tool.py datalog [COUNT]   - Upload the datalog
     python rcx_tool.py remote HEX        - Send an IR remote command (e.g. 0800)
     python rcx_tool.py vll CODE [TOGGLE]  - Scout: send a VLL code to a Micro Scout
@@ -65,6 +69,9 @@ LTW_SPEED_2400 = 0x0008
 OP_ALIVE                   = 0x10
 OP_GET_VERSIONS            = 0x15
 OP_GET_BATTERY             = 0x30
+OP_GET_VALUE               = 0x12   # source, argument
+OP_SET_SENSOR_TYPE         = 0x32
+OP_SET_SENSOR_MODE         = 0x42
 OP_DELETE_ALL_TASKS        = 0x40
 OP_TRANSFER_DATA           = 0x45
 OP_SELECT_PROGRAM          = 0x91   # 0x51 is PlaySound, not Select Program
@@ -702,6 +709,70 @@ class RCXComm:
 
 
 # ===================================================================
+# ===================================================================
+# Watch: what is on each port
+# ===================================================================
+def stdin_queue(inp):
+    """The app's commands, read on a thread; "quit" when stdin closes."""
+    import queue
+    import threading
+    q = queue.Queue()
+
+    def reader():
+        for line in inp:
+            q.put(line.strip().lower())
+        q.put("quit")
+
+    threading.Thread(target=reader, daemon=True).start()
+    return q
+
+
+def watch_ask(rcx, opcode, params=b""):
+    """The reply to one short question, or None."""
+    r = rcx.send(opcode, params, timeout=600, retries=2)
+    if r is None or len(r) < 1 or (r[0] ^ ~opcode) & 0xF7:
+        return None
+    return r
+
+
+def watch_round(rcx):
+    """value and type of the three inputs, the three motors, the battery."""
+    # sources of "get value": 9 sensor value, 10 sensor type, 3 output status
+    questions = [(OP_GET_VALUE, bytes([source, port])) for port in range(3) for source in (9, 10)]
+    questions += [(OP_GET_VALUE, bytes([3, port])) for port in range(3)]
+    questions.append((OP_GET_BATTERY, b""))
+    numbers = []
+    for opcode, params in questions:
+        r = watch_ask(rcx, opcode, params)
+        if r is None or len(r) < 3:
+            return None
+        numbers.append(int.from_bytes(r[1:3], "little", signed=True))
+    return "DATA " + " ".join(str(n) for n in numbers)
+
+
+def cmd_watch(rcx, cmds, out=None, interval=0.1, max_rounds=None, sleep=time.sleep):
+    """Stream the ports until "quit"."""
+    out = sys.stdout if out is None else out
+    rounds = 0
+    while True:
+        while not cmds.empty():
+            parts = cmds.get().split()
+            if parts == ["quit"]:
+                return 0
+            if len(parts) == 4 and parts[0] == "type" and all(x.isdigit() for x in parts[1:]):
+                port, kind, mode = (int(x) for x in parts[1:])
+                if port < 3 and kind < 256 and mode < 256:
+                    watch_ask(rcx, OP_SET_SENSOR_TYPE, bytes([port, kind]))
+                    watch_ask(rcx, OP_SET_SENSOR_MODE, bytes([port, mode]))
+        line = watch_round(rcx)
+        out.write((line or "NOREPLY") + "\n")
+        out.flush()
+        rounds += 1
+        if max_rounds is not None and rounds >= max_rounds:
+            return 0
+        sleep(interval if line else 0.7)
+
+
 def main():
     if len(sys.argv) < 2:
         print(__doc__); sys.exit(1)
@@ -750,6 +821,8 @@ def main():
         if arg(2) is None:
             print("Usage: rcx_tool.py sleep <minutes>"); sys.exit(1)
         ok = rcx.auto_off(arg(2))
+    elif cmd == "watch":
+        ok = cmd_watch(rcx, stdin_queue(sys.stdin)) == 0
     elif cmd == "vll":
         if arg(2) is None:
             print("Usage: rcx_tool.py vll <code> [toggle]   e.g. 0 (motor forward)"); sys.exit(1)

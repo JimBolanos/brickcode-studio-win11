@@ -24,6 +24,11 @@ Usage:
                                               prints "FRAME <1600 hex digits>" twice a second;
                                               reads "press N" / "release N" (1 left, 2 enter,
                                               3 right, 4 exit) and "quit" on stdin
+    python nxt_tool.py watch                - Stream what is on the ports (for the app):
+                                              "DATA battery (power state degrees) x3
+                                              (type raw scaled cm) x4" or "RUNNING";
+                                              reads "type PORT TYPE MODE" (port 0-3),
+                                              "stop" and "quit" on stdin
 
 Exit code 0 = success, 1 = failure. Messages are printed in English.
 """
@@ -50,6 +55,12 @@ DIRECT_STOP_PROGRAM     = 0x01
 DIRECT_PLAY_TONE        = 0x03
 DIRECT_SET_OUTPUT_STATE = 0x04
 DIRECT_GET_BATTERY      = 0x0B
+DIRECT_GET_OUTPUT_STATE = 0x06
+DIRECT_SET_INPUT_MODE   = 0x05
+DIRECT_GET_INPUT_VALUES = 0x07
+DIRECT_LS_WRITE         = 0x0F
+DIRECT_LS_READ          = 0x10
+DIRECT_GET_PROGRAM_NAME = 0x11
 
 SYS_OPEN_READ    = 0x80
 SYS_OPEN_WRITE   = 0x81
@@ -459,6 +470,98 @@ def cmd_screen(nxt, inp=None, out=None, interval=0.5, max_frames=None):
         nxt.sleep(0.02)
 
 
+# --- watch: what is on each port ---------------------------------------
+def stdin_queue(inp):
+    """The app's commands, read on a thread; "quit" when stdin closes."""
+    import queue
+    import threading
+    q = queue.Queue()
+
+    def reader():
+        for line in inp:
+            q.put(line.strip().lower())
+        q.put("quit")
+
+    th = threading.Thread(target=reader)
+    th.daemon = True
+    th.start()
+    return q
+
+
+def signed(data):
+    return int.from_bytes(data, "little", signed=True)
+
+
+def watch_round(nxt):
+    """One line about the ports, or None if the NXT stopped answering."""
+    def ask(op, *payload):
+        return nxt.direct(op, bytes(payload), quiet_fail=True)
+
+    r = ask(DIRECT_GET_PROGRAM_NAME)
+    if r is None:
+        return None
+    if r[2] == 0:
+        return "RUNNING"
+    mv = nxt.battery_mv()
+    if mv is None:
+        return None
+    n = [mv]
+    for port in range(3):
+        r = ask(DIRECT_GET_OUTPUT_STATE, port)
+        if r is None:
+            return None
+        ok = r[2] == 0 and len(r) >= 25
+        n += [signed(r[4:5]), r[8], signed(r[21:25])] if ok else [0, 0, 0]
+    for port in range(4):
+        r = ask(DIRECT_GET_INPUT_VALUES, port)
+        if r is None:
+            return None
+        ok = r[2] == 0 and len(r) >= 14
+        kind = r[6] if ok else 0
+        values = [kind, r[8] | (r[9] << 8), signed(r[12:14])] if ok else [0, 0, 0]
+        cm = -1
+        if kind in (0x0A, 0x0B):        # ultrasonic, on I2C: last answer, ask again
+            r = ask(DIRECT_LS_READ, port)
+            if r is None:
+                return None
+            if r[2] == 0 and len(r) >= 5 and r[3] >= 1:
+                cm = r[4]
+            if ask(DIRECT_LS_WRITE, port, 2, 1, 0x02, 0x42) is None:
+                return None
+        n += values + [cm]
+    return "DATA " + " ".join(str(v) for v in n)
+
+
+def cmd_watch(nxt, cmds, out=None, interval=0.2, max_rounds=None):
+    """Stream the ports until "quit". Sensors set from here are let go of."""
+    out = sys.stdout if out is None else out
+    mine = set()
+    rounds = 0
+    while True:
+        while not cmds.empty():
+            parts = cmds.get().split()
+            if parts == ["quit"]:
+                for port in mine:
+                    nxt.direct(DIRECT_SET_INPUT_MODE, bytes([port, 0, 0]), quiet_fail=True)
+                return 0
+            if parts == ["stop"]:
+                nxt.direct(DIRECT_STOP_PROGRAM, quiet_fail=True)
+            elif len(parts) == 4 and parts[0] == "type" and all(x.isdigit() for x in parts[1:]):
+                port, kind, mode = (int(x) for x in parts[1:])
+                if port < 4 and kind < 256 and mode < 256:
+                    nxt.direct(DIRECT_SET_INPUT_MODE, bytes([port, kind, mode]), quiet_fail=True)
+                    mine.add(port)
+        line = watch_round(nxt)
+        out.write((line or "NOBRICK") + "\n")
+        out.flush()
+        if line is None:
+            return 1
+        rounds += 1
+        if max_rounds is not None and rounds >= max_rounds:
+            return 0
+        nxt.sleep(interval)
+
+
 # --- command line -----------------------------------------------------
 def cmd_probe(nxt, full=False):
     name, free = nxt.device_info()
@@ -483,7 +586,7 @@ def main(argv=None, transport=None):
         return 1
     cmd = argv[1].lower()
     if cmd not in ("probe", "info", "upload", "run", "stop", "list", "beep",
-                   "files", "delete", "screen", "fetch"):
+                   "files", "delete", "screen", "fetch", "watch"):
         print("Unknown: %s" % cmd)
         print(__doc__)
         return 1
@@ -533,6 +636,8 @@ def main(argv=None, transport=None):
             ok = nxt.fetch(argv[2], argv[3])
         elif cmd == "screen":
             return cmd_screen(nxt)
+        elif cmd == "watch":
+            return cmd_watch(nxt, stdin_queue(sys.stdin))
         elif cmd == "run":
             name = argv[2]
             if "." not in name:

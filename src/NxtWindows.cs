@@ -376,17 +376,17 @@ namespace BrickCode
         // The keys in the units of the NXT drawing: left, enter, right, exit.
         static readonly RectangleF[] Keys4 =
         {
-            new RectangleF(46, 150, 28, 26), new RectangleF(86, 146, 34, 34),
-            new RectangleF(132, 150, 28, 26), new RectangleF(88, 188, 30, 17)
+            new RectangleF(280, 636, 80, 92), new RectangleF(401, 636, 91, 93),
+            new RectangleF(531, 636, 80, 92), new RectangleF(400, 767, 91, 62)
         };
 
         /// Where the drawing lands in a window of this size: scale and origin.
         static double Fit(Size client, out double ox, out double oy)
         {
             int w = client.Width - 40, h = client.Height - 90;
-            double s = Math.Min(w / 210.0, h / 272.0) * 266.0 / 266.1;
-            ox = 20 + w / 2.0 - s * (3.8 + 202.2) / 2;
-            oy = 10 + h / 2.0 - s * 266.1 / 2;
+            double s = Math.Min(w / 210.0, h / 272.0) * 266.0 / (Bk.NxtY1 - Bk.NxtY0);
+            ox = 20 + w / 2.0 - s * (Bk.NxtX0 + Bk.NxtX1) / 2;
+            oy = 10 + h / 2.0 - s * (Bk.NxtY0 + Bk.NxtY1) / 2;
             return s;
         }
 
@@ -396,7 +396,7 @@ namespace BrickCode
             double ox, oy, s = Fit(client, out ox, out oy);
             float x = (float)((p.X - ox) / s), y = (float)((p.Y - oy) / s);
             for (int i = 0; i < 4; i++)
-                if (RectangleF.Inflate(Keys4[i], 3, 3).Contains(x, y)) return i + 1;
+                if (RectangleF.Inflate(Keys4[i], 10, 10).Contains(x, y)) return i + 1;
             return 0;
         }
 
@@ -613,8 +613,8 @@ namespace BrickCode
             Bk.DrawNxt(new Cr(g, 20 + (w - vw) / 2.0, 10 + (h - vh) / 2.0), vw, vh);
 
             // the 100 x 64 display, centred on the drawing's screen
-            int z = Math.Max(1, (int)(k * 1.05));
-            int lx = (int)(ox + 103 * k) - 50 * z, ly = (int)(oy + 82 * k) - 32 * z;
+            int z = Math.Max(1, (int)(k * 3.65));
+            int lx = (int)(ox + 448 * k) - 50 * z, ly = (int)(oy + 414 * k) - 32 * z;
             g.SmoothingMode = SmoothingMode.None;
             using (SolidBrush ink = new SolidBrush(Color.FromArgb(13, 20, 13)))
                 for (int y = 0; y < 64; y++)
@@ -631,8 +631,10 @@ namespace BrickCode
             {
                 if (held == 1 || held == 3)             // the arrows point outward
                 {
-                    float tip = held == 1 ? px : px + pw, back = held == 1 ? px + pw : px;
-                    g.FillPolygon(shade, new PointF[] { new PointF(tip, py + ph / 2),
+                    // the arrow of the drawing: its tip and its flat end
+                    float tip = (float)(ox + k * (held == 1 ? 285 : 606));
+                    float back = (float)(ox + k * (held == 1 ? 356 : 535));
+                    g.FillPolygon(shade, new PointF[] { new PointF(tip, (float)(oy + k * 682)),
                                                         new PointF(back, py), new PointF(back, py + ph) });
                 }
                 else g.FillRectangle(shade, px, py, pw, ph);

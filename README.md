@@ -138,6 +138,22 @@ BrickCode Studio is not affiliated with or endorsed by Pybricks.
 
 ---
 
+## Watch: the ports, live
+
+**Watch** shows what is on each port, live, with the ports where they are on the
+brick: the RCX and the NXT from **Tools**, the hubs and the WeDo 2.0 from their
+block editors. These pictures use simulated bricks; it has not been tried on real
+bricks from Windows yet.
+
+<p>
+<img src="docs/screenshot-watch-nxt-en.png" width="56%" alt="Watch on the NXT">
+<img src="docs/screenshot-watch-rcx-en.png" width="43%" alt="Watch on the RCX">
+</p>
+<p>
+<img src="docs/screenshot-watch-hub-en.png" width="69%" alt="Watch on the SPIKE Prime hub">
+<img src="docs/screenshot-watch-wedo-en.png" width="29%" alt="Watch on the WeDo 2.0">
+</p>
+
 ## Windows on ARM
 
 Tried on **Windows 11 ARM in a UTM virtual machine**: with the USB tower and an
@@ -305,8 +321,8 @@ have a file come back the next time you start.
 is marked and scrolled into view. Three round buttons float over it:
 
 - **Brick status** — whether the RCX tower or the NXT is connected.
-- **Tools** — Remote, VLL, Datalog, Firmware, Test brick, Test tools, and on the brick
-  Run program, Clear brick, IR near and IR far.
+- **Tools** — Remote, VLL, Watch, Datalog, Firmware, Test brick, Test tools, and on the
+  brick Run program, Clear brick, IR near and IR far.
 - **Settings** — target (`-T`), editor theme, language, firmware file, tower port,
   auto-shutoff, and a free `nqc` argument box with up/down history.
 
@@ -332,8 +348,15 @@ real RCX and the USB tower.
 ![The datalog and the buttons that save it](docs/screenshot-datalog-en.png)
 
 With the NXT picked, the editor writes NXC, **USB** takes the place of the program
-slot, and the tools are the NXT's: NXT Explorer, NXT Screen, NXT datalog, Stop
-program, Test brick and Test tools.
+slot, and the tools are the NXT's: NXT Explorer, NXT Screen, NXT Watch, NXT datalog,
+Stop program, Test brick and Test tools.
+
+**Watch** — **Watch** (RCX) or **NXT Watch** in Tools shows what is on each port,
+live: the motors and the sensors, where they are on the brick. The brick cannot
+tell which sensor is plugged in, so say it in the list of its port; **as it is**
+reads with whatever is already set. It reads the RCX through the USB tower (not a
+serial one, and not the Scout or the Spybot) and the NXT over its cable, while no
+program runs on the NXT. It has not been tried on real bricks yet.
 
 ![NXT mode](docs/screenshot-nxt-en.png)
 
@@ -368,7 +391,7 @@ It is [beckmx's](https://github.com/beckmx/lego-tower-rcx), with two changes:
   the opcode for Select Program is `0x91`. Downloading to any slot other than 1
   therefore never landed where it should. Fixed.
 - Added the commands the interface needs: `run`, `stop`, `clear`, `near`, `far`,
-  `sleep`, `battery`, `datalog` and `remote`. Every opcode follows the nqc
+  `sleep`, `battery`, `datalog`, `remote` and `watch`. Every opcode follows the nqc
   source (`rcxlib/RCX_Constants.h`).
 
 Since 2.6.1 `datalog` reads the length entry apart from the data, asks for the log

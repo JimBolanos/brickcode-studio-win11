@@ -140,6 +140,22 @@ tiene afiliación ni respaldo de Pybricks.
 
 ---
 
+## Watch: los puertos, en vivo
+
+**Watch** muestra en vivo lo que hay en cada puerto, con los puertos donde están en
+el ladrillo: el RCX y el NXT desde **Herramientas**, los hubs y el WeDo 2.0 desde sus
+editores de bloques. Estas imágenes usan ladrillos simulados; desde Windows todavía
+no se ha probado con ladrillos reales.
+
+<p>
+<img src="docs/screenshot-watch-nxt-en.png" width="56%" alt="Watch en el NXT">
+<img src="docs/screenshot-watch-rcx-en.png" width="43%" alt="Watch en el RCX">
+</p>
+<p>
+<img src="docs/screenshot-watch-hub-en.png" width="69%" alt="Watch en el hub SPIKE Prime">
+<img src="docs/screenshot-watch-wedo-en.png" width="29%" alt="Watch en el WeDo 2.0">
+</p>
+
 ## Windows en ARM
 
 Probado en **Windows 11 ARM en una máquina virtual UTM**: con la torre USB y un
@@ -308,7 +324,7 @@ línea queda marcada y el editor se desplaza hasta ella. Encima flotan tres boto
 redondos:
 
 - **Estado del ladrillo** — si la torre RCX o el NXT están conectados.
-- **Herramientas** — Control remoto, VLL, Registro de datos, Firmware, Probar ladrillo,
+- **Herramientas** — Control remoto, VLL, Watch, Registro de datos, Firmware, Probar ladrillo,
   Probar herramientas, y en el ladrillo Ejecutar programa, Borrar ladrillo, IR cerca e
   IR lejos.
 - **Ajustes** — modelo (`-T`), tema del editor, idioma, archivo de firmware, puerto de
@@ -325,6 +341,13 @@ abierta; el botón `>_` la cierra.
 **Barra inferior del código** — **Código / Bloques**, la ranura de programa, y
 **Descargar**, **Detener** y **Ejecutar (F5)**.
 
+**Watch** — **Watch** (RCX) o **NXT Watch** en Herramientas muestra en vivo lo que hay
+en cada puerto: motores y sensores, donde están en el ladrillo. El ladrillo no sabe qué
+sensor tiene conectado, así que se elige en la lista de su puerto; **como está** lee con
+lo que ya esté puesto. Lee el RCX por la torre USB (no por una serial, y no el Scout ni
+el Spybot) y el NXT por su cable, mientras no corra un programa en el NXT. Todavía no se
+ha probado con ladrillos reales.
+
 **Registro de datos** — con el RCX elegido es el botón **Datalog**, junto a **Limpiar**,
 y también está en Herramientas. Púlsalo con el RCX frente a la torre y la consola muestra lo
 que tu programa grabó con `AddToDatalog`, un valor por línea (`Sensor 1: 45`).
@@ -337,8 +360,8 @@ con un RCX real y la torre USB.
 ![El registro de datos y los botones para guardarlo](docs/screenshot-datalog-es.png)
 
 Con el NXT elegido, el editor escribe NXC, **USB** toma el lugar de la ranura de
-programa, y las herramientas son las del NXT: Explorador NXT, Pantalla NXT, Registro
-del NXT, Detener programa, Probar ladrillo y Probar herramientas.
+programa, y las herramientas son las del NXT: Explorador NXT, Pantalla NXT, NXT Watch,
+Registro del NXT, Detener programa, Probar ladrillo y Probar herramientas.
 
 ![Modo NXT](docs/screenshot-nxt-en.png)
 

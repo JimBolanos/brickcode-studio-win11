@@ -695,9 +695,10 @@ namespace BrickCode
 
             // Thanks, in plain sight: the Pybricks editors stand on the work of
             // the Pybricks authors and their community.
-            string thanks = T("Pybricks, by Laurens Valk, David Lechner and the Pybricks community: the firmware, the protocol and mpy-cross that the Pybricks editors use. BrickCode never installs or changes the firmware.");
+            string thanks = T("NQC by Dave Baum · NXC by John Hansen.") + "\n" +
+                            T("Pybricks, by Laurens Valk, David Lechner and the Pybricks community: the firmware, the protocol and mpy-cross that the Pybricks editors use. BrickCode never installs or changes the firmware.");
             int thanksH = TextH(g, thanks, Ui.F(8.25f), wl - 40);
-            Rectangle ct = new Rectangle(xl, c2.Bottom + gap, wl, 40 + thanksH + 16);
+            Rectangle ct = new Rectangle(xl, c2.Bottom + gap, wl, 40 + thanksH + 8);
             Card(g, ct);
             Dr.TextLeft(g, T("Thank you"), Ui.B(8.25f), Ui.P.Muted, new Rectangle(ct.X + 20, ct.Y + 14, ct.Width - 40, 18));
             DrawWrapped(g, thanks, Ui.F(8.25f), Ui.P.Muted, new Rectangle(ct.X + 20, ct.Y + 38, ct.Width - 40, thanksH + 6));

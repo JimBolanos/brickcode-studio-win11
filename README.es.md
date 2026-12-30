@@ -467,13 +467,21 @@ package.bat
 Comprime `package\BrickCodeStudio` completa, y se niega a hacerlo si algún archivo de
 `src\` es más nuevo que el exe empaquetado.
 
+## Agradecimientos
+
+Gracias a **Dave Baum**, creador de NQC.
+
+Gracias a **John Hansen**, creador de NXC y de su compilador, nbc.
+
+Gracias a **Laurens Valk, David Lechner y toda la comunidad de Pybricks**.
+
 ## Acerca de
 
 ![Acerca de](docs/screenshot-about-en.png)
 
 ---
 
-Licencia MIT · © 2026 Jim Bolaños · [github.com/JimBolanos](https://github.com/JimBolanos)
+Licencia MIT · © 2026 Jim Bolaños · [github.com/JimBolanos](https://github.com/JimBolanos) · [Rebrickable](https://rebrickable.com/users/jimbolanos/)
 
 Proyecto independiente — sin afiliación ni respaldo del Grupo LEGO.
 LEGO y MINDSTORMS son marcas registradas del Grupo LEGO.

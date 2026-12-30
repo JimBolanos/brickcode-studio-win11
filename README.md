@@ -461,13 +461,21 @@ package.bat
 It zips `package\BrickCodeStudio` whole, and refuses to do it if any file under
 `src\` is newer than the packaged exe.
 
+## Thanks
+
+Thanks to **Dave Baum**, creator of NQC.
+
+Thanks to **John Hansen**, creator of NXC and its compiler, nbc.
+
+Thanks to **Laurens Valk, David Lechner and the whole Pybricks community**.
+
 ## About
 
 ![About](docs/screenshot-about-en.png)
 
 ---
 
-MIT License · © 2026 Jim Bolaños · [github.com/JimBolanos](https://github.com/JimBolanos)
+MIT License · © 2026 Jim Bolaños · [github.com/JimBolanos](https://github.com/JimBolanos) · [Rebrickable](https://rebrickable.com/users/jimbolanos/)
 
 Independent project — not affiliated with or endorsed by the LEGO Group.
 LEGO and MINDSTORMS are trademarks of the LEGO Group.

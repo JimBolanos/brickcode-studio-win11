@@ -205,6 +205,13 @@ USAR PYBRICKS (EV3, BOOST, CITY, ESSENTIAL, TECHNIC, SPIKE, INVENTOR)
   Gracias. https://pybricks.com
 
 
+AGRADECIMIENTOS
+---------------
+
+  Dave Baum, creador de NQC.
+  John Hansen, creador de NXC y nbc.
+
+
 QUE HAY EN CADA CARPETA
 -----------------------
 

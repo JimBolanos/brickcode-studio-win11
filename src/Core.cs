@@ -39,8 +39,8 @@ namespace BrickCode
         public const string Author = "Jim Bolanos";
         public const string Github = "https://github.com/JimBolanos";
         public const string GithubShort = "github.com/JimBolanos";
-        public const string Rebrickable = "https://rebrickable.com/users/jimmy.bolanos/";
-        public const string RebrickableShort = "rebrickable.com/users/jimmy.bolanos";
+        public const string Rebrickable = "https://rebrickable.com/users/jimbolanos/";
+        public const string RebrickableShort = "rebrickable.com/users/jimbolanos";
 
         public const int DefaultTimeoutMs = 90000;
         public const int FirmwareTimeoutMs = 420000;
@@ -473,6 +473,7 @@ namespace BrickCode
               "Para el EV3, BOOST, City, Technic Hub, SPIKE Prime y Robot Inventor, arma programas Pybricks con bloques y envíalos por USB o Bluetooth.");
             A("Pybricks link", "Enlace Pybricks");
             A("Thank you", "Gracias");
+            A("NQC by Dave Baum · NXC by John Hansen.", "NQC de Dave Baum · NXC de John Hansen.");
             A("Pybricks, by Laurens Valk, David Lechner and the Pybricks community: the firmware, the protocol and mpy-cross that the Pybricks editors use. BrickCode never installs or changes the firmware.",
               "Pybricks, de Laurens Valk, David Lechner y la comunidad de Pybricks: el firmware, el protocolo y el mpy-cross que usan los editores. BrickCode nunca instala ni modifica el firmware.");
             A("EV3, BOOST, City, Technic, SPIKE, Robot Inventor", "EV3, BOOST, City, Technic, SPIKE, Robot Inventor");

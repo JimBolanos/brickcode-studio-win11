@@ -4,7 +4,7 @@ Versions before 2.1.1 were released as
 [rcx-tower-gui](https://github.com/JimBolanos/rcx-tower-gui), under the name
 RCX Tower GUI. They are kept here for the record.
 
-## Unreleased
+## 2.12.0 — 2026-12-30
 
 - Added: **Watch** in Tools, for the **RCX** (USB tower) and the **NXT** (USB
   cable): what is on each port, live, with the ports where they are on the brick.

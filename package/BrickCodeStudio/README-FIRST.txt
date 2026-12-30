@@ -1,4 +1,4 @@
-BrickCode Studio 2.11.0 - Windows edition
+BrickCode Studio 2.12.0 - Windows edition
 RCX, Scout, Spybot, NXT, EV3, BOOST, SPIKE Essential, Technic Hub,
 SPIKE Prime, Robot Inventor, City Hub, WeDo 2.0
 =====================================================================
@@ -23,6 +23,10 @@ have a file come back the next time you start.
 datalog. Then two buttons beside it save it:
 "Save CSV..." for spreadsheets, and "Save text..." for plain lines, the format
 of nqc -datalog_full and BricxCC.
+
+"Watch" shows the sensors and motors live, while no program runs: in Tools for
+the RCX (USB tower) and the NXT (USB cable, "NXT Watch"), and with the Watch
+button in the block editors of the hubs, the EV3 and the WeDo 2.0.
 
 
 BEFORE YOU START

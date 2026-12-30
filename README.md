@@ -62,6 +62,9 @@ No driver and no Python are needed for these: Zadig is only for the tower and,
 sometimes, the NXT. The full guide, one section per brick, is in the
 [user guide](https://github.com/JimBolanos/brickcode-studio-apple-linux/blob/main/docs/USER_GUIDE.en.md#12-pybricks-the-ev3-and-the-powered-up-hubs).
 
+> **New in 2.12.0:** **Watch**: the sensors and motors live, for the RCX, the NXT,
+> the hubs, the EV3 and the WeDo 2.0. New drawings of the RCX and the NXT.
+>
 > **New in 2.11.0:** the **WeDo 2.0** and **City Hub** cards, twelve on HOME.
 >
 > **New in 2.10.1:** the USB tower and the NXT on **Windows on ARM**, with one script

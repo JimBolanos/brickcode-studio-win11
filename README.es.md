@@ -2,7 +2,8 @@
 
 Un editor para el LEGO RCX, el Scout, el **Spybot** y el **NXT**, para **Windows 10 y 11**, con
 editores de bloques de **Pybricks** para el **EV3**, el **BOOST Move Hub**, el
-hub **SPIKE Essential**, el **Technic Hub**, el hub **SPIKE Prime** y el hub **Robot Inventor**. Escribe un
+hub **SPIKE Essential**, el **Technic Hub**, el hub **SPIKE Prime**, el hub **Robot Inventor** y el **City Hub**,
+y bloques para el hub **WeDo 2.0**. Escribe un
 programa, pulsa **F5**, y se compila, se descarga y se ejecuta en el ladrillo:
 `nqc.exe` para RCX, Scout y Spybot, `nbc.exe` y una herramienta USB para el NXT. Los
 editores de Pybricks envían sus programas desde Chrome o Edge, por USB o Bluetooth.
@@ -41,13 +42,13 @@ misma torre infrarroja que el RCX. Aún no se ha probado con un Spybot real.
 
 ## Editores de bloques Pybricks
 
-La tarjeta **EV3** y las cinco de los hubs abren un editor de bloques que escribe
+La tarjeta **EV3** y las seis de los hubs abren un editor de bloques que escribe
 Python de Pybricks y lo envía solo al ladrillo:
 
 | Tarjeta | Se conecta por |
 | --- | --- |
 | EV3 (Pybricks 4) | Cable USB o Bluetooth |
-| BOOST Move Hub, SPIKE Essential, Technic Hub, SPIKE Prime, Robot Inventor | Bluetooth |
+| BOOST Move Hub, SPIKE Essential, Technic Hub, SPIKE Prime, Robot Inventor, City Hub | Bluetooth |
 
 1. Instala el **firmware de Pybricks** en el ladrillo, una sola vez, con el
    instalador de Pybricks en [code.pybricks.com](https://code.pybricks.com).
@@ -61,6 +62,8 @@ No hace falta driver ni Python para esto: Zadig es solo para la torre y, a veces
 el NXT. La guía completa, con una sección por ladrillo, está en la
 [guía de usuario](https://github.com/JimBolanos/brickcode-studio-apple-linux/blob/main/docs/USER_GUIDE.es.md#12-pybricks-el-ev3-y-los-hubs-powered-up).
 
+> **Nuevo en la 2.11.0:** las tarjetas **WeDo 2.0** y **City Hub**, doce en INICIO.
+>
 > **Nuevo en la 2.10.1:** la torre USB y el NXT en **Windows en ARM**, con un script
 > (`driver\arm-driver.bat`), y corregido el archivo que se quedaba abierto al
 > cambiar entre el RCX y el NXT.
@@ -107,10 +110,25 @@ el NXT. La guía completa, con una sección por ladrillo, está en la
 </p>
 <p>
 <img src="docs/screenshot-blocks-essential-en.png" width="49%" alt="Editor del SPIKE Essential">
+<img src="docs/screenshot-blocks-city-en.png" width="49%" alt="Editor del City Hub">
 </p>
 
 El hub **SPIKE Essential** tiene dos puertos, **A y B**, para motores y sensores,
 y su editor trae bloques para la matriz de colores de 3×3 del set.
+
+## WeDo 2.0
+
+El hub WeDo 2.0 no puede usar Pybricks. Su tarjeta abre un editor de bloques que
+corre el programa **en el computador** y maneja el hub por Bluetooth, en Chrome o
+Edge. No se instala firmware: pulsa el botón verde del hub, **Connect hub**,
+luego **Run**, y deja la página abierta.
+
+![Editor de bloques del WeDo 2.0](docs/screenshot-blocks-wedo-en.png)
+
+Los motores y sensores de otros sets (SPIKE, Robot Inventor, BOOST) gastan más
+energía que las piezas WeDo: usa pilas nuevas. Lo que se ha probado en un hub
+real, desde una Mac, está en
+[las notas de WeDo](https://github.com/JimBolanos/brickcode-studio-apple-linux/tree/main/wedo).
 
 ### Hecho sobre Pybricks
 
@@ -275,8 +293,8 @@ espera cinco segundos → conecta (mismo puerto) → pulsa **Probar herramientas
 ## La ventana
 
 **Barra inferior** — **INICIO**, **CÓDIGO**, **BLOQUES** y **ACERCA DE**. INICIO es
-donde eliges el ladrillo: RCX, Scout, Spybot, NXT y EV3 arriba; BOOST, Essential,
-Technic, SPIKE e Inventor abajo. BLOQUES abre un menú pequeño para elegir el editor de bloques. Las
+donde eliges el ladrillo: RCX, Scout, Spybot, NXT, EV3 y WeDo 2.0 arriba; BOOST, City,
+Essential, Technic, SPIKE e Inventor abajo. BLOQUES abre un menú pequeño para elegir el editor de bloques. Las
 demás partes de abajo pertenecen a CÓDIGO.
 
 **Barra superior** — la casita vuelve al Dashboard; una pestaña por programa (haz clic

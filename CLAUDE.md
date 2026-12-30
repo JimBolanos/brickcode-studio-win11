@@ -2,7 +2,8 @@
 
 BrickCode Studio, Windows edition: a C# WinForms editor for the LEGO RCX, the
 Scout, the Spybot and the NXT, plus entry points to the Pybricks block editors (EV3, BOOST
-Move Hub, SPIKE Essential, Technic Hub, SPIKE Prime, Robot Inventor).
+Move Hub, SPIKE Essential, Technic Hub, SPIKE Prime, Robot Inventor, City
+Hub), plus blocks for the WeDo 2.0 hub.
 RCX and Scout use NQC (`nqc.exe`) through the USB tower. The NXT uses NXC:
 `nbc.exe` compiles, `nxt_tool.py` talks LCP over USB (pyusb + libusb-1.0,
 WinUSB or libusbK driver). The Pybricks bricks are handled by the pages
@@ -66,7 +67,7 @@ A release has to be tagged `vX.Y.Z` for older copies to notice it.
 
 ## The block editors
 
-The nine pages in `package\BrickCodeStudio\blocks\` are **generated**. Do not
+The eleven pages in `package\BrickCodeStudio\blocks\` are **generated**. Do not
 edit them here. They are built in the other repo and copied over:
 
 ```
@@ -74,7 +75,8 @@ blocks/brickcode-blocks-rcx.html  ->  blocks\brickcode-blocks.html      (data-pi
 blocks/brickcode-blocks-nxt.html  ->  blocks\brickcode-blocks-nxt.html  (data-pin="nxc-only")
 blocks/brickcode-blocks-spy.html  ->  blocks\                            (data-pin="spy-only")
 pybricks/pybricks-blocks.html     ->  blocks\pybricks-blocks.html
-pybricks/{boost,essential,technic,spike,inventor}-blocks.html  ->  blocks\
+pybricks/{boost,city,essential,technic,spike,inventor}-blocks.html  ->  blocks\
+wedo/wedo-blocks.html             ->  blocks\
 ```
 
 The pin is an attribute on `<html>` inside each file, which pins the editor to

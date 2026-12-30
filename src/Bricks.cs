@@ -652,57 +652,175 @@ namespace BrickCode
         }
 
         public static void DrawTechnic(Cr cr, int w, int h) {
-            cr.Save();
-            BeginN(cr, w, h, -22, 230, -24, 236);
+        cr.Save();
+        BeginN(cr, w, h, -18.7, 191.3, -24, 236);
 
-            /* the mounting tabs, behind the body */
-            Tab(cr, 0,   1,   62);
-            Tab(cr, 186, 1,   62);
-            Tab(cr, 0,   140, 201);
-            Tab(cr, 186, 140, 201);
+        /* the mounting tabs, behind the body */
+        Tab(cr, 0,   1,   62);
+        Tab(cr, 154.4, 1,   62);
+        Tab(cr, 0,   140, 201);
+        Tab(cr, 154.4, 140, 201);
 
-            /* the upper body: side panels a shade darker than the raised middle */
-            Fill(cr, "#BFC3C8", 21, 3, 166, 138, 3);
-            Fill(cr, "#D6D9DD", 21, 1, 166, 137, 3);
-            Fill(cr, "#C7CACF", 42.4, 0, 124.4, 138, 2.5);
-            Vgrad(cr, "#E8EAED", "#DEE1E4", 43.6, 0, 122, 137, 2);
+        /* the upper body: side panels a shade darker than the raised middle */
+        Fill(cr, "#BFC3C8", 17.4, 3, 137.8, 138, 3);
+        Fill(cr, "#D6D9DD", 17.4, 1, 137.8, 137, 3);
+        Fill(cr, "#C7CACF", 35.2, 0, 103.3, 138, 2.5);
+        Vgrad(cr, "#E8EAED", "#DEE1E4", 36.2, 0, 101.3, 137, 2);
 
-            /* the light strip at the top */
-            Fill(cr, "#C9CCD0", 97, 0, 13, 30, 1.5);
-            Vgrad(cr, "#F7F8F9", "#E9EBED", 98.2, 0, 10.6, 28.6, 1);
+        /* the light strip at the top */
+        Fill(cr, "#C9CCD0", 80.5, 0, 10.8, 30, 1.5);
+        Vgrad(cr, "#F7F8F9", "#E9EBED", 81.5, 0, 8.8, 28.6, 1);
 
-            /* the port marks, embossed: D B on the left, C A on the right */
-            string[] pl = { "D", "B" }, pr = { "C", "A" };
-            for (int i = 0; i < 2; i++) {
-                double y = 18 + i * 52;
-                cr.SetLineWidth(0.9);
-                Hex(cr, "#CDD0D4");
-                cr.NewPath();
-                Rrect(cr, 43, y, 11, 22, 2);
-                cr.Stroke();
-                cr.NewPath();
-                Rrect(cr, 155, y, 11, 22, 2);
-                cr.Stroke();
-                cr.NewPath();
-                Text(cr, "#C3C7CC", 48.5, y + 15, 8, true, true, pl[i]);
-                cr.NewPath();
-                Text(cr, "#C3C7CC", 160.5, y + 15, 8, true, true, pr[i]);
+        /* the port marks, embossed: D B on the left, C A on the right */
+        string[] pl = { "D", "B" }, pr = { "C", "A" };
+        for (int i = 0; i < 2; i++) {
+            double y = 18 + i * 52;
+            cr.SetLineWidth(0.9);
+            Hex(cr, "#CDD0D4");
+            cr.NewPath();
+            Rrect(cr, 35.7, y, 9.1, 22, 2);
+            cr.Stroke();
+            cr.NewPath();
+            Rrect(cr, 128.7, y, 9.1, 22, 2);
+            cr.Stroke();
+            cr.NewPath();
+            Text(cr, "#C3C7CC", 40.3, y + 15, 8, true, true, pl[i]);
+            cr.NewPath();
+            Text(cr, "#C3C7CC", 133.2, y + 15, 8, true, true, pr[i]);
+            cr.NewPath();
+        }
+
+        /* the green button in its white frame */
+        Fill(cr, "#D2D5D9", 71.8, 44.4, 29, 29, 4.5);
+        Fill(cr, "#F6F7F8", 72.7, 45.3, 27.2, 27.2, 4);
+        Fill(cr, "#36A86B", 75.5, 48.1, 21.6, 21.6, 3);
+        Vgrad(cr, "#5FD192", "#43BE7D", 76.2, 48.8, 20.2, 20.2, 2.5);
+
+        /* the foot: wider, with a blank square where the logo sits */
+        Fill(cr, "#BDC1C6", 17.4, 138, 137.8, 76, 4);
+        Vgrad(cr, "#ECEEF0", "#E1E4E7", 17.4, 136, 137.8, 76, 4);
+        Fill(cr, "#D0D3D7", 76.3, 155, 20, 20, 1.5);
+        Fill(cr, "#E9EBEE", 77.3, 156, 18, 18, 1);
+
+        cr.Restore();
+        }
+
+        /* ------------------------------------------------------------ WeDo 2.0 hub */
+
+        public static void DrawWedo(Cr cr, int w, int h) {
+        cr.Save();
+        BeginN(cr, w, h, 0, 375, -90, 628);
+
+        /* side plates with their four holes */
+        Fill(cr, "#9AA0A8", 0, 131, 60, 245, 3);
+        Fill(cr, "#9AA0A8", 315, 131, 60, 245, 3);
+        for (int i = 0; i < 4; i++) {
+            double y = 160 + i * 63.5;
+            Dot(cr, "#B9BFC6", 28, y, 18);
+            Dot(cr, "#3A3E44", 28, y, 11);
+            Dot(cr, "#B9BFC6", 347, y, 18);
+            Dot(cr, "#3A3E44", 347, y, 11);
+        }
+
+        /* the body, rounded more at the top */
+        Fill(cr, "#BDBFC3", 49, 0, 273, 538, 24);
+        Fill(cr, "#BDBFC3", 49, 30, 273, 508, 4);
+        Vgrad(cr, "#FBFBFC", "#E9EBEE", 52, 1, 267, 530, 18);
+
+        /* the groove around the light window */
+        Hex(cr, "#C3C6CB");
+        cr.SetLineWidth(5);
+        cr.NewPath();
+        cr.MoveTo(118, 8);
+        cr.LineTo(118, 180);
+        cr.CurveTo(118, 192, 124, 196, 136, 196);
+        cr.LineTo(242, 196);
+        cr.CurveTo(251, 196, 254, 190, 254, 180);
+        cr.LineTo(254, 8);
+        cr.Stroke();
+
+        /* the light, and the green button below it */
+        Fill(cr, "#1E7E92", 146, 1, 82, 172, 4);
+        Vgrad(cr, "#A9E4F4", "#46C3E2", 149, 2, 76, 99, 2);
+        LedGlow(cr, 185, 71, 40);
+        Fill(cr, "#1F7A55", 155, 103, 64, 64, 5);
+        Vgrad(cr, "#35B46F", "#279A5E", 159, 107, 56, 56, 4);
+
+        /* studs: the top two rows have only the outer columns */
+        double[] sx = { 79, 149, 219, 289 };
+        double[] sy = { 95, 164, 235, 303, 371, 440 };
+        for (int r = 0; r < 6; r++)
+            for (int c = 0; c < 4; c++) {
+                if (r < 2 && (c == 1 || c == 2)) continue;
+                Dot(cr, "#A2A6AD", sx[c] + 2, sy[r] + 4, 22);
+                Dot(cr, "#F6F7F8", sx[c], sy[r], 20);
+                Dot(cr, "#E0E2E6", sx[c], sy[r], 15);
+                Text(cr, "#B4B8BE", sx[c], sy[r] + 4, 11, true, true, "LEGO");
                 cr.NewPath();
             }
 
-            /* the green button in its white frame */
-            Fill(cr, "#D2D5D9", 87.4, 42.4, 33, 33, 5);
-            Fill(cr, "#F6F7F8", 88.4, 43.4, 31, 31, 4.5);
-            Fill(cr, "#36A86B", 91.6, 46.6, 24.6, 24.6, 3.2);
-            Vgrad(cr, "#5FD192", "#43BE7D", 92.4, 47.4, 23, 23, 2.8);
+        /* speaker holes */
+        Dot(cr, "#33363B", 184, 335, 4.5);
+        Dot(cr, "#33363B", 184, 403, 4.5);
 
-            /* the foot: wider, with a blank square where the logo sits */
-            Fill(cr, "#BDC1C6", 21, 138, 166, 76, 4);
-            Vgrad(cr, "#ECEEF0", "#E1E4E7", 21, 136, 166, 76, 4);
-            Fill(cr, "#D0D3D7", 92, 155, 24, 24, 1.5);
-            Fill(cr, "#E9EBEE", 93, 156, 22, 22, 1);
+        /* the two port marks on the bottom edge */
+        Hex(cr, "#B4B8BE");
+        cr.SetLineWidth(4);
+        for (int i = 0; i < 2; i++) {
+            double x = 72 + i * 137;
+            cr.NewPath();
+            cr.MoveTo(x, 536);
+            cr.LineTo(x, 500);
+            cr.CurveTo(x, 492, x + 4, 488, x + 14, 488);
+            cr.LineTo(x + 24, 488);
+            cr.MoveTo(x + 61, 488);
+            cr.LineTo(x + 71, 488);
+            cr.CurveTo(x + 81, 488, x + 85, 492, x + 85, 500);
+            cr.LineTo(x + 85, 536);
+            cr.MoveTo(x + 29, 501);
+            cr.LineTo(x + 37, 488);
+            cr.LineTo(x + 45, 501);
+            cr.MoveTo(x + 49, 488);
+            cr.LineTo(x + 56, 501);
+            cr.LineTo(x + 63, 488);
+            cr.Stroke();
+        }
+        cr.Restore();
+        }
 
-            cr.Restore();
+        /* ------------------------------------------------------------ City Hub */
+
+        public static void DrawCity(Cr cr, int w, int h) {
+        cr.Save();
+        BeginN(cr, w, h, 0, 388, -87, 857);
+
+        Fill(cr, "#BDBFC3", 0, 0, 388, 768, 7);
+        Vgrad(cr, "#FBFBFC", "#E9EBEE", 2, 1, 384, 758, 6);
+
+        /* studs: the two rows beside the button have only the outer columns */
+        double[] sx = { 49, 145, 243, 339 };
+        for (int r = 0; r < 8; r++)
+            for (int c = 0; c < 4; c++) {
+                double y = 48 + r * 96;
+                if ((r == 1 || r == 2) && (c == 1 || c == 2)) continue;
+                Dot(cr, "#A2A6AD", sx[c] + 2, y + 5, 31);
+                Dot(cr, "#F6F7F8", sx[c], y, 29);
+                Dot(cr, "#E0E2E6", sx[c], y, 22);
+                Text(cr, "#B4B8BE", sx[c], y + 6, 16, true, true, "LEGO");
+                cr.NewPath();
+            }
+
+        /* the light pipe on the top edge */
+        Fill(cr, "#7FBF9E", 176, 0, 36, 94, 3);
+        Vgrad(cr, "#E2FCEB", "#B4F0CB", 179, 1, 30, 90, 2);
+        LedGlow(cr, 194, 52, 34);
+
+        /* the green button in its white frame */
+        Fill(cr, "#C3C6CB", 136, 128, 116, 116, 17);
+        Fill(cr, "#F7F8F9", 140, 132, 108, 108, 14);
+        Fill(cr, "#1F7A55", 147, 139, 94, 94, 8);
+        Vgrad(cr, "#35B46F", "#279A5E", 152, 144, 84, 84, 6);
+        cr.Restore();
         }
 
         /* ------------------------------------------------------------ BOOST Move Hub */

@@ -3264,8 +3264,11 @@ else if (typeof exports === 'object')
      (data-hub="prime"). The two hubs run the same Pybricks (InventorHub is
      PrimeHub), so they share every block: INV is either of them, and PRIME
      only picks the hub, the names and the example. */
+  /* city-blocks.html (data-hub="city") is the City Hub (88009): ports A and
+     B, no IMU, and motors that are often without rotation sensors (train,
+     WeDo), so the blocks drive them by power. */
   var HUB = { inventor: "inventor", prime: "prime", technic: "technic", boost: "boost",
-              essential: "essential" }[
+              essential: "essential", city: "city" }[
               document.documentElement.getAttribute("data-hub")] || "ev3";
   /* technic-blocks.html (data-hub="technic") is the Technic Hub: the same
      Powered Up blocks, ports A to D, and no light matrix or speaker. */
@@ -3277,12 +3280,13 @@ else if (typeof exports === 'object')
      ports A and B, the hub light, an IMU and one button. No built-in screen or
      speaker; its kit has a 3x3 colour light matrix that plugs into a port. */
   var INV = HUB !== "ev3", PRIME = HUB === "prime", TECH = HUB === "technic";
-  var MOVEHUB = HUB === "boost", ESS = HUB === "essential";
-  var SMALL = TECH || MOVEHUB || ESS;
+  var MOVEHUB = HUB === "boost", ESS = HUB === "essential", CITY = HUB === "city";
+  var SMALL = TECH || MOVEHUB || ESS || CITY;
   var HUB_CLS = PRIME ? "PrimeHub" : TECH ? "TechnicHub" : MOVEHUB ? "MoveHub"
-              : ESS ? "EssentialHub" : "InventorHub";
+              : ESS ? "EssentialHub" : CITY ? "CityHub" : "InventorHub";
   var HUB_NAME = PRIME ? "SPIKE Prime hub" : TECH ? "Technic Hub"
-               : MOVEHUB ? "BOOST Move Hub" : ESS ? "SPIKE Essential hub" : "Robot Inventor hub";
+               : MOVEHUB ? "BOOST Move Hub" : ESS ? "SPIKE Essential hub" : CITY ? "City Hub"
+               : "Robot Inventor hub";
   var KIT = PRIME ? "SPIKE Prime" : ESS ? "SPIKE" : SMALL ? "SPIKE and Robot Inventor" : "Robot Inventor";
 
   /* The MINDSTORMS Robot Inventor palette, the same values the NQC/NXC
@@ -3341,7 +3345,7 @@ else if (typeof exports === 'object')
   /* Every field is one argument of a real Pybricks call. The signatures
      come from pybricks/pybricks-api, not from the rendered docs: the v2
      pages still say the gyro takes positive_direction, and it does not. */
-  var MPORTS = ESS ? [["A", "A"], ["B", "B"]]
+  var MPORTS = ESS || CITY ? [["A", "A"], ["B", "B"]]
              : INV && !SMALL ? [["A", "A"], ["B", "B"], ["C", "C"], ["D", "D"], ["E", "E"], ["F", "F"]]
                    : [["A", "A"], ["B", "B"], ["C", "C"], ["D", "D"]];
   var SPORTS = [["1", "S1"], ["2", "S2"], ["3", "S3"], ["4", "S4"]];
@@ -3421,9 +3425,9 @@ else if (typeof exports === 'object')
     { type: "pb_m_stop", message0: "stop motor %1 %2",
       args0: [{ type: "field_dropdown", name: "PORT", options: MPORTS },
               { type: "field_dropdown", name: "HOW", options:
-                [["brake", "brake"], ["coast", "stop"], ["hold", "hold"]] }],
+                [["brake", "brake"], ["coast", "stop"]].concat(CITY ? [] : [["hold", "hold"]]) }],
       previousStatement: null, nextStatement: null, colour: C_MOTOR,
-      tooltip: "brake slows it, coast lets it spin free, hold keeps the angle." },
+      tooltip: "brake slows it, coast lets it spin free" + (CITY ? "." : ", hold keeps the angle.") },
     { type: "pb_motor_reset", message0: "reset motor %1 degrees counted",
       args0: [{ type: "field_dropdown", name: "PORT", options: MPORTS }],
       previousStatement: null, nextStatement: null, colour: C_MOTOR,
@@ -3517,7 +3521,7 @@ else if (typeof exports === 'object')
     { type: "pb_base_set",
       message0: "set movement motors to %1",
       args0: [{ type: "field_dropdown", name: "PAIR", options:
-                ESS ? [["A+B", "AB"], ["B+A", "BA"]]
+                ESS || CITY ? [["A+B", "AB"], ["B+A", "BA"]]
                 : SMALL ? [["A+B", "AB"], ["C+D", "CD"], ["B+A", "BA"], ["D+C", "DC"]]
                 : INV ? [["A+B", "AB"], ["A+E", "AE"], ["E+F", "EF"], ["C+D", "CD"],
                        ["B+A", "BA"], ["F+E", "FE"]]
@@ -3541,7 +3545,8 @@ else if (typeof exports === 'object')
       args0: [{ type: "field_dropdown", name: "DIR", options:
                 [["forward \u2191", "FWD"], ["backward \u2193", "REV"]] },
               { type: "input_value", name: "AMT", check: "Number" },
-              { type: "field_dropdown", name: "UNIT", options: [["seconds", "SEC"], ["degrees", "DEG"], ["rotations", "ROT"]] }],
+              { type: "field_dropdown", name: "UNIT", options: CITY ? [["seconds", "SEC"]]
+                : [["seconds", "SEC"], ["degrees", "DEG"], ["rotations", "ROT"]] }],
       previousStatement: null, nextStatement: null, colour: C_MOVE,
       tooltip: "Waits until it is done, at the speed set by set movement speed. " +
                "Degrees and rotations are turns of the wheels." },
@@ -3554,8 +3559,8 @@ else if (typeof exports === 'object')
       args0: [{ type: "field_dropdown", name: "SIDE", options:
                 [["right \u21B7", "R"], ["left \u21B6", "L"]] },
               { type: "input_value", name: "AMT", check: "Number" },
-              { type: "field_dropdown", name: "UNIT", options:
-                [["seconds", "SEC"], ["degrees", "DEG"]] }],
+              { type: "field_dropdown", name: "UNIT", options: CITY ? [["seconds", "SEC"]]
+                : [["seconds", "SEC"], ["degrees", "DEG"]] }],
       previousStatement: null, nextStatement: null, colour: C_MOVE,
       tooltip: "One wheel forward and the other back, so it spins on the spot. " +
                "Degrees are how far the whole robot turns." },
@@ -4383,7 +4388,8 @@ else if (typeof exports === 'object')
    "NXTTouchSensor NXTLightSensor NXTColorSensor NXTSoundSensor " +
    "NXTUltrasonicSensor NXTTemperatureSensor TemperatureSensor beacon_read bt_link bt_boxes bt_box bt_last BluetoothMailboxServer " +
    "BluetoothMailboxClient NumericMailbox InventorHub PrimeHub ForceSensor Remote " +
-   "XboxController Icon Side Matrix ColorDistanceSensor TiltSensor EssentialHub ColorLightMatrix").split(" ").forEach(function (w) { RESERVED[w] = true; });
+   "XboxController Icon Side Matrix ColorDistanceSensor TiltSensor EssentialHub ColorLightMatrix " +
+   "CityHub DCMotor").split(" ").forEach(function (w) { RESERVED[w] = true; });
 
   function isDev(b) { return /^pb_dev_/.test(b.type); }
   function kindOf(b) { return b.type.slice(7); }
@@ -4468,6 +4474,7 @@ else if (typeof exports === 'object')
                       TECH ? [["Technic", "TechnicHub"]]
                       : MOVEHUB ? [["BOOST Move", "MoveHub"]]
                       : ESS ? [["SPIKE Essential", "EssentialHub"]]
+                      : CITY ? [["City", "CityHub"]]
                       : PRIME ? [["SPIKE Prime", "PrimeHub"], ["Robot Inventor", "InventorHub"]]
                             : [["Robot Inventor", "InventorHub"], ["SPIKE Prime", "PrimeHub"]] });
         }
@@ -4622,7 +4629,7 @@ else if (typeof exports === 'object')
   });
 
   var devs, refs, needs, usesEv3, brickName, theWs, funcs, singles, tankUsed, lacks;
-  var autoPorts, base, baseUsed, setupBase, picsDone, hasSpeed, btUsed, btLinked, btHelpers;
+  var autoPorts, base, baseUsed, setupBase, picsDone, hasSpeed, btUsed, btLinked, btHelpers, angled;
 
   /* The declarations are read straight off the blocks here, not as the
      program is walked: blocks are visited top to bottom on the page, and a
@@ -4631,7 +4638,7 @@ else if (typeof exports === 'object')
     theWs = w; funcs = []; refs = [];
     needs = { Port: true };
     usesEv3 = false; brickName = "ev3"; devs = []; singles = {}; tankUsed = false; lacks = {};
-    autoPorts = {}; baseUsed = false; picsDone = {}; hasSpeed = false;
+    autoPorts = {}; baseUsed = false; picsDone = {}; hasSpeed = false; angled = {};
     btUsed = false; btLinked = false; btHelpers = false;
     base = INV ? { pair: "AB", wheel: 56, axle: 112, name: "robot" }
                : { pair: "BC", wheel: 56, axle: 114, name: "robot" };
@@ -4726,6 +4733,14 @@ else if (typeof exports === 'object')
                          ? "COUNTERCLOCKWISE" : "CLOCKWISE" });
     });
     if (list.some(function (x) { return x.dir === "COUNTERCLOCKWISE"; })) need("Direction");
+    if (CITY) list.forEach(function (x) {
+      /* a drive base or a car needs the rotation sensor too */
+      var held = list.some(function (d) {
+        return (d.kind === "drive" && (d.left === x.name || d.right === x.name)) ||
+               (d.kind === "car" && d.steer === x.name); }) ||
+        (baseUsed && x.port && base.pair.indexOf(x.port) >= 0);
+      if (x.kind === "motor" && !angled[x.port] && !held) x.cls = "DCMotor";
+    });
     if (baseUsed)
       list.push({ kind: "drive", name: base.name, port: "", left: baseL, right: baseR,
                   wheel: base.wheel, axle: base.axle });
@@ -4737,6 +4752,7 @@ else if (typeof exports === 'object')
                            (ESS ? " and the colour matrix ones." : "."));
     if (lacks.speaker) err("the " + HUB_NAME + " has no speaker: take out the beep, notes and volume blocks.");
     if (lacks.buttons) err("the " + HUB_NAME + "'s one button stops the program; it cannot be read.");
+    if (lacks.imu) err("the City Hub has no tilt sensor inside: take out the hub tilt, yaw and side-up blocks.");
     if (lacks.heading) err("the BOOST Move Hub cannot measure its yaw angle: take out the yaw blocks (tilt and which side is up work).");
     /* The Move Hub's Pybricks has whole numbers only: a decimal left in the
        code would stop it before it starts. Strings and comments are skipped. */
@@ -4757,8 +4773,8 @@ else if (typeof exports === 'object')
       list.push({ kind: kind, name: n, port: "", model: HUB_CLS });
       one[kind] = n;
     });
-    if (MOVEHUB && list.some(function (x) { return x.kind === "xbox"; }))
-      err("the BOOST Move Hub cannot connect to an Xbox controller: use the LEGO Powered Up remote.");
+    if ((MOVEHUB || CITY) && list.some(function (x) { return x.kind === "xbox"; }))
+      err("the " + HUB_NAME + " cannot connect to an Xbox controller: use the LEGO Powered Up remote.");
 
     var byName = {}, byPort = {};
     list.forEach(function (x) {
@@ -4814,7 +4830,7 @@ else if (typeof exports === 'object')
     /* imports, each one only if something below actually uses it */
     var imp = {};
     list.forEach(function (x) {
-      var K = KINDS[x.kind], cls = x.kind === "hub" ? x.model : K.cls;
+      var K = KINDS[x.kind], cls = x.kind === "hub" ? x.model : x.cls || K.cls;
       (imp[K.mod] = imp[K.mod] || {})[K.alias ? cls + " as " + K.alias : cls] = true;
     });
     var head = INV
@@ -4872,7 +4888,7 @@ else if (typeof exports === 'object')
           if (carOk[x.name])
             setup.push(x.name + " = Car(" + x.steer + ", " + x.drive + ")");
         } else if (x.port)
-          setup.push(x.name + " = " + (K.alias || K.cls) + "(Port." + x.port +
+          setup.push(x.name + " = " + (x.cls || K.alias || K.cls) + "(Port." + x.port +
                      (x.kind === "motor" && x.dir === "COUNTERCLOCKWISE"
                         ? ", Direction.COUNTERCLOCKWISE" : "") + ")");
       });
@@ -4990,21 +5006,32 @@ else if (typeof exports === 'object')
   function scaled(code, k) {
     var n = lit(code);
     return n === null ? "(" + bare(code) + ") * " + k : String(Math.round(n * k)); }
+  /* A motor on the City Hub is a DCMotor unless a block needs its rotation
+     sensor; finish() picks the class from the ports noted here. */
+  function sensored(b) { angled[String(b.getFieldValue("PORT") || "A")] = true; }
   py.forBlock["pb_motor_on"] = function (b, g) {
+    if (CITY) return MP(b) + ".dc(" + num(b, g, "PCT", 75) + ")\n";
     return MP(b) + ".run(" + scaled(num(b, g, "PCT", 75), 10) + ")\n"; };
   py.forBlock["pb_m_stop"] = function (b) {
     return MP(b) + "." + b.getFieldValue("HOW") + "()\n"; };
   py.forBlock["pb_motor_reset"] = function (b) {
-    return MP(b) + ".reset_angle(0)\n"; };
+    sensored(b); return MP(b) + ".reset_angle(0)\n"; };
   py.forBlock["pb_m_angle"] = function (b) {
-    return [MP(b) + ".angle()", py.ORDER_ATOMIC]; };
+    sensored(b); return [MP(b) + ".angle()", py.ORDER_ATOMIC]; };
   py.forBlock["pb_m_stop_all"] = function () { return "@@STOPALL@@\n"; };
-  py.forBlock["pb_m_reset_all"] = function () { return "@@RESETALL@@\n"; };
+  py.forBlock["pb_m_reset_all"] = function () {
+    MPORTS.forEach(function (o) { angled[o[1]] = true; });
+    return "@@RESETALL@@\n"; };
   py.forBlock["pb_motor_for"] = function (b, g) {
     var m = MP(b), u = b.getFieldValue("UNIT");
     var amt = num(b, g, "AMT", 1), pct = num(b, g, "PCT", 75);
     var pl = lit(pct), al = lit(amt);
     if (pl === 0) return m + ".stop()\n";
+    if (u === "SEC" && CITY) {
+      need("wait");
+      return m + ".dc(" + pct + ")\nwait(" + scaled(amt, 1000) + ")\n" + m + ".stop()\n";
+    }
+    if (u !== "SEC") sensored(b);
     if (u === "SEC")
       return m + ".run_time(" + scaled(pct, 10) + ", " + scaled(amt, 1000) + ")\n";
     var mult = u === "ROT" ? 360 : 1, speed, angle;
@@ -5038,10 +5065,38 @@ else if (typeof exports === 'object')
     return n !== null ? String(Math.max(1, Math.round(Math.abs(n) * k)))
                       : "max(1, abs(" + bare(pct) + ") * " + k + ")";
   }
+  function wheels() {
+    tankUsed = true;                       // turns the left motor round
+    return [motorOn(base.pair.charAt(0)), motorOn(base.pair.charAt(1))];
+  }
+  function duty(pct, neg) {
+    var n = lit(pct), p = bare(pct);
+    if (n !== null) return String(neg ? -n : n);
+    return !neg ? p : "-" + (/^\w+$/.test(p) ? p : "(" + p + ")");
+  }
+  function power(left, right) {
+    var w = wheels();
+    return w[0] + ".dc(" + left + ")\n" + w[1] + ".dc(" + right + ")\n";
+  }
+  function timed(start, seconds) {
+    need("wait");
+    var w = wheels();
+    return start + "wait(" + scaled(seconds, 1000) + ")\n" +
+           w[0] + ".brake()\n" + w[1] + ".brake()\n";
+  }
+  function byPower() { return CITY && !setupBase; }
   function startMoving(b, pct) {
+    if (byPower()) {
+      var d = duty(pct, b.getFieldValue("DIR") === "REV");
+      return power(d, d);
+    }
     return theBase() + ".drive(" + times(pct, 5, b.getFieldValue("DIR") === "REV") + ", 0)\n";
   }
   function moveFor(b, g, pct) {
+    if (byPower()) {
+      var d = duty(pct, b.getFieldValue("DIR") === "REV");
+      return timed(power(d, d), num(b, g, "AMT", 1));
+    }
     var r = theBase(), neg = b.getFieldValue("DIR") === "REV", u = b.getFieldValue("UNIT");
     var amt = num(b, g, "AMT", 1), al = lit(amt);
     if (u === "SEC") {
@@ -5057,6 +5112,10 @@ else if (typeof exports === 'object')
            r + ".straight(" + dist + ")\n";
   }
   function turnFor(b, g, pct) {
+    if (byPower()) {
+      var l = b.getFieldValue("SIDE") === "L";
+      return timed(power(duty(pct, l), duty(pct, !l)), num(b, g, "AMT", 1));
+    }
     var r = theBase(), left = b.getFieldValue("SIDE") === "L", u = b.getFieldValue("UNIT");
     var amt = num(b, g, "AMT", 1), al = lit(amt);
     if (u === "SEC") {
@@ -5076,11 +5135,14 @@ else if (typeof exports === 'object')
   py.forBlock["pb_go_for"] = function (b, g) { return moveFor(b, g, moveSpeed()); };
   py.forBlock["pb_spin_for"] = function (b, g) { return turnFor(b, g, moveSpeed()); };
   py.forBlock["pb_move_start"] = function (b, g) { return startMoving(b, num(b, g, "PCT", 75)); };
-  py.forBlock["pb_move_stop"] = function () { return theBase() + ".brake()\n"; };
+  py.forBlock["pb_move_stop"] = function () {
+    if (byPower()) return wheels().map(function (m) { return m + ".brake()\n"; }).join("");
+    return theBase() + ".brake()\n"; };
   py.forBlock["pb_move_for"] = function (b, g) { return moveFor(b, g, num(b, g, "PCT", 75)); };
   py.forBlock["pb_turn_for"] = function (b, g) { return turnFor(b, g, num(b, g, "PCT", 75)); };
   py.forBlock["pb_tank"] = function (b, g) {
     /* the two wheel motors, run directly; no drive base is made for this */
+    if (byPower()) return power(num(b, g, "L", 50), num(b, g, "R", 50));
     tankUsed = true;
     var l = setupBase ? setupBase.left : motorOn(base.pair.charAt(0));
     var r = setupBase ? setupBase.right : motorOn(base.pair.charAt(1));
@@ -5699,6 +5761,7 @@ else if (typeof exports === 'object')
   Object.keys(NXT_TWIN).forEach(function (t) { py.forBlock[NXT_TWIN[t]] = py.forBlock[t]; });
   if (SMALL) [["display", /^pb_mx_/], ["speaker", /^pb_(beep|notes|volume)$/],
               ["buttons", /^pb_button$/]].concat(MOVEHUB ? [["heading", /^pb_yaw/]] : [])
+              .concat(CITY ? [["imu", /^pb_(tilt|yaw|yaw_reset|up)$/]] : [])
               .forEach(function (rule) {
     Object.keys(py.forBlock).forEach(function (t) {
       if (!rule[1].test(t)) return;
@@ -5964,7 +6027,25 @@ else if (typeof exports === 'object')
       { kind: "block", type: "pb_print_term", inputs: { WHAT: st("abc") } }] };
     return c;
   })};
-  var toolbox = ESS ? TB_ESS : MOVEHUB ? TB_BOOST : TECH ? TB_TECH : INV ? TB_INV : TB_EV3;
+  /* The City Hub: what the Technic Hub has, less the Xbox controller and the
+     IMU. Its motor blocks work without a rotation sensor, but for two. */
+  var TB_CITY = { kind: "categoryToolbox", contents: TB_TECH.contents.map(function (c) {
+    function keep(drop) {
+      return { kind: "category", name: c.name, colour: c.colour, contents: c.contents.filter(function (b) {
+        if (b.kind === "label" && /Xbox|The hub/.test(b.text)) return false;
+        return !b.type || !drop.test(b.type); }) };
+    }
+    if (c.name === "Setup") return keep(/^pb_dev_xbox$/);
+    if (c.name === "Sensors") return keep(/^pb_(tilt|yaw|yaw_reset|up)$/);
+    if (c.name === "Remote Control") return keep(/^pb_xb_/);
+    if (c.name === "Motors") return { kind: "category", name: c.name, colour: c.colour, contents:
+      [{ kind: "label", text: "Any motor, train motor too" }]
+        .concat(c.contents.filter(function (b) { return /^pb_(motor_for|motor_on|m_stop|m_stop_all)$/.test(b.type); }))
+        .concat([{ kind: "label", text: "Only motors with a rotation sensor" },
+                 blk("pb_motor_reset"), blk("pb_m_angle")]) };
+    return c;
+  })};
+  var toolbox = CITY ? TB_CITY : ESS ? TB_ESS : MOVEHUB ? TB_BOOST : TECH ? TB_TECH : INV ? TB_INV : TB_EV3;
   var CATS = toolbox.contents.map(function (c) { return c.colour; });
 
   /* ------------------------------------------------------------- wiring */
@@ -6003,7 +6084,7 @@ else if (typeof exports === 'object')
   }
 
   var KEYWORDS = /\b(import|from|def|return|if|elif|else|while|for|in|not|and|or|True|False|None|raise|pass|break|continue)\b/g;
-  var BUILTINS = /\b(EssentialHub|ColorLightMatrix|TemperatureSensor|NXTTemperatureSensor|beacon|beacon_read|temperature|PrimeHub|ForceSensor|ColorDistanceSensor|TiltSensor|count|Remote|XboxController|Matrix|display|icon|text|number|pixel|orientation|imu|tilt|heading|reset_heading|up|hsv|force|lights|buttons|joystick_left|joystick_right|triggers|rumble|light|speaker|Motor|DriveBase|EV3Brick|TouchSensor|ColorSensor|UltrasonicSensor|GyroSensor|InfraredSensor|LightSensor|SoundSensor|NXTTouchSensor|NXTLightSensor|NXTColorSensor|NXTSoundSensor|NXTUltrasonicSensor|intensity|wait|randint|range|print|run|run_time|run_angle|run_target|run_until_stalled|track_target|control|limits|settings|steer|drive_power|drive_speed|Car|dc|stop|brake|hold|reset_angle|angle|speed|straight|turn|drive|reset|distance|pressed|color|reflection|ambient|beep|play_notes|volume|clear|draw_text|draw_box|draw_circle|draw_line|draw_pixel|on|off|SystemExit)\b/g;
+  var BUILTINS = /\b(EssentialHub|ColorLightMatrix|TemperatureSensor|NXTTemperatureSensor|beacon|beacon_read|temperature|PrimeHub|ForceSensor|ColorDistanceSensor|TiltSensor|count|Remote|XboxController|Matrix|display|icon|text|number|pixel|orientation|imu|tilt|heading|reset_heading|up|hsv|force|lights|buttons|joystick_left|joystick_right|triggers|rumble|light|speaker|CityHub|DCMotor|Motor|DriveBase|EV3Brick|TouchSensor|ColorSensor|UltrasonicSensor|GyroSensor|InfraredSensor|LightSensor|SoundSensor|NXTTouchSensor|NXTLightSensor|NXTColorSensor|NXTSoundSensor|NXTUltrasonicSensor|intensity|wait|randint|range|print|run|run_time|run_angle|run_target|run_until_stalled|track_target|control|limits|settings|steer|drive_power|drive_speed|Car|dc|stop|brake|hold|reset_angle|angle|speed|straight|turn|drive|reset|distance|pressed|color|reflection|ambient|beep|play_notes|volume|clear|draw_text|draw_box|draw_circle|draw_line|draw_pixel|on|off|SystemExit)\b/g;
   var CONSTS = /\b(Port|Stop|Color|Button|Direction|Icon|Side)\.[A-Z_0-9]+|\b(Port|Stop|Color|Button|Direction|Icon|Side)\b/g;
 
   function esc(s) {
@@ -6025,7 +6106,7 @@ else if (typeof exports === 'object')
   }
 
   if (INV) {
-    document.title = "Pybricks Blocks \u00b7 " + (PRIME ? "SPIKE Prime" : TECH ? "Technic Hub" : MOVEHUB ? "BOOST Move Hub" : ESS ? "SPIKE Essential" : "Robot Inventor");
+    document.title = "Pybricks Blocks \u00b7 " + (PRIME ? "SPIKE Prime" : TECH ? "Technic Hub" : MOVEHUB ? "BOOST Move Hub" : ESS ? "SPIKE Essential" : CITY ? "City Hub" : "Robot Inventor");
     document.getElementById("tag").textContent = "for the " + HUB_NAME;
     document.getElementById("pyWhat").textContent =
       "The code for the hub. It cannot be turned back into blocks.";
@@ -6182,7 +6263,22 @@ else if (typeof exports === 'object')
     '</statement></block></xml>';
   /* The Essential example needs nothing plugged in either. */
   var EXAMPLE_ESS = EXAMPLE_TECH.replace('>TechnicHub<', '>EssentialHub<');
-  var EXAMPLE = ESS ? EXAMPLE_ESS : MOVEHUB ? EXAMPLE_BOOST : TECH ? EXAMPLE_TECH : INV ? EXAMPLE_INV : EXAMPLE_EV3;
+  /* The City example is a train: motor on A, out and back. */
+  function go(pct, color, next) {
+    return '<block type="pb_light"><field name="COLOR">' + color + '</field><next>' +
+      '<block type="pb_motor_for"><field name="PORT">A</field>' + numv("AMT", 3) +
+      '<field name="UNIT">SEC</field>' + numv("PCT", pct) +
+      (next ? '<next>' + next + '</next>' : '') + '</block></next></block>';
+  }
+  var EXAMPLE_CITY =
+    '<xml xmlns="https://developers.google.com/blockly/xml">' +
+    '<block type="pb_setup" x="40" y="30"><statement name="DO">' +
+      dev("hub", "hub", "", '<field name="MODEL">CityHub</field>') +
+    '</statement></block>' +
+    '<block type="pb_program" x="40" y="200"><statement name="DO">' +
+      go(50, "GREEN", go(-50, "RED", "")) +
+    '</statement></block></xml>';
+  var EXAMPLE = CITY ? EXAMPLE_CITY : ESS ? EXAMPLE_ESS : MOVEHUB ? EXAMPLE_BOOST : TECH ? EXAMPLE_TECH : INV ? EXAMPLE_INV : EXAMPLE_EV3;
 
   /* Loading is not editing: names read from a file are taken as they are,
      not checked against the devices already on the page. */

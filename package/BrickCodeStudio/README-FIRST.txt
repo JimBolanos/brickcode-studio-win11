@@ -1,6 +1,6 @@
-BrickCode Studio 2.7.0 - Windows edition
+BrickCode Studio 2.11.0 - Windows edition
 RCX, Scout, Spybot, NXT, EV3, BOOST, SPIKE Essential, Technic Hub,
-SPIKE Prime, Robot Inventor
+SPIKE Prime, Robot Inventor, City Hub, WeDo 2.0
 =====================================================================
 
 Everything you need is in this folder. There is no installer: unzip and run.
@@ -172,8 +172,17 @@ USING AN NXT
   The NXT must have firmware 1.28 or newer; 1.31 is the one tested.
 
 
-USING PYBRICKS (EV3, BOOST, ESSENTIAL, TECHNIC, SPIKE, INVENTOR)
-----------------------------------------------------------------
+USING A WEDO 2.0 HUB
+--------------------
+
+  Click the WEDO 2.0 card. The block editor opens in Chrome, or in Edge.
+  Press the green button on the hub, then "Connect hub", then "Run".
+  The program runs on this computer, so keep the page open. No firmware
+  is installed. Use fresh batteries with motors from other sets.
+
+
+USING PYBRICKS (EV3, BOOST, CITY, ESSENTIAL, TECHNIC, SPIKE, INVENTOR)
+----------------------------------------------------------------------
 
   These bricks run Python through the Pybricks firmware.
 

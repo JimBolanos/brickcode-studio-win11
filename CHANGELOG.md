@@ -4,6 +4,13 @@ Versions before 2.1.1 were released as
 [rcx-tower-gui](https://github.com/JimBolanos/rcx-tower-gui), under the name
 RCX Tower GUI. They are kept here for the record.
 
+## 2.11.0 — 2026-12-30
+
+- Added: a **WeDo 2.0** card and block editor. The page runs the program on the
+  computer and drives the hub over Bluetooth; the hub keeps its LEGO firmware.
+- Added: a **City Hub** card and Pybricks block editor (ports A and B). Neither
+  new card has been tried on Windows with a real hub yet.
+
 ## 2.10.1 — 2026-12-27
 
 - Added: **Windows on ARM** support for the USB tower and the NXT:

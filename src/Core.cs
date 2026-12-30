@@ -35,7 +35,7 @@ namespace BrickCode
     static class App
     {
         public const string Name = "BrickCode Studio";
-        public const string Version = "2.10.1";
+        public const string Version = "2.11.0";
         public const string Author = "Jim Bolanos";
         public const string Github = "https://github.com/JimBolanos";
         public const string GithubShort = "github.com/JimBolanos";
@@ -440,6 +440,10 @@ namespace BrickCode
             A("Couldn't check  ·  try again", "No se pudo revisar  ·  reintentar");
             A("●  Version {0} available", "●  Versión {0} disponible");
             A("Spybot  —  NQC blocks", "Spybot  —  bloques NQC");
+            A("City Hub  —  Pybricks blocks", "City Hub  —  bloques Pybricks");
+            A("Pybricks block editor (City Hub)…", "Editor de bloques Pybricks (City Hub)…");
+            A("WeDo 2.0  —  blocks", "WeDo 2.0  —  bloques");
+            A("WeDo 2.0 block editor…", "Editor de bloques WeDo 2.0…");
             A("SPIKE Essential  —  Pybricks blocks", "SPIKE Essential  —  bloques Pybricks");
             A("Pybricks block editor (SPIKE Essential)…", "Editor de bloques Pybricks (SPIKE Essential)…");
             A("Two motors  ·  touch and light", "Dos motores  ·  tacto y luz");
@@ -465,13 +469,13 @@ namespace BrickCode
               "Editor de bloques abierto. Enciende el ladrillo, conéctalo en la página y pulsa Run. Abierto en {0}.");
             A("Chrome or Edge was not found, so the page opened in your default browser. You can build there, but sending to the brick needs Chrome or Edge.",
               "No se encontró Chrome ni Edge, así que la página se abrió en tu navegador predeterminado. Puedes armar el programa, pero para enviarlo al ladrillo hace falta Chrome o Edge.");
-            A("For the EV3, BOOST, Technic Hub, SPIKE and Robot Inventor, build Pybricks programs with blocks and send them over USB or Bluetooth.",
-              "Para el EV3, BOOST, Technic Hub, SPIKE Prime y Robot Inventor, arma programas Pybricks con bloques y envíalos por USB o Bluetooth.");
+            A("For the EV3, BOOST, City, Technic Hub, SPIKE and Robot Inventor, build Pybricks programs with blocks and send them over USB or Bluetooth.",
+              "Para el EV3, BOOST, City, Technic Hub, SPIKE Prime y Robot Inventor, arma programas Pybricks con bloques y envíalos por USB o Bluetooth.");
             A("Pybricks link", "Enlace Pybricks");
             A("Thank you", "Gracias");
             A("Pybricks, by Laurens Valk, David Lechner and the Pybricks community: the firmware, the protocol and mpy-cross that the Pybricks editors use. BrickCode never installs or changes the firmware.",
               "Pybricks, de Laurens Valk, David Lechner y la comunidad de Pybricks: el firmware, el protocolo y el mpy-cross que usan los editores. BrickCode nunca instala ni modifica el firmware.");
-            A("EV3, BOOST, Technic, SPIKE, Robot Inventor", "EV3, BOOST, Technic, SPIKE, Robot Inventor");
+            A("EV3, BOOST, City, Technic, SPIKE, Robot Inventor", "EV3, BOOST, City, Technic, SPIKE, Robot Inventor");
             A("Pybricks blocks, sent to the brick over USB or Bluetooth.", "Bloques Pybricks, enviados al ladrillo por USB o Bluetooth.");
             A("Pybricks firmware and code", "Firmware y código de Pybricks");
             A("Not affiliated with or endorsed by the LEGO Group or by Pybricks. LEGO, MINDSTORMS, RCX, Scout, NXT and EV3 are trademarks of the LEGO Group.",

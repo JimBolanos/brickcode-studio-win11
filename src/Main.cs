@@ -605,6 +605,7 @@ namespace BrickCode
             AddItem(m, IsNxt ? I18n.T("Block editor (NXT)…") : I18n.T("Block editor…"),
                     delegate { OpenBlockEditor(); });
             AddItem(m, I18n.T("Pybricks block editor (EV3)…"), delegate { OpenPybricksEditor(); });
+            AddItem(m, I18n.T("WeDo 2.0 block editor…"), delegate { OpenWedoEditor(); });
             foreach (string[] hub in Hubs)
             {
                 string file = hub[1];
@@ -670,6 +671,7 @@ namespace BrickCode
             AddItem(menu, I18n.T("Spybot  —  NQC blocks"), delegate { OpenInChromium("brickcode-blocks-spy.html", false); });
             AddItem(menu, I18n.T("NXT  —  NXC blocks"), delegate { OpenBlockEditorFor(true); });
             AddItem(menu, I18n.T("EV3  —  Pybricks (Python) blocks"), delegate { OpenPybricksEditor(); });
+            AddItem(menu, I18n.T("WeDo 2.0  —  blocks"), delegate { OpenWedoEditor(); });
             foreach (string[] hub in Hubs)
             {
                 string file = hub[1];
@@ -683,6 +685,7 @@ namespace BrickCode
         void BrickPicked(string id)
         {
             if (id == "ev3") { OpenPybricksEditor(); return; }
+            if (id == "wedo") { OpenWedoEditor(); return; }
             foreach (string[] hub in Hubs)
                 if (hub[0] == id) { OpenPybricks(hub[1]); return; }
             string target = id == "nxt" ? "NXT" : id == "scout" ? "Scout"
@@ -695,11 +698,19 @@ namespace BrickCode
         static readonly string[][] Hubs =
         {
             new[] { "boost",    "boost-blocks.html",    "BOOST Move Hub" },
+            new[] { "city",     "city-blocks.html",     "City Hub" },
             new[] { "essential", "essential-blocks.html", "SPIKE Essential" },
             new[] { "technic",  "technic-blocks.html",  "Technic Hub" },
             new[] { "spike",    "spike-blocks.html",    "SPIKE Prime" },
             new[] { "inventor", "inventor-blocks.html", "Robot Inventor" }
         };
+
+        /// WeDo 2.0 cannot run Pybricks: the page runs the program on the PC and
+        /// drives the hub with Web Bluetooth.
+        void OpenWedoEditor()
+        {
+            OpenInChromium("wedo-blocks.html", true);
+        }
 
         void OpenPybricksEditor()
         {

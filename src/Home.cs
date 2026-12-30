@@ -182,11 +182,22 @@ namespace BrickCode
                 Cols = new Color[] { C("#1A8C90"), C("#2C4F78"), C("#46397A"), C("#5A34A0"), C("#7243BE") },
                 Pos = new double[] { 0, 0.20, 0.42, 0.68, 1 }, Angle = 135 - 90, Glow = true
             });
+            // WeDo 2.0 cannot run Pybricks: its own block editor drives it.
+            cards.Add(new Card
+            {
+                Id = "wedo", Lang = "BLOCKS", Name = "WEDO 2.0", Foot = "Hub  ·  runs over Bluetooth",
+                Art = delegate(Cr cr, int w, int h) { Bk.DrawWedo(cr, w, h); },
+                Cols = new Color[] { C("#3A6FD8"), C("#2F55B0"), C("#2A3D7E"), C("#222C58"), C("#1A1E3C") },
+                Pos = new double[] { 0, 0.24, 0.52, 0.78, 1 }, Angle = 160 - 90, Shine = C("#78BEFF")
+            });
 
             // Second row: the Powered Up hubs.
             AddHub("boost", "BOOST", "Move Hub  ·  runs over Bluetooth",
                    delegate(Cr cr, int w, int h) { Bk.DrawBoost(cr, w, h); }, C("#FF8C32"),
                    "#D9682A", "#A04E3A", "#5A3E5E", "#2F2C5C", "#1E1D40");
+            AddHub("city", "CITY", "Hub  ·  runs over Bluetooth",
+                   delegate(Cr cr, int w, int h) { Bk.DrawCity(cr, w, h); }, C("#FF6E6E"),
+                   "#C8343C", "#9C2E47", "#5E2F52", "#352752", "#1F1C3C");
             AddHub("essential", "ESSENTIAL", "SPIKE hub  ·  runs over Bluetooth",
                    delegate(Cr cr, int w, int h) { Bk.DrawEssential(cr, w, h); }, C("#FF6EBE"),
                    "#C2397F", "#93346F", "#533766", "#302A58", "#1E1D40");
@@ -310,8 +321,8 @@ namespace BrickCode
             DrawLanguageSwitch(g);
             DrawUpdateNotice(g);
 
-            // the cards: two rows of five
-            const int cols = 5;
+            // the cards: two rows of six
+            const int cols = 6;
             int rows = (cards.Count + cols - 1) / cols;
             int margin = 20, gap = 14, top = 90, bottom = Height - 8;
             int cw = (Width - margin * 2 - gap * (cols - 1)) / cols;
@@ -406,7 +417,7 @@ namespace BrickCode
                 int langY = small ? 9 : 16, nameY = small ? 26 : 38;
                 Dr.TextLeft(g, T(c.Lang), Ui.B(small ? 7.5f : 8.5f), Color.FromArgb(204, 255, 255, 255),
                             new Rectangle(r.X + pad, r.Y + langY, r.Width - pad * 2, 18));
-                // Five to a row: on a narrow window a long name shrinks to fit.
+                // Six to a row: on a narrow window a long name shrinks to fit.
                 string name = T(c.Name);
                 float nameSize = small ? 13f : 16f;
                 while (nameSize > 9f)
@@ -539,7 +550,7 @@ namespace BrickCode
             docs.Add(new Row { Dot = C("#FF4D4D"), Title = "Block editor",
                 Desc = "Drag blocks instead of typing. Programs keep their blocks.", Action = "blocks" });
 
-            docs.Add(new Row { Dot = C("#1CC8F0"), Title = "EV3, BOOST, Essential, Technic, SPIKE, Inventor",
+            docs.Add(new Row { Dot = C("#1CC8F0"), Title = "EV3, BOOST, City, Essential, Technic, SPIKE, Inventor",
                 Desc = "Pybricks blocks, sent to the brick over USB or Bluetooth.", Url = WinRepo + "#pybricks-block-editors" });
 
             links.Add(new Row { Title = "Repository", Desc = "brickcode-studio-win11", Url = WinRepo });
@@ -648,7 +659,7 @@ namespace BrickCode
 
             // --- left: version, what it uses ---
             string intro = T("Write NQC for the RCX, Scout and Spybot, or NXC for the NXT, press F5, and the program compiles, downloads and runs on the brick.")
-                + "\n\n" + T("For the EV3, BOOST, Technic Hub, SPIKE and Robot Inventor, build Pybricks programs with blocks and send them over USB or Bluetooth.");
+                + "\n\n" + T("For the EV3, BOOST, City, Technic Hub, SPIKE and Robot Inventor, build Pybricks programs with blocks and send them over USB or Bluetooth.");
             int introH = TextH(g, intro, Ui.F(8.75f), wl - 40);
             Rectangle c1 = new Rectangle(xl, top, wl, 80 + introH + 16);
             Card(g, c1);
@@ -667,7 +678,7 @@ namespace BrickCode
                 { T("NQC link"), T("IR tower (USB / serial)") },
                 { T("NXC link"), T("USB (libusb)") },
                 { T("Highlighting"), T("Custom (regex)") },
-                { "Pybricks", "EV3 · BOOST · Technic · SPIKE · Inventor" },
+                { "Pybricks", "EV3 · Powered Up · SPIKE · Inventor" },
                 { T("Pybricks link"), "USB · Bluetooth (Chrome / Edge)" },
                 { T("Platforms"), "Windows 10 / 11 · WinForms" }
             };

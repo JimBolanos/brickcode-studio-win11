@@ -280,87 +280,156 @@ namespace BrickCode
         cr.Restore();
     }
 
-    /* ---------------------------------------------------------------- Scout */
+    /* From photographs of the real one, on the same box as the RCX, with rounded
+     * corners at the top, corners cut at the foot, and the reliefs of its case,
+     * with a straight shaded strip from ear to ear.
+     * The infrared window reaches the top. */
+    static void ScoutCase(Cr cr, string hex, double dy) {
+        cr.Hex(hex);
+        cr.NewPath();
+        cr.Save();
+        cr.Translate(0, dy);
+        cr.MoveTo(150, 94); cr.LineTo(610, 94);
+        cr.LineTo(624, 70);
+        cr.LineTo(672, 74);
+        cr.CurveTo(704, 78, 718, 100, 718, 140);
+        cr.LineTo(718, 440); cr.LineTo(728, 452); cr.LineTo(728, 718);
+        cr.LineTo(718, 730); cr.LineTo(718, 1022);
+        cr.LineTo(640, 1066);                    /* the foot corners are cut */
+        cr.LineTo(120, 1066);
+        cr.LineTo(42, 1022); cr.LineTo(42, 730);
+        cr.LineTo(32, 718); cr.LineTo(32, 452); cr.LineTo(42, 440);
+        cr.LineTo(42, 140);
+        cr.CurveTo(42, 100, 56, 78, 88, 74);
+        cr.LineTo(136, 70);
+        cr.ClosePath();
+        cr.Restore();
+        cr.Fill();
+    }
     public static void DrawScout(Cr cr, int w, int h) {
         cr.Save();
-        Bk.BeginN(cr, w, h, 5.8, 208.2, 0, 286.2);
-
-        Bk.Fill(cr, "#123A7A", 6, 10, 202, 276, 14);
-        Bk.Fill(cr, "#1B50AE", 6, 6,  202, 276, 14);
-
-        Bk.Fill(cr, "#17181A", 88, 0, 38, 34, 9);        /* light sensor barrel */
-        Bk.Dot(cr, "#0E0F10", 107, 30, 13);
-        Bk.Dot(cr, "#F2C81B", 34, 26, 6);                /* the little sun */
-        Bk.Dot(cr, "#17181A", 52, 36, 4.5);
-        Bk.Dot(cr, "#17181A", 68, 36, 4.5);
-        Bk.Dot(cr, "#17181A", 146, 36, 4.5);
-        Bk.Dot(cr, "#17181A", 162, 36, 4.5);
-
-        /* the yellow stud pads, ports 1 and 2 */
-        Bk.Fill(cr, "#E8C219", 26, 48, 56, 38, 5);
-        Bk.Dot(cr, "#C9A510", 40, 60, 6);  Bk.Dot(cr, "#C9A510", 68, 60, 6);
-        Bk.Dot(cr, "#C9A510", 40, 76, 6);  Bk.Dot(cr, "#C9A510", 68, 76, 6);
-        Bk.Fill(cr, "#E8C219", 132, 48, 56, 38, 5);
-        Bk.Dot(cr, "#C9A510", 146, 60, 6); Bk.Dot(cr, "#C9A510", 174, 60, 6);
-        Bk.Dot(cr, "#C9A510", 146, 76, 6); Bk.Dot(cr, "#C9A510", 174, 76, 6);
-
-        Bk.Text(cr, "#FFFFFF", 14,  70, 13, true, false, "1");
-        Bk.Text(cr, "#FFFFFF", 194, 70, 13, true, false, "2");
-        Bk.Text(cr, "#FFFFFF", 56,  99, 10, true, false, "Motion");
-        Bk.Text(cr, "#FFFFFF", 98,  99, 10, true, false, "Touch");
-        Bk.Text(cr, "#FFFFFF", 140, 99, 10, true, false, "Light");
-        Bk.Text(cr, "#FFFFFF", 16,  116, 10, true, false, "Select");
-        Bk.Text(cr, "#FFFFFF", 158, 116, 10, true, false, "Change");
-        Bk.Text(cr, "#FFFFFF", 16,  152, 10, true, false, "On-Off");
-        Bk.Text(cr, "#FFFFFF", 168, 152, 10, true, false, "Run");
-        Bk.Text(cr, "#FFFFFF", 22,  196, 10, true, false, "Time");
-        Bk.Text(cr, "#FFFFFF", 166, 196, 10, true, false, "FX");
-        Bk.Text(cr, "#FFFFFF", 107, 198, 13, true, true,  "SCOUT");
-
-        Bk.Fill(cr, "#232528", 16,  120, 34, 14, 3);
-        Bk.Fill(cr, "#232528", 164, 120, 34, 14, 3);
-        Bk.Fill(cr, "#D4302B", 16,  156, 34, 15, 3);
-        Bk.Fill(cr, "#189A48", 164, 156, 34, 15, 3);
-
-        Bk.Fill(cr, "#1E2023", 58, 104, 98, 78, 4);      /* the menu LCD */
-        Bk.Fill(cr, "#A9C19B", 62, 108, 90, 70, 2);
-        Bk.Text(cr, "#3E4C39", 65,  119, 6.5, false, false, "Forward");
-        Bk.Text(cr, "#3E4C39", 92,  119, 6.5, false, false, "Reverse");
-        Bk.Text(cr, "#3E4C39", 120, 119, 6.5, false, false, "Seek");
-        Bk.Text(cr, "#3E4C39", 120, 130, 6.5, false, false, "Avoid");
-        Bk.Text(cr, "#3E4C39", 120, 141, 6.5, false, false, "WaitFor");
-        Bk.Text(cr, "#3E4C39", 120, 152, 6.5, false, false, "Brake");
-        Bk.Hex(cr, "#3E4C39");
-        cr.SetLineWidth(1.4);
-        cr.NewPath();
-        cr.Arc(72, 166, 4, 0, 2 * Math.PI); cr.Stroke();
-        cr.NewPath();
-        cr.Arc(84, 166, 4, 0, 2 * Math.PI); cr.Stroke();
-
-        /* output pads A and B */
-        Bk.Fill(cr, "#17181A", 24, 206, 62, 54, 6);
-        Bk.Dot(cr, "#3A3C40", 40, 222, 9);  Bk.Dot(cr, "#3A3C40", 70, 222, 9);
-        Bk.Dot(cr, "#3A3C40", 40, 245, 9);  Bk.Dot(cr, "#3A3C40", 70, 245, 9);
-        Bk.Fill(cr, "#17181A", 128, 206, 62, 54, 6);
-        Bk.Dot(cr, "#3A3C40", 144, 222, 9); Bk.Dot(cr, "#3A3C40", 174, 222, 9);
-        Bk.Dot(cr, "#3A3C40", 144, 245, 9); Bk.Dot(cr, "#3A3C40", 174, 245, 9);
-        Bk.Text(cr, "#FFFFFF", 14,  214, 11, true, false, "A");
-        Bk.Text(cr, "#FFFFFF", 196, 214, 11, true, false, "B");
-
-        Bk.Hex(cr, "#9BA1A8");                           /* the arrow keys */
-        double[] up = { 98, 118 };
-        for (int i = 0; i < 2; i++) {
-            cr.MoveTo(up[i], 214);
-            cr.LineTo(up[i] + 9, 225);
-            cr.LineTo(up[i] - 9, 225);
-            cr.ClosePath(); cr.Fill();
-            cr.MoveTo(up[i], 252);
-            cr.LineTo(up[i] - 9, 241);
-            cr.LineTo(up[i] + 9, 241);
-            cr.ClosePath(); cr.Fill();
+        BeginN(cr, w, h, 32, 728, 68, 1075);
+        ScoutCase(cr, "#125493", 9);
+        Fill(cr, "#1758A2", 134, 69, 492, 40, 0);      /* the shaded strip on top */
+        ScoutCase(cr, "#1F7CD4", 0);
+        for (int side = -1; side <= 1; side += 2) {      /* the square base under the cuts */
+            cr.Hex("#1763AC");
+            cr.NewPath();
+            cr.MoveTo(380 + side * 334, 1018);
+            cr.LineTo(380 + side * 256, 1066);
+            cr.LineTo(380 + side * 256, 1075);
+            cr.LineTo(380 + side * 334, 1075);
+            cr.ClosePath();
+            cr.Fill();
         }
-        Bk.Dot(cr, "#123A7A", 107, 272, 9);
+        Fill(cr, "#4A9EE6", 34, 452, 692, 4, 0);      /* the ledges of the middle */
+        Fill(cr, "#176BBA", 34, 716, 692, 5, 0);
+        for (int side = -1; side <= 1; side += 2) {      /* the reliefs of the top corners */
+            cr.Hex("#3593E2");
+            cr.NewPath();
+            cr.MoveTo(380 + side * 334, 160);
+            cr.CurveTo(380 + side * 334, 112, 380 + side * 318, 86, 380 + side * 284, 82);
+            cr.LineTo(380 + side * 250, 80);
+            cr.ClosePath();
+            cr.Fill();
+        }
+        for (int side = 0; side < 2; side++) {
+            double[] y = { 199, 368, 705, 883 };
+            for (int i = 0; i < 4; i++) {
+                Fill(cr, "#0D4378", 52 + side * 619, y[i], 37, 64, 5);
+                Fill(cr, "#1968B8", 60 + side * 619, y[i] + 14, 21, 36, 9);
+            }
+        }
+        double[,] stud = { { 249, 123 }, { 503, 123 }, { 503, 183 }, { 589, 183 } };
+        for (int i = 0; i < 4; i++)
+            Stud(cr, "#135C9F", "#2E8CE2", "#7CC0F8", stud[i, 0], stud[i, 1]);
 
+        Fill(cr, "#0C0D0F", 307, 90, 146, 214, 46);
+        Fill(cr, "#0C0D0F", 307, 68, 146, 90, 26);    /* up to the very top */
+        Fill(cr, "#22252A", 326, 80, 108, 90, 22);
+        Fill(cr, "#3A3E45", 318, 130, 10, 108, 5);
+        Fill(cr, "#8F9BA6", 318, 252, 38, 14, 7);
+
+        cr.SetCapRound();
+        cr.SetLineWidth(6);
+        cr.Hex("#FFFFFF");
+        cr.NewPath();
+        cr.Arc(154, 128, 10, 0, 2 * Math.PI);
+        for (int i = 0; i < 8; i++) {
+            double a = i * Math.PI / 4;
+            cr.MoveTo(154 + 17 * Math.Cos(a), 128 + 17 * Math.Sin(a));
+            cr.LineTo(154 + 23 * Math.Cos(a), 128 + 23 * Math.Sin(a));
+        }
+        cr.Stroke();
+        Dot(cr, "#135C9F", 160, 182, 25);
+        Dot(cr, "#F4E53A", 160, 180, 15);
+        Dot(cr, "#FFFBC4", 156, 176, 5);
+        double[,] hole = { { 246, 182 }, { 338, 346 }, { 422, 346 } };
+        for (int i = 0; i < 3; i++) {
+            Dot(cr, "#3A92E0", hole[i, 0], hole[i, 1], 26);
+            Dot(cr, "#0F4C92", hole[i, 0], hole[i, 1], 19);
+            Dot(cr, "#74838C", hole[i, 0], hole[i, 1] + 2, 12);
+        }
+
+        for (int side = -1; side <= 1; side += 2) {
+            double x = 380 + side * 174;
+            Fill(cr, "#C79600", x - 88, 224, 176, 170, 4);
+            Fill(cr, "#F7C316", x - 88, 220, 176, 170, 4);
+            Fill(cr, "#050506", x - 88, 742, 176, 170, 4);
+            Fill(cr, "#18191B", x - 88, 738, 176, 170, 4);
+            for (int row = 0; row < 2; row++)
+                for (int i = -1; i <= 1; i += 2) {
+                    Stud(cr, "#BB8E00", "#FFD02C", "#FFE98A", x + i * 43, 259 + row * 86);
+                    Stud(cr, "#050506", "#28292C", "#60636A", x + i * 43, 781 + row * 87);
+                }
+        }
+        Text(cr, "#FFFFFF", 90,  321, 46, true, true, "1");
+        Text(cr, "#FFFFFF", 674, 310, 46, true, true, "2");
+        Text(cr, "#FFFFFF", 90,  826, 46, true, true, "A");
+        Text(cr, "#FFFFFF", 674, 810, 46, true, true, "B");
+        Text(cr, "#FFFFFF", 258, 432, 36, true, true, "Motion");
+        Text(cr, "#FFFFFF", 392, 432, 36, true, true, "Touch");
+        Text(cr, "#FFFFFF", 515, 432, 36, true, true, "Light");
+        Text(cr, "#FFFFFF", 130, 462, 33, true, true, "Select");
+        Text(cr, "#FFFFFF", 628, 450, 33, true, true, "Change");
+        Text(cr, "#FFFFFF", 132, 580, 33, true, true, "On-Off");
+        Text(cr, "#FFFFFF", 646, 564, 33, true, true, "Run");
+        Text(cr, "#FFFFFF", 232, 710, 38, true, true, "Time");
+        Text(cr, "#FFFFFF", 382, 709, 50, true, true, "SCOUT");
+        Text(cr, "#FFFFFF", 540, 708, 38, true, true, "FX");
+        string[] edges = { "#000000", "#8A8F91", "#8E1B17", "#0A5C2B" };
+        string[] faces = { "#202226", "#D3D6D4", "#D7332D", "#169248" };
+        int[] bx = { 84, 606, 86, 606 }, by = { 486, 472, 604, 588 };
+        for (int i = 0; i < 4; i++) {
+            Fill(cr, edges[i], bx[i], by[i] + 8, 86, 46, 9);
+            Fill(cr, faces[i], bx[i], by[i], 86, 46, 9);
+        }
+        Fill(cr, "#12263A", 208, 456, 346, 208, 10);
+        Fill(cr, "#8A9C8D", 218, 466, 326, 188, 6);
+        Fill(cr, "#657767", 314, 474, 3, 130, 0);
+        Fill(cr, "#657767", 428, 474, 3, 130, 0);
+        Fill(cr, "#657767", 224, 608, 314, 3, 0);
+        Text(cr, "#34423A", 267, 492, 22, true, true, "Forward");
+        Text(cr, "#34423A", 372, 492, 22, true, true, "Reverse");
+        string[] mode = { "Seek Light", "Avoid", "Wait for", "Bounce" };
+        for (int i = 0; i < 4; i++)
+            Text(cr, "#34423A", 486, 492 + i * 28, 21, true, true, mode[i]);
+        Dot(cr, "#34423A", 252, 631, 10);
+        Fill(cr, "#34423A", 364, 619, 16, 24, 3);
+        for (int side = -1; side <= 1; side += 2)
+            for (int up = -1; up <= 1; up += 2) {
+                double x = 380 + side * 43, y = 820 + up * 49;
+                double[] tri = { x, y + up * 24, x + 27, y - up * 20, x - 27, y - up * 20 };
+                Poly(cr, "#98A6AD", tri, 3);
+            }
+        for (int i = 0; i < 4; i++)
+            for (int row = 0; row < 2; row++) {
+                double[] x = { 163, 249, 511, 597 };
+                Stud(cr, "#135C9F", "#2E8CE2", "#7CC0F8", x[i], 953 + row * 82);
+            }
+        /* plain: no logo */
+        Fill(cr, "#176BBA", 320, 966, 120, 84, 6);
+        Fill(cr, "#2787DD", 324, 968, 112, 76, 4);
         cr.Restore();
     }
 

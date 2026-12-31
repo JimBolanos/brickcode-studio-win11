@@ -141,6 +141,22 @@ BrickCode Studio is not affiliated with or endorsed by Pybricks.
 
 ---
 
+## Move Hub and DUPLO train (beta)
+
+Two cards on the `beta` branch. **Neither has been tried on real hardware yet**,
+on Windows or elsewhere. Both open in Chrome or Edge and use Bluetooth; the hub
+keeps LEGO's firmware.
+
+- **MOVE**: blocks for the LEGO Technic Move Hub (42176, 42214, 42239), with a
+  **Watch** for its three motors and sensors.
+  [Notes](https://github.com/JimBolanos/brickcode-studio-apple-linux/tree/beta/movehub).
+- **DUPLO**: speed, stop, sounds, light and sensors of the DUPLO train 10874.
+  The newer trains 10427 and 10428 are not supported.
+  [Notes](https://github.com/JimBolanos/brickcode-studio-apple-linux/tree/beta/duplo).
+
+How to drive the Move Hub comes from **Daniele Benedettelli**'s
+[TechnicMoveHub](https://github.com/DanieleBenedettelli/TechnicMoveHub).
+
 ## Watch: the ports, live
 
 **Watch** shows what is on each port, live, with the ports where they are on the
@@ -495,6 +511,10 @@ Thanks to **Dave Baum**, creator of NQC.
 Thanks to **John Hansen**, creator of NXC and its compiler, nbc.
 
 Thanks to **Laurens Valk, David Lechner and the whole Pybricks community**.
+
+Thanks to **Daniele Benedettelli** (Danny's LAB): his [TechnicMoveHub](https://github.com/DanieleBenedettelli/TechnicMoveHub) showed how to drive the Technic Move Hub. Thanks too to **khymerao** ([technic-move-hub-web](https://github.com/khymerao/technic-move-hub-web)).
+
+Thanks to **Nathan Kellenicki**: the DUPLO train commands are documented by his [node-poweredup](https://github.com/nathankellenicki/node-poweredup).
 
 ## About
 

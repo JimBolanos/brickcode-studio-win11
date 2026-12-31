@@ -606,6 +606,8 @@ namespace BrickCode
                     delegate { OpenBlockEditor(); });
             AddItem(m, I18n.T("Pybricks block editor (EV3)…"), delegate { OpenPybricksEditor(); });
             AddItem(m, I18n.T("WeDo 2.0 block editor…"), delegate { OpenWedoEditor(); });
+            AddItem(m, I18n.T("Move Hub block editor (beta)…"), delegate { OpenMoveEditor(); });
+            AddItem(m, I18n.T("DUPLO train control (beta)…"), delegate { OpenDuploControl(); });
             foreach (string[] hub in Hubs)
             {
                 string file = hub[1];
@@ -672,6 +674,8 @@ namespace BrickCode
             AddItem(menu, I18n.T("NXT  —  NXC blocks"), delegate { OpenBlockEditorFor(true); });
             AddItem(menu, I18n.T("EV3  —  Pybricks (Python) blocks"), delegate { OpenPybricksEditor(); });
             AddItem(menu, I18n.T("WeDo 2.0  —  blocks"), delegate { OpenWedoEditor(); });
+            AddItem(menu, I18n.T("Move Hub (beta)  —  blocks"), delegate { OpenMoveEditor(); });
+            AddItem(menu, I18n.T("DUPLO train (beta)  —  control"), delegate { OpenDuploControl(); });
             foreach (string[] hub in Hubs)
             {
                 string file = hub[1];
@@ -686,6 +690,8 @@ namespace BrickCode
         {
             if (id == "ev3") { OpenPybricksEditor(); return; }
             if (id == "wedo") { OpenWedoEditor(); return; }
+            if (id == "move") { OpenMoveEditor(); return; }
+            if (id == "duplo") { OpenDuploControl(); return; }
             foreach (string[] hub in Hubs)
                 if (hub[0] == id) { OpenPybricks(hub[1]); return; }
             string target = id == "nxt" ? "NXT" : id == "scout" ? "Scout"
@@ -712,6 +718,18 @@ namespace BrickCode
             OpenInChromium("wedo-blocks.html", true);
         }
 
+        /// BETA, both: the page talks to the hub itself, as the WeDo one does.
+        void OpenMoveEditor()
+        {
+            OpenInChromium("movehub-blocks.html", true);
+        }
+
+        void OpenDuploControl()
+        {
+            OpenInChromium("duplo-control.html", true,
+                "Train control opened. Turn the train on, connect it on the page and drive. Opened in {0}.");
+        }
+
         void OpenPybricksEditor()
         {
             OpenPybricks("pybricks-blocks.html");
@@ -726,7 +744,7 @@ namespace BrickCode
 
         /// Every block editor is opened in Chrome or Edge by name, not in
         /// whatever is the default browser. `sends`: the page talks to the brick.
-        void OpenInChromium(string file, bool sends)
+        void OpenInChromium(string file, bool sends, string opened = null)
         {
             string page = Path.Combine(Path.Combine(AppDir, "blocks"), file);
             if (!File.Exists(page))
@@ -741,7 +759,7 @@ namespace BrickCode
                 try
                 {
                     Process.Start(browser, "\"" + new Uri(page).AbsoluteUri + "\"");
-                    Log(I18n.T(sends
+                    Log(I18n.T(opened != null ? opened : sends
                                ? "Block editor opened. Turn the brick on, connect it on the page and press Run. Opened in {0}."
                                : "Block editor opened. Build the program there, press Save, then open the file here. Opened in {0}.",
                                Path.GetFileNameWithoutExtension(browser) == "msedge" ? "Edge" : "Chrome"),

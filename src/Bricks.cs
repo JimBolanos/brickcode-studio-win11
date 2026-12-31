@@ -927,6 +927,142 @@ namespace BrickCode
         cr.Restore();
         }
 
+        /* The Technic Move Hub seen from the face with the button, motor C end down.
+         * 384 x 720 design units, x centred on 0. */
+        static void MoveArt(Cr cr) {
+            /* beam tabs with pin holes, behind the side frames */
+            double[][] tab = { new double[] { 28, 46 }, new double[] { 114, 46 }, new double[] { 198, 132 } };
+            double[] hole = { 51, 137, 220, 264, 308 };
+            for (int side = -1; side <= 1; side += 2) {
+                for (int i = 0; i < 3; i++) {
+                    Fill(cr, "#8E9298", side * 168 - 24, tab[i][0], 48, tab[i][1], 18);
+                    Fill(cr, "#A3A7AC", side * 168 - 22, tab[i][0] + 2, 44, tab[i][1] - 4, 16);
+                }
+                for (int i = 0; i < 5; i++) {
+                    Dot(cr, "#6F737A", side * 172, hole[i], 15);
+                    Dot(cr, "#F2F3F5", side * 172, hole[i], 10);
+                }
+                /* the A or B output: a red axle hub on the side, between two lugs,
+                 * and on the end next to it */
+                Fill(cr, "#A81F26", side * 162 - 13, 79, 26, 30, 6);
+                Fill(cr, "#D93A41", side * 162 - 11, 81, 22, 24, 5);
+                Fill(cr, "#A81F26", side * 131 - 13, 17, 26, 20, 6);
+                Fill(cr, "#D93A41", side * 131 - 11, 19, 22, 16, 5);
+
+                /* the side frame */
+                Fill(cr, "#7C8086", side * 130 - 26, 30, 52, 468, 9);
+                Fill(cr, "#9599A0", side * 130 - 24, 30, 48, 464, 8);
+
+                /* the light grey lugs beside the battery cover */
+                Fill(cr, "#BDC1C6", side * 124 - 20, 496, 40, 172, 5);
+                Fill(cr, "#DADDE0", side * 124 - 18, 496, 36, 169, 4);
+                for (int i = 0; i < 2; i++) {
+                    Dot(cr, "#A9ADB3", side * 126, 527 + i * 85, 15);
+                    Dot(cr, "#F2F3F5", side * 126, 527 + i * 85, 10);
+                }
+                /* lamp sockets at the two corners of the A B end */
+                Fill(cr, "#C9CCD0", side * 95 - 14, 0, 28, 34, 11);
+                Fill(cr, "#E9EBEE", side * 95 - 12, 2, 24, 30, 9);
+            }
+
+            /* the motor C output */
+            Fill(cr, "#A81F26", -17, 700, 34, 20, 6);
+            Fill(cr, "#D93A41", -15, 700, 30, 17, 5);
+            Fill(cr, "#C9CCD0", -66, 650, 132, 62, 6);
+            Fill(cr, "#E1E4E7", -66, 650, 132, 58, 6);
+
+            /* the shell and the battery cover */
+            Fill(cr, "#BDC1C6", -112, 9, 224, 397, 10);
+            Vgrad(cr, "#EEF0F2", "#E3E6E9", -112, 7, 224, 396, 10);
+            Fill(cr, "#BDC1C6", -108, 404, 216, 264, 6);
+            Vgrad(cr, "#E8EAED", "#DEE1E4", -108, 406, 216, 258, 6);
+            Fill(cr, "#B4B8BE", -108, 402, 216, 4, 0);
+
+            /* the green button in its white frame */
+            Fill(cr, "#D2D5D9", -31, 80, 62, 62, 9);
+            Fill(cr, "#F6F7F8", -29, 82, 58, 58, 8);
+            Fill(cr, "#36A86B", -23, 88, 46, 46, 6);
+            Vgrad(cr, "#5FD192", "#43BE7D", -21.5, 89.5, 43, 43, 5);
+
+            /* the motor letters, embossed like the port marks of the other hubs */
+            double[] mx = { -80, 80, 0 }, my = { 94, 94, 612 };
+            string[] mn = { "A", "B", "C" };
+            for (int i = 0; i < 3; i++) {
+                cr.NewPath();
+                Ring(cr, "#AEB3B9", mx[i], my[i], 19, 3);
+                cr.NewPath();
+                Text(cr, "#8E949B", mx[i], my[i] + 8, 23, true, true, mn[i]);
+                cr.NewPath();
+            }
+
+            /* the light strip */
+            Fill(cr, "#C9CCD0", -11, 172, 22, 72, 5);
+            Vgrad(cr, "#F7F8F9", "#E4E7EA", -8.5, 174.5, 17, 67, 3);
+        }
+
+        public static void DrawMove(Cr cr, int w, int h) {
+            cr.Save();
+            BeginN(cr, w, h, -192, 192, 0, 720);
+            MoveArt(cr);
+            cr.Restore();
+        }
+
+        /* The DUPLO train base (10874) from above, yellow coupling to the right.
+         * Centred on 0,0; 8 columns of studs, 40 apart, with 6 in the outer rows. */
+        static void DuploArt(Cr cr) {
+            double p = 40;
+
+            /* buffers at the four corners and the two couplings, under the body */
+            for (int sx = -1; sx <= 1; sx += 2)
+                for (int sy = -1; sy <= 1; sy += 2) {
+                    Fill(cr, "#101114", sx * 171 - 11, sy * 58 - 15, 22, 30, 6);
+                    Fill(cr, "#2C2F34", sx * 171 - 9, sy * 58 - 13, 18, 26, 5);
+                }
+            Fill(cr, "#101114", -196, -6, 34, 12, 4);           /* black pin */
+            Dot(cr, "#101114", -198, 0, 13);
+            Dot(cr, "#33363C", -198, 0, 9);
+            Fill(cr, "#D9A800", 160, -10, 30, 20, 4);           /* yellow hook */
+            Dot(cr, "#F6C700", 203, 0, 23);
+            Dot(cr, "#101114", 205, 0, 10);
+            Fill(cr, "#101114", 205, -8, 23, 16, 0);
+
+            Fill(cr, "#0E0F11", -167, -85, 334, 174, 32);
+            Fill(cr, "#4A4E55", -166, -86, 332, 170, 31);       /* lit edge */
+            Fill(cr, "#24262A", -164, -83, 328, 166, 29);
+
+            /* the two openings, between the 2nd and 3rd column and the 6th and 7th */
+            for (int side = -1; side <= 1; side += 2) {
+                Fill(cr, "#4A4E55", side * 2 * p - 10, -33, 20, 68, 3);
+                Fill(cr, "#08090A", side * 2 * p - 9, -34, 18, 66, 2);
+            }
+
+            for (int row = 0; row < 4; row++) {
+                int edge = row == 0 || row == 3 ? 1 : 0;                   /* 6 studs, centred */
+                for (int col = edge; col < 8 - edge; col++) {
+                    double x = (col - 3.5) * p, y = (row - 1.5) * p;
+                    Dot(cr, "#0E0F11", x + 0.8, y + 1.8, 12.5);
+                    Dot(cr, "#54585F", x, y, 12);
+                    Dot(cr, "#2C2F34", x, y + 0.8, 11);
+                    Dot(cr, "#141518", x, y, 7);
+                    Dot(cr, "#80858D", x - 5, y - 7, 1.8);
+                }
+            }
+            Dot(cr, "#54585F", 0, 0, 7);                        /* middle screw */
+            Dot(cr, "#141518", 0, 0, 4);
+
+            Dot(cr, "#0E0F11", 3 * p + 0.8, 1.8, 13);           /* the yellow socket */
+            Dot(cr, "#F6C700", 3 * p, 0, 12);
+            Dot(cr, "#A67F00", 3 * p, 0, 6);
+        }
+
+        public static void DrawDuplo(Cr cr, int w, int h) {
+            cr.Save();
+            BeginN(cr, w, h, -86, 86, -228, 212);
+            cr.Rotate(-Math.PI / 2);                            /* hook at the top */
+            DuploArt(cr);
+            cr.Restore();
+        }
+
         /* ------------------------------------------------------------ City Hub */
 
         public static void DrawCity(Cr cr, int w, int h) {

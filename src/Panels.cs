@@ -336,7 +336,7 @@ namespace BrickCode
             y = Center(card, I18n.T("MIT License"), Ui.F(8f), Ui.P.Muted, y, 16);
             y = Link(card, App.GithubShort, App.Github, y + 10);
             y = Link(card, App.RebrickableShort, App.Rebrickable, y + 12);
-            y = Center(card, "© 2026 Jim Bolaños", Ui.F(8f), Ui.P.Muted, y + 12, 16);
+            y = Center(card, "© 2027 Jim Bolaños", Ui.F(8f), Ui.P.Muted, y + 12, 16);
             y = Center(card,
                 I18n.T("Independent project - not affiliated with or endorsed\nby the LEGO Group. LEGO and MINDSTORMS are trademarks\nof the LEGO Group."),
                 Ui.F(8f), Ui.P.Muted, y + 10, 48);

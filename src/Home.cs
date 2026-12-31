@@ -763,7 +763,7 @@ namespace BrickCode
             Card(g, c6);
             Dr.TextLeft(g, T("Legal"), Ui.B(8.25f), Ui.P.Muted, new Rectangle(c6.X + 20, c6.Y + 14, c6.Width - 40, 18));
             Dr.TextLeft(g, T("MIT License"), Ui.B(8.75f), Ui.P.Fg, new Rectangle(c6.X + 20, c6.Y + 38, c6.Width - 40, 16));
-            Dr.TextLeft(g, "© 2026 Jim Bolaños", Ui.B(8.75f), Ui.P.Fg, new Rectangle(c6.X + 20, c6.Y + 55, c6.Width - 40, 16));
+            Dr.TextLeft(g, "© 2027 Jim Bolaños", Ui.B(8.75f), Ui.P.Fg, new Rectangle(c6.X + 20, c6.Y + 55, c6.Width - 40, 16));
             DrawWrapped(g, credits, Ui.F(8.25f), Ui.P.Muted, new Rectangle(c6.X + 20, c6.Y + 80, c6.Width - 40, credH + 4));
             DrawWrapped(g, notice, Ui.F(7.5f), Ui.P.Muted, new Rectangle(c6.X + 20, c6.Y + 80 + credH + 10, c6.Width - 40, noteH + 4));
 

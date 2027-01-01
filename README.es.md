@@ -159,6 +159,25 @@ usan Bluetooth; el hub conserva el firmware de LEGO.
 Cómo manejar el Move Hub se lo debemos a **Daniele Benedettelli** y su
 [TechnicMoveHub](https://github.com/DanieleBenedettelli/TechnicMoveHub).
 
+## Bloques HiTechnic y mindsensors (beta)
+
+En la rama `beta` los editores de bloques traen sensores y controladores de otras
+marcas. **Todavía no se han probado con los aparatos reales.**
+
+- **NXT** y **EV3**: categorías **HiTechnic** y **mindsensors**
+  ([notas del NXT](https://github.com/JimBolanos/brickcode-studio-apple-linux/tree/beta/blocks), [notas del EV3](https://github.com/JimBolanos/brickcode-studio-apple-linux/tree/beta/pybricks)).
+- **SPIKE Prime** y **Robot Inventor**: categoría **mindsensors**.
+
+Guías paso a paso de los bloques mindsensors (PDF):
+[EV3](https://github.com/JimBolanos/brickcode-studio-apple-linux/blob/beta/docs/guides/mindsensors-ev3-es.pdf), [NXT](https://github.com/JimBolanos/brickcode-studio-apple-linux/blob/beta/docs/guides/mindsensors-nxt-es.pdf),
+[SPIKE y Robot Inventor](https://github.com/JimBolanos/brickcode-studio-apple-linux/blob/beta/docs/guides/mindsensors-spike-es.pdf).
+
+<p>
+<img src="docs/screenshot-sensors-nxt-en.png" width="32%" alt="Bloques mindsensors para el NXT">
+<img src="docs/screenshot-sensors-ev3-en.png" width="32%" alt="Bloques mindsensors para el EV3">
+<img src="docs/screenshot-sensors-spike-en.png" width="32%" alt="Bloques mindsensors para el hub SPIKE Prime">
+</p>
+
 ## Watch: los puertos, en vivo
 
 **Watch** muestra en vivo lo que hay en cada puerto, con los puertos donde están en

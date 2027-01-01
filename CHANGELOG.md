@@ -4,6 +4,19 @@ Versions before 2.1.1 were released as
 [rcx-tower-gui](https://github.com/JimBolanos/rcx-tower-gui), under the name
 RCX Tower GUI. They are kept here for the record.
 
+## Unreleased (branch `beta`)
+
+### Added, in beta: not tried on real hardware yet
+
+- **HiTechnic** and **mindsensors** blocks in the EV3 and NXT block editors,
+  and mindsensors' SPIKE devices in the SPIKE Prime and Robot Inventor ones.
+  Tested with simulated devices only.
+- A **MOVE** card: blocks for the LEGO Technic Move Hub (42176, 42214, 42239)
+  with a **Watch**. Protocol from Daniele Benedettelli's TechnicMoveHub and
+  khymerao's technic-move-hub-web.
+- A **DUPLO** card: a control panel for the DUPLO train 10874, with commands as
+  documented by node-poweredup.
+
 ## 2.12.0 — 2026-12-30
 
 - Added: **Watch** in Tools, for the **RCX** (USB tower) and the **NXT** (USB

@@ -67,7 +67,7 @@ A release has to be tagged `vX.Y.Z` for older copies to notice it.
 
 ## The block editors
 
-The eleven pages in `package\BrickCodeStudio\blocks\` are **generated**. Do not
+The pages in `package\BrickCodeStudio\blocks\` are **generated**. Do not
 edit them here. They are built in the other repo and copied over:
 
 ```
@@ -77,6 +77,8 @@ blocks/brickcode-blocks-spy.html  ->  blocks\                            (data-p
 pybricks/pybricks-blocks.html     ->  blocks\pybricks-blocks.html
 pybricks/{boost,city,essential,technic,spike,inventor}-blocks.html  ->  blocks\
 wedo/wedo-blocks.html             ->  blocks\
+movehub/movehub-blocks.html       ->  blocks\                            (beta)
+duplo/duplo-control.html          ->  blocks\                            (beta)
 ```
 
 The pin is an attribute on `<html>` inside each file, which pins the editor to

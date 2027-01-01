@@ -129,6 +129,7 @@
     max-width: 66px; display: block;
     white-space: normal !important; overflow-wrap: anywhere;
   }
+  .blocklyToolboxCategoryLabel.long-label { font-size: 9px !important; letter-spacing: -0.3px; }
   .blocklyFlyoutButtonBackground {
     fill: var(--field) !important; stroke: var(--border) !important;
   }
@@ -4424,7 +4425,7 @@ else if (typeof exports === 'object')
   /* the order declarations are written in: a drive base needs its motors
      above it, whatever order the blocks were dragged out in */
   var KIND_ORDER = INV ? ["hub", "motor", "color", "ultra", "force", "cdist", "tilt", "infra", "matrix",
-                          "drive", "car", "remote", "xbox"]
+                          "spirt", "spsumo", "sptof", "sprelay", "spservo", "sppad", "spsoil", "sptemp", "sppump", "tft", "drive", "car", "remote", "xbox"]
                        : ["brick", "motor", "touch", "color", "gyro", "ultra", "infra",
                     "ntouch", "nlight", "ncolor", "nsound", "nultra", "ntemp", "drive", "car"];
 
@@ -4638,9 +4639,11 @@ else if (typeof exports === 'object')
       if (isDev(b)) {
         var n = devName(b), p = b.getFieldValue("PORT");
         if (names[n].length > 1) t = "Two devices are called " + n + ". Rename one.";
-        else if (p && ports[KINDS[kindOf(b)].bus + p].length > 1)
-          t = "Port " + p + " is used by " + ports[KINDS[kindOf(b)].bus + p]
-              .map(devName).join(" and ") + ".";
+        else if (p) {
+          var why = portClash(p, ports[KINDS[kindOf(b)].bus + p].map(function (o) {
+            return { kind: kindOf(o), name: devName(o) }; }));
+          if (why) t = why.charAt(0).toUpperCase() + why.slice(1);
+        }
       }
       if (!t) b.inputList.forEach(function (inp) {
         inp.fieldRow.forEach(function (f) {
@@ -4654,6 +4657,1136 @@ else if (typeof exports === 'object')
       warn(b, t);
     });
   }
+
+  /* ------------------------------------------------ HiTechnic and mindsensors
+     The EV3 page only. Pybricks has no classes for these, so the generated
+     program talks to them itself, with I2CDevice and AnalogSensor. The
+     registers are the ones in ev3dev's drivers and in mindsensors' own
+     libraries. None has been tried with real hardware yet. */
+  var C_HT = "#6EA8FE", C_MS = "#7048E8";
+  var helpers = {};           /* what the program being written needs */
+  var TP_SETUP = [], TP_CATS = [];
+
+  /* Two things on one port. Only a port splitter allows it, and only for
+     third-party I2C devices that answer at different addresses. */
+  function portClash(port, items) {       /* items: [{kind, name}] */
+    if (items.length < 2) return "";
+    var names = items.map(function (x) { return x.name; }).join(" and ");
+    if (!items.some(function (x) { return x.kind === "mssplit"; }))
+      return "port " + port + " is used by " + names + ".";
+    var at = {};
+    for (var i = 0; i < items.length; i++) {
+      var x = items[i], K = KINDS[x.kind];
+      if (x.kind === "mssplit") continue;
+      if (!K.i2c)
+        return x.name + " cannot go on the port splitter: only HiTechnic and mindsensors " +
+               "I2C devices can.";
+      for (var j = 0; j < K.i2c.length; j++) {
+        var a = K.i2c[j];
+        if (at[a])
+          return at[a] + " and " + x.name + " cannot share port " + port +
+                 ": both answer at I2C address " + a + ".";
+        at[a] = x.name;
+      }
+    }
+    return "";
+  }
+
+  var HELPERS = {
+    servo_position: [
+      "def servo_position(board, servo):",
+      "    position = board.read(2)[servo + 1]",
+      "    wait(10)",
+      "    board.read(0)                       # back to the mode positions are written in",
+      "    return position"],
+    set_relay: [
+      "def set_relay(device, relay, state):",
+      "    data = [0] * 9",
+      "    data[relay] = 0x20 + state          # 0x20 off, 0x21 on",
+      "    device.write(2, data)",
+      "    wait(10)"],
+    TFTScreen: [
+      "class TFTScreen:",
+      '    """mindsensors TFT screen, a serial device that answers every command."""',
+      "",
+      "    def __init__(self, port):",
+      "        self.link = UARTDevice(port, 115200, timeout=2000, power_pin=1)",
+      "        self.touch = (0, 0)",
+      "",
+      "    def send(self, command, *words, tail=b''):",
+      '        """The command byte, then each word as two bytes, low byte first."""',
+      "        data = bytes([1, command])",
+      "        for word in words:",
+      '            data += (int(word) & 0xFFFF).to_bytes(2, "little")',
+      "        self.link.write(data + tail)",
+      "        while self.link.read(1) != b'\\x06':    # wait for the screen",
+      "            pass",
+      "        reply = self.link.read(4)             # where it is being touched",
+      '        self.touch = (int.from_bytes(reply[:2], "little"),',
+      '                      int.from_bytes(reply[2:], "little"))',
+      "",
+      "    def show(self, what):",
+      "        self.send(0x13, tail=str(what).encode() + b'\\r')",
+      "",
+      "    def circle(self, x, y, radius, color, fill):",
+      "        self.send(0x43 if fill else 0x03, x, y,",
+      "                  tail=bytes([int(radius)]) + color.to_bytes(2, 'little'))",
+      "",
+      "    def rectangle(self, x, y, width, height, radius, color, fill):",
+      "        paint = color.to_bytes(2, 'little')",
+      "        if radius:",
+      "            self.send(0x59 if fill else 0x19, x, y, width, height,",
+      "                      tail=bytes([int(radius)]) + paint)",
+      "        else:",
+      "            self.send(0x4F if fill else 0x0F, x, y, width, height, tail=paint)",
+      "",
+      "    def read_touch(self, axis):",
+      "        self.send(0x02)",
+      "        return self.touch[axis]"],
+    read_int: [
+      "def read_int(sensor, register, size, signed=True, big=False):",
+      '    """A number kept in 1, 2 or 4 registers of an I2C sensor."""',
+      "    data = sensor.read(register, size)",
+      "    number = None",
+      "    for i in (range(size) if big else range(size - 1, -1, -1)):",
+      "        if number is None:",
+      "            number = data[i] - 256 if signed and data[i] > 127 else data[i]",
+      "        else:",
+      "            number = number * 256 + data[i]",
+      "    return number"],
+    read_accel: [
+      "def read_accel(sensor, axis):",
+      '    """HiTechnic acceleration: 8 high bits, then 2 low ones. About 200 is 1 g."""',
+      "    return read_int(sensor, 0x42 + axis, 1) * 4 + sensor.read(0x45 + axis, 1)[0]"],
+    read_angle: [
+      "def read_angle(sensor):",
+      '    """HiTechnic angle sensor: half the degrees, then the odd one."""',
+      "    data = sensor.read(0x42, 2)",
+      "    return data[0] * 2 + data[1]"],
+    tilt_degrees: [
+      "def tilt_degrees(sensor, axis):",
+      '    """mindsensors IMU tilt: a signed byte, 0 when level."""',
+      "    level = read_int(sensor, 0x42 + axis, 1) / 128",
+      "    return round(degrees(asin(max(-1, min(1, level)))))"],
+    eopd_value: [
+      "def eopd_value(sensor, long_range):",
+      '    """HiTechnic EOPD: the square root makes it follow the distance."""',
+      "    if long_range:",
+      "        sensor.active()",
+      "    else:",
+      "        sensor.passive()",
+      "    return int((sensor.voltage() * 2) ** 0.5)"],
+    mux_pressed: [
+      "def mux_pressed(sensor, number):",
+      '    """mindsensors TouchMux: the voltage says which of its 3 touch sensors are in."""',
+      "    mv = sensor.voltage()",
+      "    for low, high, pressed in ((3859, 4194, (1,)), (3425, 3692, (2,)), (2857, 3158, (1, 2)),",
+      "                               (2393, 2723, (3,)), (2196, 2389, (1, 3)), (1978, 2192, (2, 3)),",
+      "                               (1721, 1975, (1, 2, 3))):",
+      "        if low <= mv < high:",
+      "            return number in pressed",
+      "    return False"],
+    HiTechnicGyro: [
+      "class HiTechnicGyro:",
+      '    """HiTechnic\'s gyro is analog: keep it still while it takes its zero."""',
+      "",
+      "    def __init__(self, port):",
+      "        self.sensor = AnalogSensor(port, custom=True)",
+      "        self.calibrate()",
+      "",
+      "    def calibrate(self):",
+      "        total = 0",
+      "        for i in range(20):",
+      "            total += self.sensor.voltage()",
+      "            wait(10)",
+      "        self.zero = total / 20",
+      "",
+      "    def speed(self):",
+      "        return int((self.sensor.voltage() - self.zero) * 940 / 4880)"],
+    SensorMux: [
+      "class SensorMux:",
+      '    """mindsensors EV3SensorMux: each channel answers at its own address."""',
+      "",
+      "    def __init__(self, port):",
+      "        self.chips = [I2CDevice(port, 0x50 + i) for i in range(3)]",
+      "        self.modes = [None, None, None]",
+      "",
+      "    def value(self, channel, mode, size=1):",
+      "        chip = self.chips[channel - 1]",
+      "        if self.modes[channel - 1] != mode:",
+      "            chip.write(0x52, bytes([mode]))",
+      "            self.modes[channel - 1] = mode",
+      "            wait(300)",
+      "        return read_int(chip, 0x54, size)"],
+    PressureSensor: [
+      "class PressureSensor:",
+      '    """mindsensors pressure sensor, set to kPa."""',
+      "",
+      "    def __init__(self, port):",
+      "        self.chip = I2CDevice(port, 0x0C)",
+      '        self.chip.write(0x41, b"k")',
+      "        wait(100)",
+      "        self.chip.write(0x47, bytes([101, 0]))   # gauge zero: one atmosphere",
+      "",
+      "    def kpa(self, register):",
+      "        return read_int(self.chip, register, 2)"],
+    ServoController: [
+      "class ServoController:",
+      '    """mindsensors 8 servo controller. The servos need their own battery."""',
+      "",
+      "    def __init__(self, port):",
+      "        self.chip = I2CDevice(port, 0x58)",
+      "",
+      "    def position(self, servo, us):",
+      "        if us:                               # 0 releases the servo",
+      "            us = max(500, min(2500, int(us)))",
+      "        self.chip.write(0x40 + 2 * servo, bytes([us & 255, us >> 8]))",
+      "",
+      "    def speed(self, servo, value):",
+      "        self.chip.write(0x51 + servo, bytes([max(0, min(255, int(value)))]))",
+      "",
+      "    def battery(self):                       # older firmware uses 0x41",
+      "        level = self.chip.read(0x62, 1)[0] or self.chip.read(0x41, 1)[0]",
+      "        return level * 37                    # mV"],
+    PFMate: [
+      "class PFMate:",
+      '    """mindsensors PFMate: drives Power Functions motors by infrared."""',
+      "",
+      "    def __init__(self, port):",
+      "        self.chip = I2CDevice(port, 0x24)",
+      "",
+      "    def send(self, channel, output, operation, speed):",
+      "        if output == 0:                      # both motors",
+      "            self.chip.write(0x42, bytes([channel, 0, operation, speed, operation, speed]))",
+      "        elif output == 1:                    # A",
+      "            self.chip.write(0x42, bytes([channel, 1, operation, speed]))",
+      "        else:                                # B",
+      "            self.chip.write(0x42, bytes([channel, 2]))",
+      "            self.chip.write(0x46, bytes([operation, speed]))",
+      "        wait(100)",
+      '        self.chip.write(0x41, b"G")',
+      "        wait(100)",
+      "",
+      "    def run(self, channel, output, speed):",
+      "        speed = max(-7, min(7, int(speed)))",
+      "        operation = 1 if speed > 0 else 2 if speed < 0 else 0",
+      "        self.send(channel, output, operation, abs(speed))",
+      "",
+      "    def brake(self, channel, output):",
+      "        self.send(channel, output, 3, 0)"],
+    GroveAdapter: [
+      "class GroveAdapter:",
+      '    """mindsensors Grove adapter: analog, on/off and I2C Grove devices."""',
+      "",
+      "    def __init__(self, port):",
+      "        self.chip = I2CDevice(port, 0x21)",
+      "        self.mode = None",
+      "        self.polling = None",
+      "",
+      "    def set_mode(self, mode):",
+      "        if mode != self.mode:",
+      "            self.chip.write(0x42, bytes([mode]))",
+      "            self.mode = mode",
+      "            wait(100)",
+      "",
+      "    def value(self):",
+      "        self.set_mode(1)                     # analog, 0 to 1023",
+      "        return read_int(self.chip, 0x44, 2, signed=False)",
+      "",
+      "    def output(self, on):",
+      "        self.set_mode(3 if on else 2)",
+      "",
+      "    def i2c_read(self, address, register):   # address: the 7-bit one times 2",
+      "        if self.mode != 4 or self.polling != (address, register):",
+      '            self.chip.write(0x41, b"P")',
+      "            self.set_mode(4)",
+      "            self.chip.write(0x47, bytes([address, 1, register]))",
+      '            self.chip.write(0x41, b"R")',
+      "            self.polling = (address, register)",
+      "            wait(100)",
+      "        return self.chip.read(0x4A, 1)[0]",
+      "",
+      "    def light(self, infrared=False):     # Grove digital light sensor (TSL2561)",
+      '        if self.polling != "light":',
+      "            self.i2c_write(0x52, 0x80, 3)    # power on",
+      '            self.chip.write(0x41, b"P")',
+      "            self.chip.write(0x43, bytes([50]))",
+      "            self.chip.write(0x47, bytes([0x52, 4, 0x8C]))",
+      '            self.chip.write(0x41, b"R")',
+      '            self.polling = "light"',
+      "            wait(500)",
+      "        return read_int(self.chip, 0x4C if infrared else 0x4A, 2, signed=False)",
+      "",
+      "    def i2c_write(self, address, register, value):",
+      '        self.chip.write(0x41, b"T")',
+      "        self.set_mode(4)",
+      "        self.chip.write(0x6A, bytes([address, 1, register]))",
+      "        self.chip.write(0x6D, bytes([value & 255]))",
+      "        self.polling = None"],
+    NumericPad: [
+      "class NumericPad:",
+      '    """mindsensors NumericPad: 12 touch keys."""',
+      "",
+      '    KEYS = "#9630825*714"                    # the key on each of the 12 bits',
+      "",
+      "    def __init__(self, port):",
+      "        self.chip = I2CDevice(port, 0x5A)",
+      "        # the touch settings of mindsensors' own library",
+      "        for register, values in (",
+      "                (0x41, [15, 10, 15, 10, 15, 10, 15, 10, 15]),",
+      "                (0x4A, [10, 15] * 4),",
+      "                (0x52, [10, 15] * 4),",
+      "                (0x5C, [0x0B, 0x20, 0x0C]),",
+      "                (0x2B, [1, 1, 0, 0, 1, 1, 255, 2]),",
+      "                (0x7B, [0x0B]),",
+      "                (0x7D, [0x9C, 0x65, 0x8C])):",
+      "            self.chip.write(register, bytes(values))",
+      "",
+      "    def pressed(self, key):",
+      "        bits = read_int(self.chip, 0x00, 2, signed=False)",
+      "        return bits >> self.KEYS.index(key) & 1 == 1",
+      "",
+      "    def number(self):",
+      "        for n in range(10):",
+      "            if self.pressed(str(n)):",
+      "                return n",
+      "        return -1"],
+    grove_temperature: [
+      "def grove_temperature(adapter):",
+      '    """Grove temperature sensor (thermistor, B 4275), in degrees C."""',
+      "    value = adapter.value()",
+      "    if not 0 < value < 1023:",
+      "        return 0",
+      "    ratio = 1023 / value - 1",
+      "    return round(1 / (log(ratio) / 4275 + 1 / 298.15) - 273.15, 1)"],
+    grove_joystick: [
+      "def grove_joystick(adapter):",
+      '    """Grove thumb joystick, x axis: about 206 to 798. Pressing it reads 1023."""',
+      "    value = adapter.value()",
+      "    if value >= 1000:",
+      "        return 0",
+      "    return max(-100, min(100, int((value - 502) * 100 / 296)))"],
+    sumo_value: [
+      "def sumo_value(sensor, long_range):",
+      '    """mindsensors SumoEyes: note the mV you get with something on each side."""',
+      "    if long_range:",
+      "        sensor.passive()",
+      "    else:",
+      "        sensor.active()",
+      "    wait(50)",
+      "    return sensor.voltage()"],
+    NXTCam: [
+      "class NXTCam:",
+      '    """mindsensors camera. It starts tracking objects the first time it is asked."""',
+      "",
+      "    def __init__(self, port):",
+      "        self.chip = I2CDevice(port, 0x01)",
+      "        self.tracking = False",
+      "",
+      "    def track(self, lines=False):",
+      '        for order in (b"D", b"X" if lines else b"A", b"L" if lines else b"B", b"E"):',
+      "            self.chip.write(0x41, order)",
+      "            wait(500)",
+      "        self.tracking = True",
+      "",
+      "    def read(self, number):             # 0 asks how many there are",
+      "        if not self.tracking:",
+      "            self.track()",
+      '        self.chip.write(0x41, b"J")        # hold the picture while reading',
+      "        wait(25)",
+      "        count = self.chip.read(0x42, 1)[0]",
+      "        data = count",
+      "        if number:",
+      "            data = None",
+      "            if number <= count:         # colour, left, top, right, bottom",
+      "                data = self.chip.read(0x43 + 5 * (number - 1), 5)",
+      '        self.chip.write(0x41, b"K")',
+      "        return data",
+      "",
+      "    def mode(self, order):              # NXTCam5: one order per mode",
+      "        self.chip.write(0x41, order)",
+      "        wait(100)",
+      "        self.tracking = True",
+      "",
+      "    def count(self):",
+      "        return self.read(0)",
+      "",
+      "    def object(self, number, what):",
+      "        data = self.read(number)",
+      "        if data is None:",
+      "            return 0",
+      "        color, left, top, right, bottom = data",
+      '        return {"color": color, "x": (left + right) // 2, "y": (top + bottom) // 2,',
+      '                "width": right - left, "height": bottom - top}[what]'],
+    LEDMatrix: [
+      "class LEDMatrix:",
+      '    """mindsensors LED matrix, 8 by 8."""',
+      "",
+      "    def __init__(self, port):",
+      "        self.chip = I2CDevice(port, 0x11)",
+      "",
+      "    def char(self, code):",
+      "        self.chip.write(0x42, bytes([2, 0, code]))   # brightness 2, normal font",
+      '        self.chip.write(0x41, b"F")',
+      "",
+      "    def dot(self, row, column, lit):",
+      "        self.chip.write(0x45, bytes([row, column, lit]))",
+      '        self.chip.write(0x41, b"P")',
+      "",
+      "    def row(self, number, pattern):     # each bit of the pattern is one light",
+      "        self.chip.write(0x45, bytes([number, 0, pattern & 255]))",
+      '        self.chip.write(0x41, b"R")',
+      "",
+      "    def column(self, number, pattern):",
+      "        self.chip.write(0x45, bytes([0, number, pattern & 255]))",
+      '        self.chip.write(0x41, b"C")',
+      "",
+      "    def mirror(self):",
+      '        self.chip.write(0x41, b"V")',
+      "",
+      "    def picture(self, rows):            # 8 rows, top first; bit 7 is the left light",
+      "        for number in range(8):",
+      "            self.row(number, rows[number])",
+      "",
+      "    def show(self, what):               # one letter or digit at a time",
+      "        for letter in str(what):",
+      "            self.char(ord(letter) & 127)",
+      "            wait(500)"],
+    RGBStrip: [
+      "class RGBStrip:",
+      '    """mindsensors EV3Lights V2: a strip of up to 60 RGB LEDs."""',
+      "",
+      "    def __init__(self, port):",
+      "        self.chip = I2CDevice(port, 0x16)",
+      "",
+      "    def send(self, index, red, green, blue, update):",
+      "        color = [max(0, min(255, int(c))) for c in (red, green, blue)]",
+      '        self.chip.write(0x41, b"S" + bytes(color + [index, update]))',
+      "",
+      "    def led(self, number, red, green, blue):",
+      "        if 1 <= number <= 60:",
+      "            self.send(int(number) - 1, red, green, blue, 1)",
+      "",
+      "    def off(self):",
+      "        for index in range(60):",
+      "            self.send(index, 0, 0, 0, 1 if index == 59 else 0)"],
+    PS2Control: [
+      "class PS2Control:",
+      '    """mindsensors PSP-Nx: a PlayStation 2 controller."""',
+      "",
+      "    def __init__(self, port):",
+      "        self.chip = I2CDevice(port, 0x01)",
+      '        self.chip.write(0x41, b"I")',
+      "        wait(100)",
+      "",
+      "    def pressed(self, number):          # a pressed button reads 0",
+      "        data = self.chip.read(0x42, 2)",
+      "        return data[number // 8] >> number % 8 & 1 == 0",
+      "",
+      "    def pressure(self, number):         # how hard, 0 to 100 (not select, start or the sticks)",
+      "        return self.chip.read(0x46 + number, 1)[0] * 100 // 255",
+      "",
+      "    def stick(self, number):            # left x, left y, right x, right y",
+      "        return int((self.chip.read(0x44 + number, 1)[0] - 128) * 100 / 128)"],
+    MotorMux: [
+      "class MotorMux:",
+      '    """mindsensors NXTMMX: two more NXT motors on a sensor port."""',
+      "",
+      "    def __init__(self, port):",
+      "        self.chip = I2CDevice(port, 0x03)",
+      "",
+      "    def send(self, motor, target, speed, command):",
+      "        data = [target >> shift & 255 for shift in (0, 8, 16, 24)]",
+      "        data += [speed & 255, 0, 0, command]",
+      "        self.chip.write(0x42 if motor == 1 else 0x4A, bytes(data))",
+      "",
+      "    def run(self, motor, speed):",
+      "        self.send(motor, 0, max(-100, min(100, int(speed))), 0x81)",
+      "",
+      "    def turn(self, motor, degrees_, speed):   # brakes, waits until it is there",
+      "        speed = max(-100, min(100, int(speed)))",
+      "        degrees_ = int(degrees_)",
+      "        if not speed or not degrees_:",
+      "            return",
+      "        if speed < 0:",
+      "            speed, degrees_ = -speed, -degrees_",
+      "        self.send(motor, degrees_, -speed if degrees_ < 0 else speed, 0x9D)",
+      "        wait(50)",
+      "        while self.chip.read(0x71 + motor, 1)[0] & 0x08:",
+      "            wait(20)",
+      "",
+      "    def stop(self, order):",
+      "        self.chip.write(0x41, order)",
+      "",
+      "    def angle(self, motor):",
+      "        return read_int(self.chip, 0x62 if motor == 1 else 0x66, 4)"],
+    FingerReader: [
+      "class FingerReader:",
+      '    """mindsensors fingerprint reader."""',
+      "",
+      "    def __init__(self, port):",
+      "        self.chip = I2CDevice(port, 0x31)",
+      "",
+      "    def seen(self):                     # 0 when no saved finger is on it",
+      "        return self.chip.read(0x42, 1)[0]",
+      "",
+      "    def count(self):",
+      "        return self.chip.read(0x45, 1)[0]",
+      "",
+      "    def send(self, number, order):",
+      "        self.chip.write(0x44, bytes([number]))",
+      "        wait(100)",
+      "        self.chip.write(0x41, order)",
+      "        wait(100)",
+      "",
+      "    def learn(self, number):            # waits while it asks for the finger",
+      '        self.send(number, b"E")',
+      "        while self.chip.read(0x43, 1)[0]:",
+      "            wait(500)"]
+  };
+  /* what each helper uses itself */
+  var HELPER_NEEDS = {
+    read_accel: ["read_int"], tilt_degrees: ["read_int", "umath"], HiTechnicGyro: ["wait"],
+    SensorMux: ["read_int", "wait"], PressureSensor: ["read_int", "wait"],
+    PFMate: ["wait"], GroveAdapter: ["read_int", "wait"], NumericPad: ["read_int"],
+    sumo_value: ["wait"], LEDMatrix: ["wait"], NXTCam: ["wait"], PS2Control: ["wait"], MotorMux: ["read_int", "wait"],
+    FingerReader: ["wait"], grove_temperature: ["ulog"], set_relay: ["wait"], servo_position: ["wait"]
+  };
+  function useHelper(name) {
+    if (name === "wait" || name === "umath" || name === "ulog") { need(name); return; }
+    helpers[name] = true;
+    (HELPER_NEEDS[name] || []).forEach(useHelper);
+  }
+
+  if (!INV) (function () {
+    /* kind, label, name for a new one, I2C addresses, class, what Set up writes */
+    function i2c(label, base, address, make) {
+      var K = { label: label, cls: "I2CDevice", mod: "iodevices", base: base, bus: "S",
+                i2c: [].concat(address) };
+      if (make) K.make = make;
+      else K.args = "0x" + (address < 16 ? "0" : "") + address.toString(16).toUpperCase();
+      return K;
+    }
+    function analog(label, base, make) {
+      var K = { label: label, cls: "AnalogSensor", mod: "iodevices", base: base, bus: "S" };
+      if (make) K.make = make; else K.args = "custom=True";
+      return K;
+    }
+    var HT = {
+      htcolor: i2c("HiTechnic colour sensor", "color_ht", 0x01),
+      htcompass: i2c("HiTechnic compass", "compass", 0x01),
+      htaccel: i2c("HiTechnic accelerometer", "accel", 0x01),
+      htangle: i2c("HiTechnic angle sensor", "angle_ht", 0x01),
+      htseeker: i2c("HiTechnic IR Seeker", "seeker", 0x08),
+      htbaro: i2c("HiTechnic barometer", "barometer", 0x01),
+      htpir: i2c("HiTechnic PIR sensor", "pir", 0x01),
+      htirrec: i2c("HiTechnic IR receiver", "ir_receiver", 0x01),
+      htgyro: analog("HiTechnic gyro", "gyro_ht", "HiTechnicGyro"),
+      hteopd: analog("HiTechnic EOPD", "eopd"),
+      htforce: analog("HiTechnic force sensor", "force_ht"),
+      htmag: analog("HiTechnic magnetic sensor", "magnet")
+    };
+    var MS = {
+      msimu: i2c("mindsensors IMU", "imu", 0x11),
+      msangle: i2c("mindsensors angle sensor", "wheel_angle", 0x18),
+      msirtemp: i2c("mindsensors IR thermometer", "ir_thermometer", 0x15),
+      msline: i2c("mindsensors line leader", "line_leader", 0x01),
+      mslsa: i2c("mindsensors light sensor array", "light_array", 0x0A),
+      msdist: i2c("mindsensors laser distance sensor", "laser", 0x01),
+      mspress: i2c("mindsensors pressure sensor", "pressure", 0x0C, "PressureSensor"),
+      mstouchmux: analog("mindsensors TouchMux", "touch_mux"),
+      mssmux: i2c("mindsensors sensor multiplexer", "sensor_mux", [0x50, 0x51, 0x52], "SensorMux"),
+      msservo: i2c("mindsensors servo controller", "servos", 0x58, "ServoController"),
+      mspf: i2c("mindsensors PFMate", "pfmate", 0x24, "PFMate"),
+      msgrove: i2c("mindsensors Grove adapter", "grove", 0x21, "GroveAdapter"),
+      mspad: i2c("mindsensors NumericPad", "numpad", 0x5A, "NumericPad"),
+      msvolt: i2c("mindsensors voltmeter", "voltmeter", 0x13),
+      msamp: i2c("mindsensors current meter", "current_meter", 0x14),
+      mssumo: analog("mindsensors SumoEyes", "sumo_eyes"),
+      mscam: i2c("mindsensors camera", "camera", 0x01, "NXTCam"),
+      msmatrix: i2c("mindsensors LED matrix", "led_matrix", 0x11, "LEDMatrix"),
+      msrgb: i2c("mindsensors RGB lights", "rgb_lights", 0x16, "RGBStrip"),
+      msrfid: i2c("mindsensors RFID reader", "rfid", 0x11),
+      mspsp: i2c("mindsensors PlayStation control", "ps2_control", 0x01, "PS2Control"),
+      msmmx: i2c("mindsensors motor multiplexer", "motor_mux", 0x03, "MotorMux"),
+      msfinger: i2c("mindsensors fingerprint reader", "finger_reader", 0x31, "FingerReader"),
+      mssplit: { label: "mindsensors port splitter", base: "splitter", bus: "S",
+                 wiring: "lets several HiTechnic and mindsensors I2C devices share this port (not for touch sensors: use the TouchMux)" }
+    };
+    [HT, MS].forEach(function (set) {
+      Object.keys(set).forEach(function (k) { KINDS[k] = set[k]; KIND_ORDER.push(k); });
+    });
+    ("I2CDevice AnalogSensor HiTechnicGyro SensorMux PressureSensor ServoController PFMate " +
+     "PUPDevice UARTDevice TFTScreen set_relay servo_position GroveAdapter NumericPad NXTCam LEDMatrix RGBStrip PS2Control MotorMux FingerReader sumo_value grove_temperature grove_joystick log read_int read_accel read_angle tilt_degrees eopd_value " +
+     "mux_pressed asin degrees bytes round").split(" ").forEach(function (w) { RESERVED[w] = true; });
+
+    function dev(kinds) { return { type: "field_device", name: "DEV", kinds: [].concat(kinds) }; }
+    function drop(name, options) { return { type: "field_dropdown", name: name, options: options }; }
+    function input(name) { return { type: "input_value", name: name }; }
+    function numbers(from, to) {
+      var out = [];
+      for (var i = from; i <= to; i++) out.push([String(i), String(i)]);
+      return out;
+    }
+    var XYZ = [["x", "0"], ["y", "1"], ["z", "2"]];
+    var SERVO = drop("SERVO", numbers(1, 8));
+    var CHANNEL = drop("CH", numbers(1, 4));
+    var OUTPUT = drop("OUT", [["A", "1"], ["B", "2"], ["A and B", "0"]]);
+    var MUXCH = drop("CH", numbers(1, 3));
+    function F(b, name) { return b.getFieldValue(name); }
+    function hex(n) { return "0x" + (n < 16 ? "0" : "") + n.toString(16).toUpperCase(); }
+    function value(code) { return [code, py.ORDER_ATOMIC]; }
+    function byte(b, register) { return value(ref(b) + ".read(" + hex(register) + ", 1)[0]"); }
+    /* read_int(sensor, register, size, ...) */
+    function readInt(b, register, size, extra) {
+      useHelper("read_int");
+      return "read_int(" + ref(b) + ", " + hex(register) + ", " + size + (extra || "") + ")";
+    }
+    function send(b, data) { return ref(b) + ".write(0x41, " + data + ")\n"; }
+
+    /* every block: message, fields, what it gives (null: it does something), code */
+    var shadows = {};
+    function block(type, message, args, output, code, numberInputs) {
+      var def = { type: type, message0: message, args0: args, inputsInline: true,
+                  colour: /^pb_ht_/.test(type) ? C_HT : C_MS,
+                  tooltip: "Pybricks firmware. Not yet tried with the real device." };
+      if (output) def.output = output;
+      else { def.previousStatement = null; def.nextStatement = null; }
+      Blockly.defineBlocksWithJsonArray([def]);
+      py.forBlock[type] = code;
+      shadows[type] = numberInputs;
+    }
+
+    block("pb_ht_color", "HiTechnic colour %1 number", [dev("htcolor")], "Number",
+      function (b) { return byte(b, 0x42); });
+    block("pb_ht_rgb", "HiTechnic colour %1 %2 (0-255)",
+      [dev("htcolor"), drop("WHAT", [["red", "0"], ["green", "1"], ["blue", "2"]])], "Number",
+      function (b) { return byte(b, 0x43 + Number(F(b, "WHAT"))); });
+    block("pb_ht_compass", "HiTechnic compass %1 heading \u00B0", [dev("htcompass")], "Number",
+      function (b) { return value(readInt(b, 0x44, 2)); });
+    block("pb_ht_compass_cal", "HiTechnic compass %1 %2 calibration",
+      [dev("htcompass"), drop("WHAT", [["begin", "BEGIN"], ["end", "END"]])], null,
+      function (b) { return send(b, F(b, "WHAT") === "BEGIN" ? 'b"C"' : 'b"\\x00"'); });
+    block("pb_ht_accel", "HiTechnic accelerometer %1 %2 axis", [dev("htaccel"), drop("AXIS", XYZ)], "Number",
+      function (b) { useHelper("read_accel"); return value("read_accel(" + ref(b) + ", " + F(b, "AXIS") + ")"); });
+    block("pb_ht_angle", "HiTechnic angle sensor %1 %2",
+      [dev("htangle"), drop("WHAT", [["angle \u00B0", "ANGLE"], ["total angle \u00B0", "TOTAL"], ["speed rpm", "SPEED"]])],
+      "Number", function (b) {
+        var what = F(b, "WHAT");
+        if (what === "TOTAL") return value(readInt(b, 0x44, 4, ", big=True"));
+        if (what === "SPEED") return value(readInt(b, 0x48, 2, ", big=True"));
+        useHelper("read_angle");
+        return value("read_angle(" + ref(b) + ")"); });
+    block("pb_ht_angle_reset", "reset HiTechnic angle sensor %1", [dev("htangle")], null,
+      function (b) { return send(b, 'b"R"'); });
+    var LIGHT = [["IR ball", "AC"], ["steady light", "DC"]];
+    block("pb_ht_seek", "HiTechnic IR Seeker %1 direction 0-9 (%2)", [dev("htseeker"), drop("WHAT", LIGHT)], "Number",
+      function (b) { return byte(b, F(b, "WHAT") === "AC" ? 0x49 : 0x42); });
+    block("pb_ht_strength", "HiTechnic IR Seeker %1 strength of eye %2 (%3)",
+      [dev("htseeker"), drop("N", numbers(1, 5)), drop("WHAT", LIGHT)], "Number",
+      function (b) { return byte(b, (F(b, "WHAT") === "AC" ? 0x49 : 0x42) + Number(F(b, "N"))); });
+    block("pb_ht_baro", "HiTechnic barometer %1 %2",
+      [dev("htbaro"), drop("WHAT", [["pressure inHg", "PRESS"], ["temperature \u00B0C", "TEMP"]])], "Number",
+      function (b) {
+        return F(b, "WHAT") === "PRESS" ? value(readInt(b, 0x44, 2, ", big=True") + " / 1000")
+                                        : value(readInt(b, 0x42, 2, ", big=True") + " / 10"); });
+    block("pb_ht_pir", "HiTechnic PIR %1 moving warmth", [dev("htpir")], "Number",
+      function (b) { return value(readInt(b, 0x42, 1)); });
+    block("pb_ht_irrec", "HiTechnic IR receiver %1 channel %2 output %3",
+      [dev("htirrec"), CHANNEL, drop("OUT", [["A (red)", "0"], ["B (blue)", "1"]])], "Number",
+      function (b) { return value(readInt(b, 0x42 + (Number(F(b, "CH")) - 1) * 2 + Number(F(b, "OUT")), 1)); });
+    block("pb_ht_gyro", "HiTechnic gyro %1 speed \u00B0/s", [dev("htgyro")], "Number",
+      function (b) { return value(ref(b) + ".speed()"); });
+    block("pb_ht_gyro_cal", "calibrate HiTechnic gyro %1 (keep it still)", [dev("htgyro")], null,
+      function (b) { return ref(b) + ".calibrate()\n"; });
+    block("pb_ht_eopd", "HiTechnic EOPD %1 %2",
+      [dev("hteopd"), drop("WHAT", [["long range", "long"], ["short range", "short"]])], "Number",
+      function (b) {
+        useHelper("eopd_value");
+        return value("eopd_value(" + ref(b) + ", " + (F(b, "WHAT") === "long" ? "True" : "False") + ")"); });
+    function raw(b) { return value(ref(b) + ".voltage() * 1023 // 5000"); }
+    block("pb_ht_force", "HiTechnic force sensor %1 (0-1023)", [dev("htforce")], "Number", raw);
+    block("pb_ht_mag", "HiTechnic magnetic sensor %1 (0-1023)", [dev("htmag")], "Number", raw);
+
+    block("pb_ms_imu", "mindsensors IMU %1 %2 %3 axis",
+      [dev("msimu"), drop("WHAT", [["tilt \u00B0", "TILT"], ["acceleration g", "ACCEL"],
+                                   ["gyro \u00B0/s", "GYRO"], ["magnetic field", "MAG"]]), drop("AXIS", XYZ)],
+      "Number", function (b) {
+        var what = F(b, "WHAT"), axis = Number(F(b, "AXIS"));
+        if (what === "ACCEL") return value(readInt(b, 0x45 + 2 * axis, 2) + " / 1000");
+        if (what === "GYRO") return value(readInt(b, 0x53 + 2 * axis, 2) + " * 875 / 100000");
+        if (what === "MAG") return value(readInt(b, 0x4D + 2 * axis, 2));
+        useHelper("tilt_degrees");
+        return value("tilt_degrees(" + ref(b) + ", " + axis + ")"); });
+    block("pb_ms_compass", "mindsensors IMU %1 compass heading \u00B0", [dev("msimu")], "Number",
+      function (b) { return value(readInt(b, 0x4B, 2, ", signed=False")); });
+    block("pb_ms_compass_cal", "mindsensors IMU %1 %2 compass calibration",
+      [dev("msimu"), drop("WHAT", [["begin", "BEGIN"], ["end", "END"]])], null,
+      function (b) { return send(b, F(b, "WHAT") === "BEGIN" ? 'b"C"' : 'b"c"'); });
+    block("pb_ms_angle", "mindsensors angle sensor %1 %2",
+      [dev("msangle"), drop("WHAT", [["angle \u00B0", "ANGLE"], ["speed rpm", "SPEED"]])], "Number",
+      function (b) { return value(F(b, "WHAT") === "ANGLE" ? readInt(b, 0x42, 4) : readInt(b, 0x4A, 2)); });
+    block("pb_ms_angle_reset", "reset mindsensors angle sensor %1", [dev("msangle")], null,
+      function (b) { return send(b, 'b"r"'); });
+    block("pb_ms_irtemp", "mindsensors IR thermometer %1 %2",
+      [dev("msirtemp"), drop("WHAT", [["object \u00B0C", "TARGET"], ["room \u00B0C", "AMBIENT"]])], "Number",
+      function (b) { return value(readInt(b, F(b, "WHAT") === "TARGET" ? 0x44 : 0x42, 2) + " / 100"); });
+    block("pb_ms_line", "mindsensors line leader %1 steering (-100 to 100)", [dev("msline")], "Number",
+      function (b) { return value(readInt(b, 0x42, 1)); });
+    block("pb_ms_line_eye", "mindsensors line leader %1 eye %2 light %%",
+      [dev("msline"), drop("N", numbers(1, 8))], "Number",
+      function (b) { return byte(b, 0x48 + Number(F(b, "N"))); });
+    block("pb_ms_array_eye", "mindsensors light array %1 eye %2 light %%",
+      [dev("mslsa"), drop("N", numbers(1, 8))], "Number",
+      function (b) { return byte(b, 0x41 + Number(F(b, "N"))); });
+    block("pb_ms_line_info", "line leader %1 line %2",
+      [dev("msline"), drop("WHAT", [["position (0 to 80)", "0x43"], ["eyes that see it (bits)", "0x44"]])], "Number",
+      function (b) { return byte(b, Number(F(b, "WHAT"))); });
+    block("pb_ms_line_do", "line leader %1 %2",
+      [dev("msline"), drop("WHAT", [["take a snapshot of the line", "S"], ["follow a white line", "I"],
+                                    ["follow a black line", "R"], ["wake up", "P"], ["sleep", "D"]])], null,
+      function (b) { return send(b, 'b"' + F(b, "WHAT") + '"'); });
+    block("pb_ms_cal", "mindsensors %1 calibrate %2",
+      [dev(["msline", "mslsa"]), drop("WHAT", [["white", "W"], ["black", "B"]])], null,
+      function (b) { return send(b, 'b"' + F(b, "WHAT") + '"'); });
+    block("pb_ms_dist", "mindsensors laser %1 distance mm", [dev("msdist")], "Number",
+      function (b) { return value(readInt(b, 0x42, 2)); });
+    block("pb_ms_press", "mindsensors pressure sensor %1 %2",
+      [dev("mspress"), drop("WHAT", [["absolute kPa", "ABS"], ["gauge kPa", "REL"]])], "Number",
+      function (b) { return value(ref(b) + ".kpa(" + (F(b, "WHAT") === "ABS" ? "0x43" : "0x45") + ")"); });
+    block("pb_ms_touch", "mindsensors TouchMux %1 touch sensor in input %2 pressed?",
+      [dev("mstouchmux"), drop("N", numbers(1, 3))], "Boolean",
+      function (b) { useHelper("mux_pressed"); return value("mux_pressed(" + ref(b) + ", " + F(b, "N") + ")"); });
+    block("pb_ms_mux_touch", "sensor mux %1 channel %2 EV3 touch pressed?", [dev("mssmux"), MUXCH], "Boolean",
+      function (b) { return value("(" + ref(b) + ".value(" + F(b, "CH") + ", 0x0F) != 0)"); });
+    var MUX_VALUES = { COLOR: [2, 1], REFLECT: [0, 1], AMBIENT: [1, 1], DISTANCE: [0, 2],
+                       ANGLE: [0, 2], RATE: [1, 2], PROXIMITY: [0, 1] };
+    block("pb_ms_mux_value", "sensor mux %1 channel %2 %3",
+      [dev("mssmux"), MUXCH, drop("WHAT", [
+        ["EV3 colour number", "COLOR"], ["EV3 reflected light %", "REFLECT"], ["EV3 ambient light %", "AMBIENT"],
+        ["EV3 distance cm", "DISTANCE"], ["EV3 gyro angle \u00B0", "ANGLE"], ["EV3 gyro speed \u00B0/s", "RATE"],
+        ["EV3 infrared proximity %", "PROXIMITY"]])], "Number",
+      function (b) {
+        var what = F(b, "WHAT"), v = MUX_VALUES[what];
+        return value(ref(b) + ".value(" + F(b, "CH") + ", " + v[0] + (v[1] > 1 ? ", " + v[1] : "") + ")" +
+                     (what === "DISTANCE" ? " / 10" : "")); });
+
+    block("pb_ms_servo_pos", "servo controller %1 servo %2 to position %3 \u00B5s",
+      [dev("msservo"), SERVO, input("US")], null,
+      function (b, g) { return ref(b) + ".position(" + F(b, "SERVO") + ", " + num(b, g, "US", 1500) + ")\n"; },
+      { US: 1500 });
+    block("pb_ms_servo_run", "servo controller %1 turn continuous servo %2 at %3 %%",
+      [dev("msservo"), SERVO, input("PCT")], null,
+      function (b, g) {
+        return ref(b) + ".position(" + F(b, "SERVO") + ", 1500 + 5 * max(-100, min(100, " +
+               num(b, g, "PCT", 50) + ")))\n"; },
+      { PCT: 50 });
+    block("pb_ms_servo_speed", "servo controller %1 servo %2 moves at speed %3 (1-255, 0 fastest)",
+      [dev("msservo"), SERVO, input("SPEED")], null,
+      function (b, g) { return ref(b) + ".speed(" + F(b, "SERVO") + ", " + num(b, g, "SPEED", 0) + ")\n"; },
+      { SPEED: 20 });
+    block("pb_ms_servo_off", "servo controller %1 release servo %2", [dev("msservo"), SERVO], null,
+      function (b) { return ref(b) + ".position(" + F(b, "SERVO") + ", 0)\n"; });
+    block("pb_ms_servo_batt", "servo controller %1 battery mV", [dev("msservo")], "Number",
+      function (b) { return value(ref(b) + ".battery()"); });
+
+    block("pb_ms_pf_run", "PFMate %1 channel %2 motor %3 speed %4 (-7 to 7)",
+      [dev("mspf"), CHANNEL, OUTPUT, input("SPEED")], null,
+      function (b, g) {
+        return ref(b) + ".run(" + F(b, "CH") + ", " + F(b, "OUT") + ", " + num(b, g, "SPEED", 7) + ")\n"; },
+      { SPEED: 7 });
+    block("pb_ms_pf_brake", "PFMate %1 channel %2 brake motor %3", [dev("mspf"), CHANNEL, OUTPUT], null,
+      function (b) { return ref(b) + ".brake(" + F(b, "CH") + ", " + F(b, "OUT") + ")\n"; });
+
+    block("pb_ms_grove_sensor", "Grove adapter %1 read %2",
+      [dev("msgrove"), drop("WHAT", [["light (0-100)", "LIGHT"], ["digital light", "DLIGHT"],
+        ["digital light, infrared", "DLIGHT_IR"], ["temperature \u00B0C", "TEMP"], ["sound (0-100)", "SOUND"],
+        ["moisture (0-100)", "MOISTURE"], ["water (0 dry, 100 wet)", "WATER"], ["joystick x (-100 to 100)", "JOY"],
+        ["gas (0-1023)", "GAS"], ["air quality (0-1023)", "AIR"], ["alcohol (0-1023)", "ALCOHOL"],
+        ["electricity (0-1023)", "ELECTRIC"], ["UV (0-1023)", "UV"], ["pH probe mV", "PH"]])], "Number",
+      function (b) {
+        var what = F(b, "WHAT");
+        if (what === "TEMP") { useHelper("grove_temperature"); return value("grove_temperature(" + ref(b) + ")"); }
+        if (what === "JOY") { useHelper("grove_joystick"); return value("grove_joystick(" + ref(b) + ")"); }
+        if (what === "DLIGHT") return value(ref(b) + ".light()");
+        if (what === "DLIGHT_IR") return value(ref(b) + ".light(True)");
+        var v = ref(b) + ".value()";
+        if (/^(LIGHT|SOUND|MOISTURE)$/.test(what)) return value("(" + v + " * 100 // 1023)");
+        if (what === "WATER") return value("(100 - " + v + " * 100 // 1023)");
+        if (what === "PH") return value("(" + v + " * 5000 // 1023)");
+        return value(v);
+      });
+    block("pb_ms_grove_is", "Grove adapter %1 %2 ?",
+      [dev("msgrove"), drop("WHAT", [["button pressed", "BUTTON"], ["touch sensor touched", "TOUCH"],
+        ["switch on", "SWITCH"], ["infrared receiver gets a signal", "IR"], ["joystick pressed", "JOYPRESS"]])],
+      "Boolean",
+      function (b) {
+        var what = F(b, "WHAT");
+        var test = what === "IR" ? " < 512" : (what === "JOYPRESS" ? " >= 1000" : " > 512");
+        return value("(" + ref(b) + ".value()" + test + ")");
+      });
+    block("pb_ms_grove_value", "Grove adapter %1 sensor value (0-1023)", [dev("msgrove")], "Number",
+      function (b) { return value(ref(b) + ".value()"); });
+    block("pb_ms_grove_on", "Grove adapter %1 sensor is on?", [dev("msgrove")], "Boolean",
+      function (b) { return value("(" + ref(b) + ".value() > 512)"); });
+    block("pb_ms_grove_out", "Grove adapter %1 turn relay or IR emitter %2",
+      [dev("msgrove"), drop("WHAT", [["on", "True"], ["off", "False"]])], null,
+      function (b) { return ref(b) + ".output(" + F(b, "WHAT") + ")\n"; });
+    block("pb_ms_grove_read", "Grove adapter %1 I2C address %2 read register %3",
+      [dev("msgrove"), input("ADDRESS"), input("REGISTER")], "Number",
+      function (b, g) {
+        return value(ref(b) + ".i2c_read(" + num(b, g, "ADDRESS", 82) + ", " + num(b, g, "REGISTER", 0) + ")"); },
+      { ADDRESS: 82, REGISTER: 0 });
+    block("pb_ms_grove_write", "Grove adapter %1 I2C address %2 write register %3 value %4",
+      [dev("msgrove"), input("ADDRESS"), input("REGISTER"), input("VALUE")], null,
+      function (b, g) {
+        return ref(b) + ".i2c_write(" + num(b, g, "ADDRESS", 82) + ", " + num(b, g, "REGISTER", 0) + ", " +
+               num(b, g, "VALUE", 0) + ")\n"; },
+      { ADDRESS: 82, REGISTER: 0, VALUE: 0 });
+
+    block("pb_ms_key", "NumericPad %1 key %2 pressed?",
+      [dev("mspad"), drop("KEY", "123456789*0#".split("").map(function (k) { return [k, k]; }))], "Boolean",
+      function (b) { return value(ref(b) + '.pressed("' + F(b, "KEY") + '")'); });
+    block("pb_ms_number", "NumericPad %1 number key (-1 if none)", [dev("mspad")], "Number",
+      function (b) { return value(ref(b) + ".number()"); });
+
+    function call(b, method) { return ref(b) + "." + method; }
+    block("pb_ms_volt", "voltmeter %1 mV", [dev("msvolt")], "Number",
+      function (b) { return value(readInt(b, 0x43, 2)); });
+    block("pb_ms_amp", "current meter %1 mA", [dev("msamp")], "Number",
+      function (b) { return value(readInt(b, 0x43, 2)); });
+    block("pb_ms_sumo", "SumoEyes %1 reading mV, %2 range",
+      [dev("mssumo"), drop("RANGE", [["long", "True"], ["short", "False"]])], "Number",
+      function (b) { useHelper("sumo_value"); return value("sumo_value(" + ref(b) + ", " + F(b, "RANGE") + ")"); });
+
+    block("pb_ms_cam_mode", "camera %1 track %2",
+      [dev("mscam"), drop("WHAT", [["objects", "OBJECTS"], ["lines", "LINES"]])], null,
+      function (b) { return call(b, "track(" + (F(b, "WHAT") === "LINES" ? "True" : "") + ")\n"); });
+    block("pb_ms_cam5_mode", "camera %1 NXTCam5: %2",
+      [dev("mscam"), drop("WHAT", [["track objects", "B"], ["track lines", "L"], ["track faces", "F"],
+                                   ["track eyes", "e"], ["take a picture", "P"], ["record video", "M"],
+                                   ["record continuously", "R"]])], null,
+      function (b) { return call(b, "mode(b\"" + F(b, "WHAT") + "\")\n"); });
+    block("pb_ms_cam_count", "camera %1 objects seen", [dev("mscam")], "Number",
+      function (b) { return value(call(b, "count()")); });
+    block("pb_ms_cam_object", "camera %1 object %2 %3",
+      [dev("mscam"), drop("N", numbers(1, 8)), drop("WHAT", [["x", "X"], ["y", "Y"], ["width", "WIDTH"],
+        ["height", "HEIGHT"], ["colour", "COLOR"]])], "Number",
+      function (b) { return value(call(b, "object(" + F(b, "N") + ', "' + F(b, "WHAT").toLowerCase() + '")')); });
+
+    block("pb_ms_rfid", "RFID reader %1 tag number", [dev("msrfid")], "Number",
+      function (b) { return value(readInt(b, 0x44, 4, ", signed=False")); });
+    block("pb_ms_rfid_clear", "RFID reader %1 forget the tag", [dev("msrfid")], null,
+      function (b) { return send(b, 'b"C"'); });
+
+    var BUTTONS = ["select", "L3", "R3", "start", "up", "right", "down", "left",
+                   "L2", "R2", "L1", "R1", "triangle", "circle", "cross", "square"]
+      .map(function (n, i) { return [n, String(i)]; });
+    block("pb_ms_psp_button", "PlayStation control %1 button %2 pressed?",
+      [dev("mspsp"), drop("BTN", BUTTONS)], "Boolean",
+      function (b) { return value(call(b, "pressed(" + F(b, "BTN") + ")")); });
+    block("pb_ms_psp_pressure", "PlayStation control %1 button %2 pressure %%",
+      [dev("mspsp"), drop("BTN", BUTTONS.slice(4))], "Number",
+      function (b) { return value(call(b, "pressure(" + F(b, "BTN") + ")")); });
+    block("pb_ms_psp_stick", "PlayStation control %1 %2 stick %3 %%",
+      [dev("mspsp"), drop("SIDE", [["left", "0"], ["right", "1"]]), drop("AXIS", [["x", "0"], ["y", "1"]])], "Number",
+      function (b) { return value(call(b, "stick(" + (2 * Number(F(b, "SIDE")) + Number(F(b, "AXIS"))) + ")")); });
+
+    block("pb_ms_finger", "fingerprint reader %1 finger seen (0 none)", [dev("msfinger")], "Number",
+      function (b) { return value(call(b, "seen()")); });
+    block("pb_ms_finger_count", "fingerprint reader %1 fingers saved", [dev("msfinger")], "Number",
+      function (b) { return value(call(b, "count()")); });
+    block("pb_ms_finger_learn", "fingerprint reader %1 learn finger number %2", [dev("msfinger"), input("N")], null,
+      function (b, g) { return call(b, "learn(" + num(b, g, "N", 1) + ")\n"); }, { N: 1 });
+    block("pb_ms_finger_delete", "fingerprint reader %1 forget finger number %2", [dev("msfinger"), input("N")], null,
+      function (b, g) { return call(b, "send(" + num(b, g, "N", 1) + ', b"D")\n'); }, { N: 1 });
+    block("pb_ms_finger_clear", "fingerprint reader %1 forget all fingers", [dev("msfinger")], null,
+      function (b) { return call(b, 'chip.write(0x41, b"R")\n'); });
+
+    var MOTOR = drop("M", [["1", "1"], ["2", "2"]]);
+    block("pb_ms_mmx_run", "motor mux %1 motor %2 run at %3 %%", [dev("msmmx"), MOTOR, input("SPEED")], null,
+      function (b, g) { return call(b, "run(" + F(b, "M") + ", " + num(b, g, "SPEED", 50) + ")\n"); },
+      { SPEED: 50 });
+    block("pb_ms_mmx_turn", "motor mux %1 motor %2 turn %3 degrees at %4 %%",
+      [dev("msmmx"), MOTOR, input("DEG"), input("SPEED")], null,
+      function (b, g) {
+        return call(b, "turn(" + F(b, "M") + ", " + num(b, g, "DEG", 360) + ", " + num(b, g, "SPEED", 50) + ")\n"); },
+      { DEG: 360, SPEED: 50 });
+    block("pb_ms_mmx_stop", "motor mux %1 stop %2 %3",
+      [dev("msmmx"), drop("M", [["motor 1", "1"], ["motor 2", "2"], ["both", "3"]]),
+       drop("HOW", [["brake", "BRAKE"], ["float", "FLOAT"]])], null,
+      function (b) {
+        var order = "ABC".charAt(Number(F(b, "M")) - 1);
+        return call(b, 'stop(b"' + (F(b, "HOW") === "BRAKE" ? order : order.toLowerCase()) + '")\n'); });
+    block("pb_ms_mmx_angle", "motor mux %1 motor %2 angle \u00B0", [dev("msmmx"), MOTOR], "Number",
+      function (b) { return value(call(b, "angle(" + F(b, "M") + ")")); });
+    block("pb_ms_mmx_reset", "motor mux %1 motor %2 reset angle", [dev("msmmx"), MOTOR], null,
+      function (b) { return call(b, 'stop(b"' + (F(b, "M") === "1" ? "r" : "s") + '")\n'); });
+
+    block("pb_ms_matrix_char", "LED matrix %1 show %2",
+      [dev("msmatrix"), { type: "field_input", name: "CHAR", text: "A" }], null,
+      function (b) { return call(b, "char(" + (F(b, "CHAR").replace(/[^ -~]/g, "?").charCodeAt(0) || 32) + ")\n"); });
+    block("pb_ms_matrix_dot", "LED matrix %1 row %2 column %3 %4",
+      [dev("msmatrix"), drop("ROW", numbers(0, 7)), drop("COL", numbers(0, 7)),
+       drop("ON", [["on", "1"], ["off", "0"]])], null,
+      function (b) { return call(b, "dot(" + F(b, "ROW") + ", " + F(b, "COL") + ", " + F(b, "ON") + ")\n"); });
+    block("pb_ms_matrix_line", "LED matrix %1 %2 %3 pattern %4",
+      [dev("msmatrix"), drop("WHICH", [["row", "row"], ["column", "column"]]), drop("N", numbers(0, 7)),
+       input("BITS")], null,
+      function (b, g) { return call(b, F(b, "WHICH") + "(" + F(b, "N") + ", " + num(b, g, "BITS", 255) + ")\n"); },
+      { BITS: 255 });
+    block("pb_ms_matrix_mirror", "LED matrix %1 mirror", [dev("msmatrix")], null,
+      function (b) { return call(b, "mirror()\n"); });
+    /* 8 rows of each picture, top first; bit 7 is the left light */
+    var SYMBOLS = [], PICTURES = {};
+    [["heart", "HEART", "00 66 FF FF FF 7E 3C 18"], ["smile", "SMILE", "3C 42 A5 81 A5 99 42 3C"],
+     ["sad face", "SAD", "3C 42 A5 81 99 A5 42 3C"], ["serious face", "SERIOUS", "3C 42 A5 81 BD 81 42 3C"],
+     ["arrow up", "UP", "18 3C 7E DB 18 18 18 18"], ["arrow down", "DOWN", "18 18 18 18 DB 7E 3C 18"],
+     ["arrow left", "LEFT", "10 30 60 FF FF 60 30 10"], ["arrow right", "RIGHT", "08 0C 06 FF FF 06 0C 08"],
+     ["check mark", "CHECK", "00 01 03 06 8C D8 70 20"], ["cross", "CROSS", "81 42 24 18 18 24 42 81"],
+     ["square", "SQUARE", "FF 81 81 81 81 81 81 FF"], ["diamond", "DIAMOND", "18 24 42 81 81 42 24 18"],
+     ["triangle", "TRIANGLE", "00 18 18 24 24 42 42 FF"], ["star", "STAR", "18 18 FF 7E 3C 7E 66 42"],
+     ["music note", "NOTE", "0C 0E 0B 08 08 78 F8 70"]].forEach(function (s) {
+      SYMBOLS.push([s[0], s[1]]);
+      PICTURES[s[1]] = s[2].split(" ").map(function (h) { return "0x" + h; }).join(", ");
+    });
+    block("pb_ms_matrix_symbol", "LED matrix %1 symbol %2", [dev("msmatrix"), drop("NAME", SYMBOLS)], null,
+      function (b) {
+        return call(b, "picture((" + PICTURES[F(b, "NAME")] + "))  # " + F(b, "NAME").toLowerCase() + "\n");
+      });
+    block("pb_ms_matrix_number", "LED matrix %1 show number %2", [dev("msmatrix"), input("N")], null,
+      function (b, g) { return call(b, "show(" + num(b, g, "N", 0) + ")\n"); }, { N: 7 });
+    block("pb_ms_matrix_word", "LED matrix %1 show word %2",
+      [dev("msmatrix"), { type: "field_input", name: "TEXT", text: "HOLA" }], null,
+      function (b) { return call(b, "show(" + JSON.stringify(F(b, "TEXT").replace(/[^ -~]/g, "?")) + ")\n"); });
+    block("pb_ms_matrix_clear", "LED matrix %1 clear", [dev("msmatrix")], null,
+      function (b) { return call(b, "char(32)\n"); });
+    block("pb_ms_rgb", "RGB lights %1 LED %2 red %3 green %4 blue %5",
+      [dev("msrgb"), input("LED"), input("R"), input("G"), input("B")], null,
+      function (b, g) {
+        return call(b, "led(" + num(b, g, "LED", 1) + ", " + num(b, g, "R", 255) + ", " +
+                       num(b, g, "G", 0) + ", " + num(b, g, "B", 0) + ")\n"); },
+      { LED: 1, R: 255, G: 0, B: 0 });
+    block("pb_ms_rgb_off", "RGB lights %1 all off", [dev("msrgb")], null,
+      function (b) { return call(b, "off()\n"); });
+
+    /* the toolbox: Set up blocks with the other sensors, reading blocks in two groups */
+    function item(type) {
+      var out = { kind: "block", type: type }, n = shadows[type];
+      if (n) {
+        out.inputs = {};
+        Object.keys(n).forEach(function (name) { out.inputs[name] = sh(n[name]); });
+      }
+      return out;
+    }
+    function group(prefix) {
+      return Object.keys(shadows).filter(function (t) { return t.indexOf(prefix) === 0; }).map(item);
+    }
+    TP_SETUP = function () {
+      return [{ kind: "label", text: "Set up HiTechnic sensors" }]
+        .concat(Object.keys(HT).map(function (k) { return blk("pb_dev_" + k); }),
+                [{ kind: "label", text: "Set up mindsensors sensors and controllers" }],
+                Object.keys(MS).map(function (k) { return blk("pb_dev_" + k); }));
+    };
+    TP_CATS = function () {
+      return [{ kind: "category", name: "HiTechnic", colour: C_HT, contents: group("pb_ht_") },
+              { kind: "category", name: "mindsensors", colour: C_MS, contents: group("pb_ms_"),
+               cssconfig: { label: "blocklyToolboxCategoryLabel long-label" } }];
+    };
+  })();
+
+  /* mindsensors devices made for the SPIKE Prime and Robot Inventor hubs: two
+     that answer as Powered Up sensors, and a serial screen (Pybricks 4). */
+  var MS_HUB = HUB === "inventor" || PRIME, HUB_MS_SETUP = [], HUB_MS_CAT = null;
+  if (MS_HUB) (function () {
+    var C_MS = "#7048E8";
+    KINDS.spirt = { label: "mindsensors IrTracker", cls: "PUPDevice", mod: "iodevices",
+                    base: "irtracker", bus: "M" };
+    KINDS.spsumo = { label: "mindsensors SumoEyes", cls: "PUPDevice", mod: "iodevices",
+                     base: "sumo_eyes", bus: "M" };
+    KINDS.sptof = { label: "mindsensors laser distance sensor", cls: "PUPDevice", mod: "iodevices",
+                    base: "laser", bus: "M" };
+    KINDS.sprelay = { label: "mindsensors relay", cls: "PUPDevice", mod: "iodevices",
+                      base: "relay", bus: "M" };
+    KINDS.spservo = { label: "mindsensors 3 servo board", cls: "PUPDevice", mod: "iodevices",
+                      base: "servos", bus: "M" };
+    KINDS.sppad = { label: "mindsensors NumericPad", cls: "PUPDevice", mod: "iodevices",
+                    base: "keypad", bus: "M" };
+    KINDS.spsoil = { label: "mindsensors soil moisture sensor", cls: "PUPDevice", mod: "iodevices",
+                     base: "soil", bus: "M" };
+    KINDS.sptemp = { label: "mindsensors temperature sensor", cls: "PUPDevice", mod: "iodevices",
+                     base: "thermometer", bus: "M" };
+    KINDS.sppump = { label: "mindsensors pump", cls: "DCMotor", mod: "pupdevices",
+                     base: "pump", bus: "M" };
+    KINDS.tft = { label: "mindsensors TFT screen", cls: "UARTDevice", mod: "iodevices",
+                  base: "screen", bus: "M", make: "TFTScreen" };
+
+    function F(b, name) { return b.getFieldValue(name); }
+    function drop(name, options) { return { type: "field_dropdown", name: name, options: options }; }
+    function text(name, value) { return { type: "field_input", name: name, text: value }; }
+    function value(code) { return [code, py.ORDER_ATOMIC]; }
+    var COLOR = [["white", "0xFFFF"], ["black", "0x0000"], ["red", "0xF800"], ["green", "0x07E0"],
+                 ["blue", "0x001F"], ["yellow", "0xFFE0"], ["orange", "0xFD20"], ["cyan", "0x07FF"],
+                 ["magenta", "0xF81F"], ["gray", "0x8410"]];
+    var FILL = [["filled", "1"], ["outline", "0"]];
+    var contents = [];
+
+    /* numbers: input name -> value the palette starts with */
+    function block(type, kind, message, args, numbers, output, code, tip) {
+      var inputs = {};
+      args = [{ type: "field_device", name: "DEV", kinds: [kind] }].concat(args);
+      Object.keys(numbers).forEach(function (k) { inputs[k] = sh(numbers[k]); });
+      var def = { type: type, message0: message, args0: args, inputsInline: true, colour: C_MS,
+                  tooltip: (tip ? tip + " " : "") + "Not yet tried with the real device." };
+      if (output) def.output = output;
+      else { def.previousStatement = null; def.nextStatement = null; }
+      Blockly.defineBlocksWithJsonArray([def]);
+      py.forBlock[type] = code;
+      contents.push({ kind: "block", type: type, inputs: inputs });
+    }
+    function input(name) { return { type: "input_value", name: name }; }
+    function num(b, name) {
+      return py.valueToCode(b, name, py.ORDER_NONE) || "0";
+    }
+    /* screen.method(input, input, ..., extra) */
+    function call(method, names, extra) {
+      return function (b) {
+        var args = names.map(function (n) { return num(b, n); });
+        if (extra) args = args.concat(extra(b));
+        return ref(b) + "." + method + "(" + args.join(", ") + ")\n";
+      };
+    }
+    /* screen.send(command, words, ...) */
+    function send(command, names, extra) {
+      return function (b) {
+        var args = [command].concat(names.map(function (n) { return num(b, n); }));
+        if (extra) args = args.concat(extra(b));
+        return ref(b) + ".send(" + args.join(", ") + ")\n";
+      };
+    }
+    function color(b) { return F(b, "COLOR"); }
+    /* %2 is x1, %3 y1 and so on: the message and the inputs of n points */
+    function points(count, first) {
+      var names = [], message = "", args = [], numbers = {};
+      for (var i = 1; i <= count; i++) {
+        message += " x" + i + " %" + (first++) + " y" + i + " %" + (first++);
+        ["X" + i, "Y" + i].forEach(function (n, j) {
+          names.push(n); args.push(input(n)); numbers[n] = [20, 20, 200, 60, 100, 200][2 * (i - 1) + j];
+        });
+      }
+      return { names: names, message: message, args: args, numbers: numbers, next: first };
+    }
+
+    block("pb_sp_irtracker", "spirt", "IrTracker %1 direction \u00B0 of %2",
+      [drop("WHAT", [["steady IR ball or flame", "0"], ["600 Hz ball", "1"], ["1200 Hz ball", "2"]])],
+      {}, "Number", function (b) { return value(ref(b) + ".read(5)[" + F(b, "WHAT") + "]"); },
+      "30 to 360, like a clock face; 0 when it sees nothing.");
+    block("pb_sp_sumo", "spsumo", "SumoEyes %1 object code, %2 range",
+      [drop("RANGE", [["long", "0"], ["short", "1"]])], {}, "Number",
+      function (b) { return value(ref(b) + ".read(" + F(b, "RANGE") + ")[0]"); },
+      "The number says which side the object is on: see the SumoEyes user guide.");
+
+    block("pb_sp_tof", "sptof", "laser distance %1 in %2",
+      [drop("UNIT", [["mm", "1"], ["cm", "10"], ["inches", "25.4"]])], {}, "Number", function (b) {
+        var mm = ref(b) + ".read(5)[1]", unit = F(b, "UNIT");
+        return value(unit === "1" ? mm : "(" + mm + " / " + unit + ")");
+      });
+
+    var RELAY = [["1", "0"], ["2", "1"]];
+    block("pb_sp_relay_set", "sprelay", "relay board %1 relay %2 %3",
+      [drop("RELAY", RELAY), drop("STATE", [["on", "1"], ["off", "0"]])], {}, null, function (b) {
+        useHelper("set_relay");
+        return "set_relay(" + ref(b) + ", " + F(b, "RELAY") + ", " + F(b, "STATE") + ")\n";
+      });
+    block("pb_sp_relay", "sprelay", "relay board %1 state of relay %2", [drop("RELAY", RELAY)], {},
+      "Number", function (b) { return value(ref(b) + ".read(0)[" + F(b, "RELAY") + "]"); });
+
+    var SERVO = [["1", "1"], ["2", "2"], ["3", "3"]];
+    block("pb_sp_servo_set", "spservo", "3 servo board %1 servo %2 to position %3",
+      [drop("SERVO", SERVO), input("POS")], { POS: 90 }, null, function (b) {
+        var to = num(b, "POS");
+        if (!/^-?\d+$/.test(to)) to = "int(" + to + ")";
+        return ref(b) + ".write(0, [0x3" + F(b, "SERVO") + ", " + to + "])\n";
+      }, "The servos need their own power.");
+    block("pb_sp_servo", "spservo", "3 servo board %1 position of servo %2", [drop("SERVO", SERVO)], {},
+      "Number", function (b) {
+        useHelper("servo_position");
+        return value("servo_position(" + ref(b) + ", " + F(b, "SERVO") + ")");
+      });
+    block("pb_sp_key", "sppad", "NumericPad %1 key press number %2",
+      [drop("N", [1, 2, 3, 4, 5, 6, 7, 8].map(function (n) { return [String(n), String(n - 1)]; }))], {},
+      "Number", function (b) { return value(ref(b) + ".read(5)[" + F(b, "N") + "]"); },
+      "The keys it has detected, in order; 0 when there is none.");
+
+    block("pb_sp_soil", "spsoil", "soil moisture %1 %%", [], {}, "Number",
+      function (b) { return value(ref(b) + ".read(0)[0]"); });
+    block("pb_sp_soil_cal", "spsoil", "soil moisture %1 calibrate %2",
+      [drop("WHAT", [["dry (sensor in air)", "76"], ["wet (sensor in water)", "72"], ["save", "87"]])],
+      {}, null, function (b) { return ref(b) + ".write(1, [" + F(b, "WHAT") + "])\n"; },
+      "Do dry and wet, then save.");
+    block("pb_sp_temp", "sptemp", "temperature %1 in %2", [drop("SCALE", [["\u00B0C", "0"], ["\u00B0F", "1"]])],
+      {}, "Number", function (b) { return value("(" + ref(b) + ".read(5)[" + F(b, "SCALE") + "] / 100)"); });
+    block("pb_sp_pump", "sppump", "pump %1 %2", [drop("DO", [["on", "dc(-100)"], ["off", "stop()"]])], {},
+      null, function (b) { return ref(b) + "." + F(b, "DO") + "\n"; });
+
+    var TFT = "Needs Pybricks 4 on the hub. The screen is 240 by 320 dots.";
+    block("pb_tft_clear", "tft", "TFT %1 clear", [], {}, null, send("0x00", []), TFT);
+    block("pb_tft_print", "tft", "TFT %1 print %2", [input("WHAT")], {}, null,
+      function (b) {
+        return ref(b) + ".show(" + (py.valueToCode(b, "WHAT", py.ORDER_NONE) || "''") + ")\n";
+      }, TFT);
+    contents[contents.length - 1].inputs = { WHAT: st("Hello") };
+    block("pb_tft_cursor", "tft", "TFT %1 cursor x %2 y %3", [input("X"), input("Y")],
+      { X: 0, Y: 0 }, null, send("0x18", ["X", "Y"]), TFT);
+    block("pb_tft_color", "tft", "TFT %1 text color %2 on %3", [drop("FG", COLOR), drop("BG", COLOR.slice(1).concat([COLOR[0]]))],
+      {}, null, send("0x07", [], function (b) { return [F(b, "FG"), F(b, "BG")]; }), TFT);
+    block("pb_tft_font", "tft", "TFT %1 font %2 size %3", [input("FONT"), input("SIZE")],
+      { FONT: 2, SIZE: 2 }, null, function (b) {
+        return ref(b) + ".send(0x06, tail=bytes([" + num(b, "SIZE") + ", " + num(b, "FONT") + "]))\n";
+      }, TFT);
+    block("pb_tft_rotation", "tft", "TFT %1 rotation %2",
+      [drop("TURN", [["0\u00B0", "0"], ["90\u00B0", "1"], ["180\u00B0", "2"], ["270\u00B0", "3"]])], {}, null,
+      function (b) { return ref(b) + ".send(0x08, tail=bytes([" + F(b, "TURN") + "]))\n"; }, TFT);
+    block("pb_tft_pixel", "tft", "TFT %1 dot x %2 y %3 %4", [input("X"), input("Y"), drop("COLOR", COLOR)],
+      { X: 120, Y: 160 }, null, send("0x10", ["X", "Y"], color), TFT);
+    var P = points(2, 2);
+    block("pb_tft_line", "tft", "TFT %1 line" + P.message + " %" + P.next,
+      P.args.concat([drop("COLOR", COLOR)]), P.numbers, null, send("0x0C", P.names, color), TFT);
+    block("pb_tft_circle", "tft", "TFT %1 %2 circle x %3 y %4 radius %5 %6",
+      [drop("FILL", FILL), input("X"), input("Y"), input("R"), drop("COLOR", COLOR)],
+      { X: 120, Y: 160, R: 40 }, null,
+      call("circle", ["X", "Y", "R"], function (b) { return [F(b, "COLOR"), F(b, "FILL")]; }), TFT);
+    block("pb_tft_rect", "tft", "TFT %1 %2 rectangle x %3 y %4 width %5 height %6 corner %7 %8",
+      [drop("FILL", FILL), input("X"), input("Y"), input("W"), input("H"), input("R"), drop("COLOR", COLOR)],
+      { X: 20, Y: 20, W: 100, H: 60, R: 0 }, null,
+      call("rectangle", ["X", "Y", "W", "H", "R"],
+           function (b) { return [F(b, "COLOR"), F(b, "FILL")]; }), TFT);
+    var Q = points(3, 3);
+    block("pb_tft_triangle", "tft", "TFT %1 %2 triangle" + Q.message + " %" + Q.next,
+      [drop("FILL", FILL)].concat(Q.args, [drop("COLOR", COLOR)]), Q.numbers, null,
+      function (b) {
+        return send(F(b, "FILL") === "1" ? "0x4E" : "0x0E", Q.names, color)(b);
+      }, TFT);
+    block("pb_tft_bitmap", "tft", "TFT %1 picture %2 at x %3 y %4",
+      [text("FILE", "225term.bin"), input("X"), input("Y")], { X: 0, Y: 0 }, null,
+      function (b) {
+        var file = String(F(b, "FILE")).replace(/[^\w.\- ]/g, "");
+        return ref(b) + ".send(0x0B, " + num(b, "X") + ", " + num(b, "Y") +
+               ", tail=b'\\x00" + file + "\\r')\n";
+      }, "A picture file already stored on the screen. " + TFT);
+    block("pb_tft_mode", "tft", "TFT %1 %2", [drop("WHAT", [["invert colors", "0x12"], ["run demo", "0x04"]])],
+      {}, null, function (b) { return ref(b) + ".send(" + F(b, "WHAT") + ")\n"; }, TFT);
+    block("pb_tft_touch", "tft", "TFT %1 touch %2", [drop("AXIS", [["x", "0"], ["y", "1"]])], {}, "Number",
+      function (b) { return value(ref(b) + ".read_touch(" + F(b, "AXIS") + ")"); }, TFT);
+
+    HUB_MS_SETUP = [{ kind: "label", text: "Set up mindsensors devices" },
+                    blk("pb_dev_spirt"), blk("pb_dev_spsumo"), blk("pb_dev_sptof"),
+                    blk("pb_dev_sprelay"), blk("pb_dev_spservo"),
+                    blk("pb_dev_sppad"), blk("pb_dev_spsoil"),
+                    blk("pb_dev_sptemp"), blk("pb_dev_sppump"), blk("pb_dev_tft")];
+    HUB_MS_CAT = { kind: "category", name: "mindsensors", colour: C_MS, contents: contents,
+                   cssconfig: { label: "blocklyToolboxCategoryLabel long-label" } };
+  })();
 
   Object.keys(KINDS).forEach(function (k) {
     if (k !== "drive" && k !== "car") defineDevice(k);
@@ -4691,7 +5824,7 @@ else if (typeof exports === 'object')
     needs = { Port: true };
     usesEv3 = false; brickName = "ev3"; devs = []; singles = {}; tankUsed = false; lacks = {};
     autoPorts = {}; baseUsed = false; picsDone = {}; hasSpeed = false; angled = {};
-    btUsed = false; btLinked = false; btHelpers = false;
+    btUsed = false; btLinked = false; btHelpers = false; helpers = {};
     base = INV ? { pair: "AB", wheel: 56, axle: 112, name: "robot" }
                : { pair: "BC", wheel: 56, axle: 114, name: "robot" };
     var setBase = false;
@@ -4836,7 +5969,7 @@ else if (typeof exports === 'object')
       var bus = KINDS[x.kind].bus;
       if (bus && x.port) {
         var k = bus + ":" + x.port;
-        (byPort[k] = byPort[k] || []).push(x.name);
+        (byPort[k] = byPort[k] || []).push(x);
       }
     });
     Object.keys(byName).forEach(function (n) {
@@ -4844,8 +5977,8 @@ else if (typeof exports === 'object')
         err("two devices are called " + n + ". Rename one.");
     });
     Object.keys(byPort).forEach(function (k) {
-      if (byPort[k].length > 1)
-        err("port " + k.split(":")[1] + " is used by " + byPort[k].join(" and ") + ".");
+      var why = portClash(k.split(":")[1], byPort[k]);
+      if (why) err(why);
     });
     refs.forEach(function (r) {
       if (!r.raw) { err("a block has no device chosen. Add one in Set up, then pick it."); return; }
@@ -4879,10 +6012,13 @@ else if (typeof exports === 'object')
     if (btUsed && !btLinked)
       err("the Bluetooth blocks need \u201cwait for the other EV3 to connect\u201d or \u201cconnect to the EV3 named\u201d first.");
 
+    list.forEach(function (x) { if (KINDS[x.kind].make) useHelper(KINDS[x.kind].make); });
+
     /* imports, each one only if something below actually uses it */
     var imp = {};
     list.forEach(function (x) {
       var K = KINDS[x.kind], cls = x.kind === "hub" ? x.model : x.cls || K.cls;
+      if (K.wiring) return;                       /* a cable, nothing to import */
       (imp[K.mod] = imp[K.mod] || {})[K.alias ? cls + " as " + K.alias : cls] = true;
     });
     var head = INV
@@ -4911,7 +6047,12 @@ else if (typeof exports === 'object')
     if (imp.robotics) head += "from pybricks.robotics import " +
                               Object.keys(imp.robotics).sort().join(", ") + "\n";
     if (needs.random) head += "from urandom import randint\n";
+    if (needs.umath) head += "from umath import asin, degrees\n";
+    if (needs.ulog) head += "from umath import log\n";
     head += "\n";
+    Object.keys(HELPERS).forEach(function (name) {
+      if (helpers[name]) head += HELPERS[name].join("\n") + "\n\n";
+    });
 
     var setup = [];
     errors.forEach(function (e) { setup.push("# ERROR: " + e); });
@@ -4939,8 +6080,11 @@ else if (typeof exports === 'object')
         } else if (kind === "car") {
           if (carOk[x.name])
             setup.push(x.name + " = Car(" + x.steer + ", " + x.drive + ")");
+        } else if (K.wiring) {
+          if (x.port) setup.push("# Port " + x.port + ": a " + K.label + " " + K.wiring + ".");
         } else if (x.port)
-          setup.push(x.name + " = " + (x.cls || K.alias || K.cls) + "(Port." + x.port +
+          setup.push(x.name + " = " + (K.make || x.cls || K.alias || K.cls) + "(Port." + x.port +
+                     (K.args ? ", " + K.args : "") +
                      (x.kind === "motor" && x.dir === "COUNTERCLOCKWISE"
                         ? ", Direction.COUNTERCLOCKWISE" : "") + ")");
       });
@@ -5954,6 +7098,11 @@ else if (typeof exports === 'object')
     { kind: "category", name: "Variables", colour: C_VAR, custom: "VARIABLE" },
     { kind: "category", name: "My Blocks", colour: C_MYB, custom: "PROCEDURE" }
   ]};
+  if (!INV) {
+    [].push.apply(TB_EV3.contents[0].contents, TP_SETUP());
+    var after = TB_EV3.contents.map(function (c) { return c.name; }).indexOf("Sensors") + 1;
+    [].splice.apply(TB_EV3.contents, [after, 0].concat(TP_CATS()));
+  }
 
   /* The Robot Inventor page: the same Motors, Movement, Events, Control,
      Operators, Variables and My Blocks; its own Setup, Display, Light &
@@ -6097,6 +7246,11 @@ else if (typeof exports === 'object')
                  blk("pb_motor_reset"), blk("pb_m_angle")]) };
     return c;
   })};
+  if (MS_HUB) {
+    [].push.apply(TB_INV.contents[0].contents, HUB_MS_SETUP);
+    var sensors = TB_INV.contents.map(function (c) { return c.name; }).indexOf("Sensors") + 1;
+    TB_INV.contents.splice(sensors, 0, HUB_MS_CAT);
+  }
   var toolbox = CITY ? TB_CITY : ESS ? TB_ESS : MOVEHUB ? TB_BOOST : TECH ? TB_TECH : INV ? TB_INV : TB_EV3;
   var CATS = toolbox.contents.map(function (c) { return c.colour; });
 

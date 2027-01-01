@@ -488,6 +488,18 @@ namespace BrickCode
             A("Pybricks block editor (City Hub)…", "Editor de bloques Pybricks (City Hub)…");
             A("WeDo 2.0  —  blocks", "WeDo 2.0  —  bloques");
             A("WeDo 2.0 block editor…", "Editor de bloques WeDo 2.0…");
+            A("Move Hub block editor (beta)…", "Editor de bloques Move Hub (beta)…");
+            A("Move Hub (beta)  —  blocks", "Move Hub (beta)  —  bloques");
+            A("DUPLO train control (beta)…", "Control del tren DUPLO (beta)…");
+            A("DUPLO train (beta)  —  control", "Tren DUPLO (beta)  —  control");
+            A("Train control opened. Turn the train on, connect it on the page and drive. Opened in {0}.",
+              "Control del tren abierto. Enciende el tren, conéctalo en la página y maneja. Abierto en {0}.");
+            A("CONTROL  ·  BETA", "CONTROL  ·  BETA");
+            A("BLOCKS  ·  BETA", "BLOQUES  ·  BETA");
+            A("Train 10874  ·  runs over Bluetooth", "Tren 10874  ·  por Bluetooth");
+            A("Technic Move  ·  runs over Bluetooth", "Technic Move  ·  por Bluetooth");
+            A("Move Hub (beta): thanks to Daniele Benedettelli (TechnicMoveHub) and khymerao. DUPLO (beta): node-poweredup, Nathan Kellenicki.",
+              "Move Hub (beta): gracias a Daniele Benedettelli (TechnicMoveHub) y a khymerao. DUPLO (beta): node-poweredup, Nathan Kellenicki.");
             A("SPIKE Essential  —  Pybricks blocks", "SPIKE Essential  —  bloques Pybricks");
             A("Pybricks block editor (SPIKE Essential)…", "Editor de bloques Pybricks (SPIKE Essential)…");
             A("Two motors  ·  touch and light", "Dos motores  ·  tacto y luz");

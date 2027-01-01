@@ -191,6 +191,15 @@ namespace BrickCode
                 Pos = new double[] { 0, 0.24, 0.52, 0.78, 1 }, Angle = 160 - 90, Shine = C("#78BEFF")
             });
 
+            // BETA: not tried on real hardware yet.
+            cards.Add(new Card
+            {
+                Id = "duplo", Lang = "CONTROL  ·  BETA", Name = "DUPLO", Foot = "Train 10874  ·  runs over Bluetooth",
+                Art = delegate(Cr cr, int w, int h) { Bk.DrawDuplo(cr, w, h); },
+                Cols = new Color[] { C("#5CC3DA"), C("#3C8CB0"), C("#2F5C80"), C("#26405E"), C("#201D40") },
+                Pos = new double[] { 0, 0.24, 0.52, 0.78, 1 }, Angle = 160 - 90, Shine = C("#B4F0FF")
+            });
+
             // Second row: the Powered Up hubs.
             AddHub("boost", "BOOST", "Move Hub  ·  runs over Bluetooth",
                    delegate(Cr cr, int w, int h) { Bk.DrawBoost(cr, w, h); }, C("#FF8C32"),
@@ -204,6 +213,13 @@ namespace BrickCode
             AddHub("technic", "TECHNIC", "Hub  ·  runs over Bluetooth",
                    delegate(Cr cr, int w, int h) { Bk.DrawTechnic(cr, w, h); }, C("#5AD28C"),
                    "#3C8F5A", "#2F6B57", "#34475E", "#2E2C55", "#1F1D3E");
+            cards.Add(new Card
+            {
+                Id = "move", Lang = "BLOCKS  ·  BETA", Name = "MOVE", Foot = "Technic Move  ·  runs over Bluetooth",
+                Art = delegate(Cr cr, int w, int h) { Bk.DrawMove(cr, w, h); },
+                Cols = new Color[] { C("#7C8794"), C("#4E5B6E"), C("#38425C"), C("#2A2C4C"), C("#1D1C38") },
+                Pos = new double[] { 0, 0.24, 0.52, 0.78, 1 }, Angle = 160 - 90, Shine = C("#C8D2DC")
+            });
             AddHub("spike", "SPIKE", "Prime  ·  runs over Bluetooth",
                    delegate(Cr cr, int w, int h) { Bk.DrawSpike(cr, w, h); }, C("#FFC814"),
                    "#D9A400", "#A86E10", "#5E3F4E", "#3A2A5C", "#221D40");
@@ -321,8 +337,8 @@ namespace BrickCode
             DrawLanguageSwitch(g);
             DrawUpdateNotice(g);
 
-            // the cards: two rows of six
-            const int cols = 6;
+            // the cards: two rows of seven
+            const int cols = 7;
             int rows = (cards.Count + cols - 1) / cols;
             int margin = 20, gap = 14, top = 90, bottom = Height - 8;
             int cw = (Width - margin * 2 - gap * (cols - 1)) / cols;
@@ -417,7 +433,7 @@ namespace BrickCode
                 int langY = small ? 9 : 16, nameY = small ? 26 : 38;
                 Dr.TextLeft(g, T(c.Lang), Ui.B(small ? 7.5f : 8.5f), Color.FromArgb(204, 255, 255, 255),
                             new Rectangle(r.X + pad, r.Y + langY, r.Width - pad * 2, 18));
-                // Six to a row: on a narrow window a long name shrinks to fit.
+                // Seven to a row: on a narrow window a long name shrinks to fit.
                 string name = T(c.Name);
                 float nameSize = small ? 13f : 16f;
                 while (nameSize > 9f)
@@ -759,13 +775,16 @@ namespace BrickCode
             string credits = T("Blockly 13.5.1, Apache 2.0.\nnqc by Dave Baum · nbc by John Hansen.\nPybricks protocol and mpy-cross by The Pybricks Authors, MIT.");
             string notice = T("Not affiliated with or endorsed by the LEGO Group or by Pybricks. LEGO, MINDSTORMS, RCX, Scout, NXT and EV3 are trademarks of the LEGO Group.");
             int credH = TextH(g, credits, Ui.F(8.25f), wr - 40), noteH = TextH(g, notice, Ui.F(7.5f), wr - 40);
-            Rectangle c6 = new Rectangle(xr, c5.Bottom + gap, wr, 80 + credH + 10 + noteH + 16);
+            string beta = T("Move Hub (beta): thanks to Daniele Benedettelli (TechnicMoveHub) and khymerao. DUPLO (beta): node-poweredup, Nathan Kellenicki.");
+            int betaH = TextH(g, beta, Ui.F(8.25f), wr - 40);
+            Rectangle c6 = new Rectangle(xr, c5.Bottom + gap, wr, 80 + credH + 10 + betaH + 10 + noteH + 16);
             Card(g, c6);
             Dr.TextLeft(g, T("Legal"), Ui.B(8.25f), Ui.P.Muted, new Rectangle(c6.X + 20, c6.Y + 14, c6.Width - 40, 18));
             Dr.TextLeft(g, T("MIT License"), Ui.B(8.75f), Ui.P.Fg, new Rectangle(c6.X + 20, c6.Y + 38, c6.Width - 40, 16));
             Dr.TextLeft(g, "© 2027 Jim Bolaños", Ui.B(8.75f), Ui.P.Fg, new Rectangle(c6.X + 20, c6.Y + 55, c6.Width - 40, 16));
             DrawWrapped(g, credits, Ui.F(8.25f), Ui.P.Muted, new Rectangle(c6.X + 20, c6.Y + 80, c6.Width - 40, credH + 4));
-            DrawWrapped(g, notice, Ui.F(7.5f), Ui.P.Muted, new Rectangle(c6.X + 20, c6.Y + 80 + credH + 10, c6.Width - 40, noteH + 4));
+            DrawWrapped(g, beta, Ui.F(8.25f), Ui.P.Muted, new Rectangle(c6.X + 20, c6.Y + 80 + credH + 10, c6.Width - 40, betaH + 4));
+            DrawWrapped(g, notice, Ui.F(7.5f), Ui.P.Muted, new Rectangle(c6.X + 20, c6.Y + 80 + credH + betaH + 20, c6.Width - 40, noteH + 4));
 
             contentH = Math.Max(Math.Max(c4.Bottom, c6.Bottom), ct.Bottom) + 20;
         }

@@ -141,6 +141,41 @@ BrickCode Studio is not affiliated with or endorsed by Pybricks.
 
 ---
 
+## Move Hub and DUPLO train (beta)
+
+Two cards on the `beta` branch. **Neither has been tried on real hardware yet**,
+on Windows or elsewhere. Both open in Chrome or Edge and use Bluetooth; the hub
+keeps LEGO's firmware.
+
+- **MOVE**: blocks for the LEGO Technic Move Hub (42176, 42214, 42239), with a
+  **Watch** for its three motors and sensors.
+  [Notes](https://github.com/JimBolanos/brickcode-studio-apple-linux/tree/beta/movehub).
+- **DUPLO**: speed, stop, sounds, light and sensors of the DUPLO train 10874.
+  The newer trains 10427 and 10428 are not supported.
+  [Notes](https://github.com/JimBolanos/brickcode-studio-apple-linux/tree/beta/duplo).
+
+How to drive the Move Hub comes from **Daniele Benedettelli**'s
+[TechnicMoveHub](https://github.com/DanieleBenedettelli/TechnicMoveHub).
+
+## HiTechnic and mindsensors blocks (beta)
+
+On the `beta` branch the block editors have third-party sensors and controllers.
+**Not tried with the real devices yet.**
+
+- **NXT** and **EV3**: a **HiTechnic** and a **mindsensors** category
+  ([NXT notes](https://github.com/JimBolanos/brickcode-studio-apple-linux/tree/beta/blocks), [EV3 notes](https://github.com/JimBolanos/brickcode-studio-apple-linux/tree/beta/pybricks)).
+- **SPIKE Prime** and **Robot Inventor**: a **mindsensors** category.
+
+Step by step guides for the mindsensors blocks (PDF):
+[EV3](https://github.com/JimBolanos/brickcode-studio-apple-linux/blob/beta/docs/guides/mindsensors-ev3-en.pdf), [NXT](https://github.com/JimBolanos/brickcode-studio-apple-linux/blob/beta/docs/guides/mindsensors-nxt-en.pdf),
+[SPIKE and Robot Inventor](https://github.com/JimBolanos/brickcode-studio-apple-linux/blob/beta/docs/guides/mindsensors-spike-en.pdf).
+
+<p>
+<img src="docs/screenshot-sensors-nxt-en.png" width="32%" alt="mindsensors blocks for the NXT">
+<img src="docs/screenshot-sensors-ev3-en.png" width="32%" alt="mindsensors blocks for the EV3">
+<img src="docs/screenshot-sensors-spike-en.png" width="32%" alt="mindsensors blocks for the SPIKE Prime hub">
+</p>
+
 ## Watch: the ports, live
 
 **Watch** shows what is on each port, live, with the ports where they are on the
@@ -495,6 +530,10 @@ Thanks to **Dave Baum**, creator of NQC.
 Thanks to **John Hansen**, creator of NXC and its compiler, nbc.
 
 Thanks to **Laurens Valk, David Lechner and the whole Pybricks community**.
+
+Thanks to **Daniele Benedettelli** (Danny's LAB): his [TechnicMoveHub](https://github.com/DanieleBenedettelli/TechnicMoveHub) showed how to drive the Technic Move Hub. Thanks too to **khymerao** ([technic-move-hub-web](https://github.com/khymerao/technic-move-hub-web)).
+
+Thanks to **Nathan Kellenicki**: the DUPLO train commands are documented by his [node-poweredup](https://github.com/nathankellenicki/node-poweredup).
 
 ## About
 
